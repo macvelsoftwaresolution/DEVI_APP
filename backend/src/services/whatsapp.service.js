@@ -135,31 +135,8 @@ export const WhatsAppService = {
 
       if (response.ok && data.messages && data.messages.length > 0) {
         console.log(`✅ [APPROVED TEMPLATE DISPATCHED: ${template.name}] ID: ${data.messages[0].id} to +${maskPhone(clean)}`);
-
-        // Native WhatsApp location pin as a follow-up; not awaited so it never delays the SOS response
-        if (hasValidCoords) {
-          fetch(url, {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${accessToken}`,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              messaging_product: 'whatsapp',
-              recipient_type: 'individual',
-              to: clean,
-              type: 'location',
-              location: {
-                latitude: Number(latitude),
-                longitude: Number(longitude),
-                name: `🚨 SOS: ${victimName}`,
-                address: (location && !location.startsWith('http')) ? location : 'Tap to open in Google Maps',
-              },
-            }),
-            signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
-          }).catch((pinErr) => console.warn(`ℹ️ [WHATSAPP PIN NOTE] Native pin skipped: ${pinErr.message}`));
-        }
-
+        // No location pin follows: a free-form message outside the 24-hour window fails (131047),
+        // and the template already carries the map link
         return { success: true, messageId: data.messages[0].id, googleMapsUrl };
       }
 

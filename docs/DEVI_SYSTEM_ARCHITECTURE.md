@@ -36,8 +36,8 @@ Guardians are alerted by WhatsApp (with a Google Maps link) and by an automated 
 ### Key Features
 - **Instant SOS:** A guest can trigger SOS without registering or logging in.
 - **False-alarm protection:** Tap → 5-second cancelable countdown. Hold for ~1.5s → instant alert.
-- **WhatsApp alert:** Guardians receive the Meta template `devi_safety` with a Google Maps link and a location pin.
-- **IVR call:** Guardians get a voice call and can press 1 to acknowledge. Plivo handles +91 numbers, Twilio the rest, and each backs up the other.
+- **WhatsApp alert:** Guardians receive the Meta template `devi_agent_welcome` with a Google Maps link.
+- **IVR call:** Guardians get a voice call and can press 1 to acknowledge. Plivo handles +91 numbers, Twilio the rest, Twilio backs up Plivo for +91.
 - **Automatic retry:** A failed WhatsApp or call is retried through a Supabase queue, even if the server crashes.
 - **WhatsApp OTP login:** Sign in and sign up need a 6-digit code.
 
@@ -308,8 +308,8 @@ Plain WebSocket (`ws` library), JSON messages. Only the dashboard uses it. The a
 The server also sends `connected`, `joined`, `left`, `pong` and `error` to a single client.
 
 ### 5.3 WhatsApp Alert (`whatsapp.service.js`)
-- Sent through the Meta approved template **`devi_safety`** with the name, a Google Maps link and the time.
-- A WhatsApp location pin follows when the coordinates are valid.
+- Sent through the Meta approved template **`devi_agent_welcome`** (Utility, `WHATSAPP_SOS_TEMPLATE`) with the name, a Google Maps link and the time.
+- No location pin follows: a free-form message outside the 24-hour window fails (131047), and the template already has the map link.
 - The `/track` guardian page exists, but this message does not link to it today.
 
 ### 5.4 IVR Call (`ivr.service.js`, `ivr.routes.js`)
