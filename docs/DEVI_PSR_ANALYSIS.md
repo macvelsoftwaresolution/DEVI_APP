@@ -462,7 +462,7 @@ Add a country only when its checklist passes. `ALLOWED_COUNTRIES` already suppor
 | Meta webhook signatures (`WHATSAPP_APP_SECRET`) | Live | Before 10 Nov |
 | Private evidence, per-alert control and view tokens | Live | Before 10 Nov |
 | Rate limits on OTP, admin login and SOS (SOS never refused) | Live | L8 |
-| **IVR webhook signatures** (Plivo V3, Twilio) | Live, log mode | `src/middlewares/ivrSignature.js`. Verified on real calls on 10 Nov. On 14 Nov the live `.env` had no `IVR_SIGNATURE_MODE`, so it runs in the default `log` mode, not `enforce` as noted before. Set it to `enforce` once real calls show no `[IVR SIGNATURE]` warnings. Plivo only so far: check Twilio on its first call. |
+| **IVR webhook signatures** (Plivo V3, Twilio) | Live, enforced | `src/middlewares/ivrSignature.js`. Verified on real calls on 10 Nov, `IVR_SIGNATURE_MODE=enforce` since 11 Nov (the live log on 14 Nov shows `mode enforce`). Plivo only so far: check Twilio on its first call. |
 | **No name, place or number in call URLs** | Live | One encrypted, alert-bound, 1-hour call token (`t=`). The call spoke the right name and place on 10 Nov. Works while the database is down. |
 | **Token revoke for app users** | Live | `users.token_version`. Sign out everywhere by the user (`POST /api/auth/logout-all`) or from the dashboard. A signed-out token still sends an SOS, as a guest. |
 | **Operator admin accounts with 2FA** | Code | `npm run admin:user`, password plus TOTP code, each code once, disable/reset/sign out everywhere. |
