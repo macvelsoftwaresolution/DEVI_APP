@@ -40,7 +40,7 @@ test('guest: every number is unverified, duplicates removed, at most 3', () => {
   assert.equal(new Set(r.map((x) => x.phone)).size, r.length);
 });
 
-test('guest without guardians gets no recipients (control room path)', () => {
+test('guest without guardians gets no recipients', () => {
   assert.deepEqual(pickSosRecipients({ account: null, requestContacts: [] }), []);
   assert.deepEqual(pickSosRecipients({ account: null, requestContacts: undefined }), []);
 });

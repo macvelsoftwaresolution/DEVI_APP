@@ -109,7 +109,8 @@ export const createSosNotify = ({
   recordSend = (s) => WhatsAppSends.record(s),
 } = {}) => {
   // Not awaited: a page must never hold back a send. page() never rejects.
-  const pageAlert = (job, reason) => { page({ key: `alert:${job.alertId}`, reason, alert: job }); };
+  // Only the alert ID goes in the page: never the user's name, location or the guardian's number
+  const pageAlert = (job, reason) => { page({ key: `alert:${job.alertId}`, reason, alert: { alertId: job.alertId } }); };
 
   const pageSystemFailure = (kind, out) => {
     if (out?.success || isPermanent(kind, out)) return;
@@ -192,7 +193,7 @@ export const createSosNotify = ({
     if (SYSTEM_WHATSAPP.has(reason)) pageSystemFailure('whatsapp', { success: false, reason });
     if (attempt >= MAX_ATTEMPTS) {
       console.error(`🚨 [SOS WHATSAPP GAVE UP] Alert ${job.alertId} to ${maskPhone(job.phone)}: Meta reported failed (${errorCode})`);
-      pageAlert(job, `WhatsApp to ${maskPhone(job.phone)} failed ${MAX_ATTEMPTS} times`);
+      pageAlert(job, `WhatsApp to a guardian failed ${MAX_ATTEMPTS} times`);
       return 'gave-up';
     }
     const next = attempt + 1;
@@ -235,7 +236,7 @@ export const createSosNotify = ({
     const redials = (job.redials || 0) + (unanswered ? 1 : 0);
     if (redials > MAX_REDIALS || attempt >= MAX_ATTEMPTS) {
       console.error(`🚨 [SOS CALL GAVE UP] Alert ${job.alertId} to ${maskPhone(job.phone)}: last status ${status}`);
-      pageAlert(job, `call to ${maskPhone(job.phone)} not answered after ${MAX_REDIALS} redials`);
+      // Not paged: a guardian not answering is not a system failure, and DEVI does not step in
       return 'gave-up';
     }
 
@@ -289,7 +290,7 @@ export const createSosNotify = ({
 
       if (attempt > MAX_ATTEMPTS) {
         console.error(`🚨 [SOS QUEUE GAVE UP] ${kind} for alert ${alertId} to ${maskPhone(job.phone)} failed ${MAX_ATTEMPTS} retries, archived`);
-        pageAlert(job, `${kind} to ${maskPhone(job.phone)} failed ${MAX_ATTEMPTS} retries`);
+        pageAlert(job, `${kind} to a guardian failed ${MAX_ATTEMPTS} retries`);
         await drop(id, 'archive');
         return;
       }

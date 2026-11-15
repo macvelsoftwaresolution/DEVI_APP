@@ -20,13 +20,14 @@ const makePager = ({ phone = '+919000000001', status = 'ACTIVE', acked = false, 
   return { pager, sent, advance: (ms) => { t += ms; } };
 };
 
-test('an alert page calls and forwards the SOS on WhatsApp to the on-call phone', async () => {
+test('an alert page names only the alert ID: never the name or the location', async () => {
   const { pager, sent } = makePager();
   assert.equal(await pager.page({ key: 'alert:a1', reason: 'whatsapp failed', alert }), 'paged');
   assert.deepEqual(sent.calls, ['+919000000001']);
   assert.equal(sent.messages[0].p, '+919000000001');
-  assert.match(sent.messages[0].name, /^Priya \(DEVI page: whatsapp failed\)$/);
-  assert.equal(sent.messages[0].location.latitude, 13.08);
+  assert.equal(sent.messages[0].name, 'DEVI system: alert a1: whatsapp failed');
+  assert.doesNotMatch(sent.messages[0].name, /Priya|Chennai/);
+  assert.deepEqual(sent.messages[0].location, {});
 });
 
 test('a system page names the problem', async () => {
@@ -126,7 +127,7 @@ test('a call no provider placed pages a system failure', async () => {
   assert.deepEqual(pages.map((p) => p.key), ['ivr:failed']);
 });
 
-test('giving up after every retry pages with the alert', async () => {
+test('giving up after every retry pages with the alert ID only', async () => {
   const data = Encryption.encrypt(JSON.stringify(job), 'pgmq.sos_notify', 'a1');
   const queue = {
     read: async () => [{ msg_id: 9, read_ct: 1, message: { kind: 'whatsapp', alertId: 'a1', data, attempt: MAX_ATTEMPTS + 1 } }],
@@ -135,14 +136,15 @@ test('giving up after every retry pages with the alert', async () => {
   const { notify, pages } = notifyWith({ queue, senders: { whatsapp: async () => ({ success: true }) } });
   await notify.processBatch();
   assert.equal(pages[0].key, 'alert:a1');
-  assert.equal(pages[0].alert.victimName, 'Priya');
+  assert.deepEqual(pages[0].alert, { alertId: 'a1' });
+  assert.doesNotMatch(pages[0].reason, /9876543210|Priya/);
 });
 
-test(`a call not answered after ${MAX_REDIALS} redials pages with the alert`, async () => {
+test(`a call not answered after ${MAX_REDIALS} redials pages nobody: it is not a system failure`, async () => {
   const { notify, pages } = notifyWith({ senders: { ivr: async () => ({ success: true, provider: 'plivo', callId: 'c1' }) } });
   await notify.dispatch('ivr', { ...job, redials: MAX_REDIALS });
   assert.equal(await notify.callEnded({ callId: 'c1', status: 'no-answer', answered: false }), 'gave-up');
-  assert.equal(pages[0].key, 'alert:a1');
+  assert.equal(pages.length, 0);
 });
 
 test('a page call URL carries no alert details', async () => {

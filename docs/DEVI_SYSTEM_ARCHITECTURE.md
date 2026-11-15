@@ -194,10 +194,10 @@ DEVI_APP/
 | **Entry** | Phone number + WhatsApp OTP | First run: terms → quick setup (name + one guardian) → SOS |
 | **Setup** | Name, phone, address, guardians (up to 3) | Name + guardian stored on the phone |
 | **SOS goes to** | The app's guardian list | The app's guardian list, with limits (see 5.5) |
-| **No guardians** | Control room number (`ADMIN_WHATSAPP`) | Control room number (`ADMIN_WHATSAPP`) |
+| **No guardians** | Not possible: the app asks for a guardian first, and the last one cannot be removed | Not possible: quick setup asks for one guardian |
 | **Session** | 30-day JWT in secure storage, renewed by `/auth/refresh` | Random guest ID (`GUEST_` + 32 hex characters) |
 
-If `ADMIN_WHATSAPP` is not set, an SOS with no guardians reaches only the dashboard.
+DEVI has no control room. An SOS goes only to guardians; a request with no guardian sends nothing and the app tells the user to call for help.
 
 After an SOS, once the guest is safe, the app offers sign in. Their alerts then move to the account through `/sos/claim`.
 

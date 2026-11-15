@@ -9,8 +9,9 @@ import { maskPhone } from '../utils/logMask.js';
  *
  * A page is a voice call with a fixed message and a WhatsApp. They go out together because a page
  * is often about one of them being down (an expired WhatsApp token, an empty call balance).
- * An alert page forwards the SOS itself on WhatsApp: the person's name and the map link, so the
- * on-call person can act at once. A system page (no alert) names the problem.
+ * A page is about the system only: it names the problem, and for an alert only its ID. It never
+ * carries the user's name or location: DEVI sends an SOS only to guardians (privacy policy), and
+ * the on-call person fixes the system, not the emergency.
  *
  * The same key is paged at most once per PAGE_REPEAT_MS. An alert page is skipped when the alert
  * is resolved or any guardian pressed 1, because a person already has it.
@@ -54,7 +55,7 @@ export const createPager = (deps = {}) => {
     /**
      * key: what is wrong, for repeats (e.g. 'alert:<id>', 'whatsapp:TOKEN_EXPIRED')
      * reason: short text for the WhatsApp and the log
-     * alert: { alertId, victimName, location } for an alert page
+     * alert: { alertId } when the problem is about one alert (anything else in it is ignored)
      * Returns 'paged' | 'repeat' | 'handled' | 'not-configured' | 'failed'
      */
     async page({ key, reason, alert = null }) {
@@ -75,10 +76,10 @@ export const createPager = (deps = {}) => {
         // Before the sends, so a second failure arriving meanwhile does not page twice
         remember(key);
 
-        const name = alert ? `${alert.victimName || 'A DEVI user'} (DEVI page: ${reason})` : `DEVI system: ${reason}`;
+        const name = alert?.alertId ? `DEVI system: alert ${alert.alertId}: ${reason}` : `DEVI system: ${reason}`;
         const [called, messaged] = await Promise.all([
           call(phone).catch((e) => ({ success: false, error: e.message })),
-          whatsapp(phone, name, alert?.location || {}).catch((e) => ({ success: false, reason: e.message })),
+          whatsapp(phone, name, {}).catch((e) => ({ success: false, reason: e.message })),
         ]);
 
         if (!called?.success && !messaged?.success) {

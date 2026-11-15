@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../legal/terms_content.dart';
 import '../services/api_service.dart';
@@ -21,11 +22,16 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   final AppState _appState = AppState.instance;
+  // Shown at the bottom, so support can ask which build a user has. From pubspec.yaml via the build.
+  String? _appVersion;
 
   @override
   void initState() {
     super.initState();
     _appState.addListener(_onStateChange);
+    PackageInfo.fromPlatform().then((info) {
+      if (mounted) setState(() => _appVersion = 'DEVI v${info.version} (${info.buildNumber})');
+    }).catchError((_) {});
   }
 
   @override
@@ -737,6 +743,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     subtitle: 'Delete your profile, guardians and SOS history',
                     color: AppColors.emergencyRed,
                     onTap: _onDeleteAccount,
+                  ),
+
+                if (_appVersion != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 24),
+                    child: Center(
+                      child: Text(
+                        _appVersion!,
+                        style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                      ),
+                    ),
                   ),
 
                 const SizedBox(height: 20),

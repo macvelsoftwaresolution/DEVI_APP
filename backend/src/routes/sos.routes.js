@@ -193,7 +193,7 @@ router.post('/trigger', sosTriggerLimiter, optionalToken, async (req, res, next)
 
       console.log(`🚨 [NEW EMERGENCY SOS LOGGED] ID: ${alert.id}, User: ${maskPhone(userPhone)}`);
       const verifiedCount = plan.recipients.filter((r) => r.verified).length;
-      const guardianCount = plan.controlRoomOnly ? 0 : plan.recipients.length;
+      const guardianCount = plan.recipients.length;
       console.log(`📨 [SOS RECIPIENTS] Alert ${alert.id}: ${verifiedCount} verified, ${guardianCount - verifiedCount} unverified`);
 
       announce(alert);
@@ -210,7 +210,8 @@ router.post('/trigger', sosTriggerLimiter, optionalToken, async (req, res, next)
     const whatsapp = {
       total: results.length,
       sent: sentCount,
-      status: sentCount === results.length ? 'ALL_SENT' : sentCount === 0 ? 'NONE_SENT' : 'PARTIAL',
+      // No recipient at all is NONE_SENT, so the app tells the user to call for help
+      status: sentCount === 0 ? 'NONE_SENT' : sentCount === results.length ? 'ALL_SENT' : 'PARTIAL',
       results,
     };
     if (whatsapp.status !== 'ALL_SENT') {

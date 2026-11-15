@@ -30,29 +30,19 @@ const RESUME_EVERY_MS = 15_000;
 /**
  * Who this SOS goes to and which sends are stopped by the limits (R6). Uses up recipient limits,
  * so it runs once per SOS: a resumed alert sends this same plan.
- * Without a guardian the control room number gets it, or nobody when ADMIN_WHATSAPP is not set.
+ * Only guardians get an SOS. DEVI has no control room: with no guardian nobody is sent anything.
+ * The app asks for a guardian before the SOS screen opens, so this happens only with a bad request.
  */
-export const buildNotifyPlan = ({ account, requestContacts, victimName, overIpLimit = false, controlRoomPhone }) => {
+export const buildNotifyPlan = ({ account, requestContacts, victimName, overIpLimit = false }) => {
   const picked = pickSosRecipients({ account, requestContacts });
-  const controlRoomOnly = picked.length === 0;
-  const list = controlRoomOnly
-    ? [{ phone: (controlRoomPhone ?? process.env.ADMIN_WHATSAPP ?? '').replace(/\D/g, ''), role: 'control_room' }]
-    : picked.map((r) => ({ phone: r.phone, verified: r.verified, role: 'guardian' }));
+  const recipients = picked.map((r) => ({
+    phone: r.phone,
+    role: 'guardian',
+    verified: !!r.verified,
+    blocked: sendBlockReason(r, undefined, { overIpLimit }),
+  }));
 
-  const recipients = list.map((r) => {
-    if (!r.phone) return { phone: '', role: r.role, blocked: 'CONTROL_ROOM_NOT_CONFIGURED' };
-    const blocked = r.role === 'guardian'
-      ? sendBlockReason(r, undefined, { overIpLimit })
-      : (overIpLimit ? 'IP_LIMIT' : null);
-    return { phone: r.phone, role: r.role, verified: !!r.verified, blocked };
-  });
-
-  return {
-    victimName,
-    sendName: controlRoomOnly ? `${victimName} (Instant SOS)` : victimName,
-    controlRoomOnly,
-    recipients,
-  };
+  return { victimName, sendName: victimName, noGuardian: recipients.length === 0, recipients };
 };
 
 export const createSosDispatch = ({
@@ -81,19 +71,12 @@ export const createSosDispatch = ({
       return done;
     };
     const location = { latitude: alert.latitude, longitude: alert.longitude, location: alert.location };
+    if (plan.recipients.length === 0) {
+      console.error(`🚨 [SOS NO GUARDIAN] Alert ${alert.id}: no guardian to send to. Nothing is sent; the app tells the user to call for help.`);
+    }
 
     const results = await Promise.all(
       plan.recipients.map(async (r) => {
-        if (r.blocked === 'CONTROL_ROOM_NOT_CONFIGURED') {
-          console.error(`🚨 [CONTROL ROOM NOT CONFIGURED] Alert ${alert.id}: no guardian and ADMIN_WHATSAPP is not set. Only the dashboard and the on-call person are told.`);
-          // Nobody else is told, so the on-call person gets the SOS itself (not awaited)
-          page({
-            key: `alert:${alert.id}`,
-            reason: 'no guardian and no control room number (ADMIN_WHATSAPP)',
-            alert: { alertId: alert.id, victimName: plan.victimName, location },
-          });
-          return { phone: '', role: r.role, sent: false, reason: r.blocked };
-        }
         if (r.blocked === 'DAILY_CAP') {
           // Either an abuse run or real growth: someone must look, and raise the cap if it is real
           console.error(`🚨 [SOS DAILY_CAP] Alert ${alert.id}: today's cap on unverified sends for ${phoneCountry(r.phone) || 'this country'} is reached (SOS_UNVERIFIED_DAILY_CAP). Not sent to ${maskPhone(r.phone)}.`);
@@ -104,10 +87,6 @@ export const createSosDispatch = ({
           console.warn(`⚠️ [SOS ${r.blocked}] Alert ${alert.id}: not sent to ${maskPhone(r.phone)}`);
           return { phone: r.phone, role: r.role, sent: false, reason: r.blocked };
         }
-        if (r.role === 'control_room') {
-          console.log(`📲 [INSTANT SOS WHATSAPP DISPATCH] Alert ${alert.id}: alerting the control room (+${maskPhone(r.phone)})`);
-        }
-
         // Sent now; a failed WhatsApp or call is retried by the queue worker (sosNotify.service.js)
         const job = { alertId: alert.id, phone: r.phone, victimName: plan.sendName || plan.victimName, location };
         const send = (kind) => {

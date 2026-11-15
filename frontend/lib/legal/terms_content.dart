@@ -10,10 +10,9 @@ class TermsContent {
   // v4: no one at DEVI watches alerts; guardians are the ones who help; call 112 in danger
   static const String version = 'v4-draft';
   static const String lastUpdated = 'November 2026';
-  static const String company = 'Macvel Software Solutions';
+  static const String company = 'Macvel Software Solutions Private Limited';
 
-  // TODO(legal): add the official support / grievance email before release
-  static const String contactEmail = '';
+  static const String contactEmail = 'admin@macvelsoftware.com';
 
   // Public pages on the web portal (web/public/privacy, web/public/delete-account)
   static const String privacyUrl = 'https://devi.macvelsoftware.com/privacy/';

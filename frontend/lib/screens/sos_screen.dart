@@ -571,9 +571,9 @@ class _SosScreenState extends State<SosScreen>
         final match = guardians.where((g) => g.phone == PhoneUtils.normalize(phone)).toList();
         final name = match.isNotEmpty && match.first.name.trim().isNotEmpty
             ? match.first.name.trim()
-            : (r['role'] == 'control_room' ? 'Emergency control room' : PhoneUtils.display(phone));
+            : PhoneUtils.display(phone);
         failedNames.add(name);
-        if (callPhone == null && r['role'] != 'control_room') {
+        if (callPhone == null && phone.isNotEmpty) {
           callPhone = phone;
           callName = name;
         }

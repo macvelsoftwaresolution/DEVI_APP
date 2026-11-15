@@ -29,7 +29,7 @@ class _ContactSuggestion {
 }
 
 /// Name + one guardian, asked once on first run, so every SOS (Instant SOS included)
-/// reaches a real person instead of only the control room. Saving opens the SOS screen
+/// reaches a real person: DEVI sends an SOS only to guardians. Saving opens the SOS screen
 /// as a guest; sign in is offered later.
 class QuickSetupScreen extends StatefulWidget {
   const QuickSetupScreen({super.key});

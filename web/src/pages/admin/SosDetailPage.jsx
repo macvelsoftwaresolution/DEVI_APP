@@ -202,7 +202,7 @@ export default function SosDetailPage() {
                 <div className="adm-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13 }}>
                   {(wa.results || []).filter((r) => !r.sent).map((r) => (
                     <div key={r.phone} className="muted">
-                      Not sent to {r.role === 'control_room' ? 'control room' : 'guardian'} +{r.phone}: {WHATSAPP_REASON_TEXT[r.reason] || r.reason}
+                      Not sent to guardian +{r.phone}: {WHATSAPP_REASON_TEXT[r.reason] || r.reason}
                     </div>
                   ))}
                 </div>

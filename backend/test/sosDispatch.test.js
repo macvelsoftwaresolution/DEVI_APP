@@ -88,19 +88,16 @@ const cutOff = (row) => { row.dispatch_started_at = new Date(Date.now() - DISPAT
 
 test('the plan lists the account guardians, verified and not blocked', () => {
   const plan = buildNotifyPlan({ account, requestContacts: [], victimName: 'Priya' });
-  assert.equal(plan.controlRoomOnly, false);
+  assert.equal(plan.noGuardian, false);
   assert.deepEqual(plan.recipients, [{ phone: GUARDIAN, role: 'guardian', verified: true, blocked: null }]);
   assert.equal(plan.sendName, 'Priya');
 });
 
-test('without a guardian the plan goes to the control room, or nobody when none is set', () => {
-  const withRoom = buildNotifyPlan({ account: null, requestContacts: [], victimName: 'Guest', controlRoomPhone: '+91 90000 00009' });
-  assert.equal(withRoom.recipients[0].phone, '919000000009');
-  assert.equal(withRoom.recipients[0].role, 'control_room');
-  assert.equal(withRoom.sendName, 'Guest (Instant SOS)');
-
-  const none = buildNotifyPlan({ account: null, requestContacts: [], victimName: 'Guest', controlRoomPhone: '' });
-  assert.equal(none.recipients[0].blocked, 'CONTROL_ROOM_NOT_CONFIGURED');
+test('without a guardian the plan has no recipients: DEVI has no control room', () => {
+  const none = buildNotifyPlan({ account: null, requestContacts: [], victimName: 'Guest' });
+  assert.deepEqual(none.recipients, []);
+  assert.equal(none.noGuardian, true);
+  assert.equal(none.sendName, 'Guest');
 });
 
 test('over the IP limit, unverified numbers are blocked in the plan and saved guardians are not', () => {
@@ -264,18 +261,18 @@ test('an unreadable plan is marked sent, so it is not tried forever', async () =
   assert.ok(db.rows[0].dispatched_at);
 });
 
-test('no guardian and no control room: the on-call person is paged and the alert is marked sent', async () => {
+test('no guardian: nothing is sent, nobody is paged, and the alert is marked sent', async () => {
   const db = fakeDb();
   const pages = [];
   const notify = fakeNotify();
   const dispatch = createSosDispatch({ notify, page: (p) => pages.push(p) });
-  const plan = buildNotifyPlan({ account: null, requestContacts: [], victimName: 'Guest', controlRoomPhone: '' });
+  const plan = buildNotifyPlan({ account: null, requestContacts: [], victimName: 'Guest' });
   const alert = await saveAlert(plan);
 
   const results = await dispatch.dispatchAlert(alert, plan);
   await tick();
-  assert.equal(results[0].reason, 'CONTROL_ROOM_NOT_CONFIGURED');
-  assert.equal(pages[0].key, `alert:${alert.id}`);
+  assert.deepEqual(results, []);
+  assert.equal(pages.length, 0);
   assert.equal(notify.sends.length, 0);
   assert.ok(db.rows[0].dispatched_at);
 });
