@@ -21,38 +21,94 @@
             --accent: #ff6b81; --accent-soft: #3a1820; --todo: #5a4a00; color-scheme: dark; }
   }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   body { margin: 0; background: var(--bg); color: var(--fg);
-         font: 16px/1.65 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
-  main { max-width: 760px; margin: 0 auto; padding: 40px max(16px, env(safe-area-inset-left)) 64px; }
-  header { border-bottom: 1px solid var(--line); padding-bottom: 20px; margin-bottom: 28px; }
+         font: 16px/1.7 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+  .layout { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+  main { max-width: 760px; margin: 0 auto; padding: 8px 0 72px; min-width: 0; }
+  header { max-width: 760px; margin: 0 auto; padding: 32px 0 20px; border-bottom: 1px solid var(--line); }
   .brand { color: var(--accent); font-weight: 700; letter-spacing: .08em; font-size: 13px; text-transform: uppercase; }
-  h1 { font-size: clamp(28px, 6vw, 38px); line-height: 1.15; margin: 6px 0 8px; }
-  h2 { font-size: 21px; margin: 36px 0 10px; }
-  h3 { font-size: 16px; margin: 20px 0 6px; }
+  h1 { font-size: clamp(28px, 7vw, 40px); line-height: 1.15; margin: 6px 0 8px; }
+  h2 { font-size: clamp(19px, 4.6vw, 22px); line-height: 1.3; margin: 40px 0 10px; scroll-margin-top: 16px; }
+  h3 { font-size: 17px; margin: 24px 0 6px; }
   h4 { font-size: 15px; margin: 16px 0 4px; }
   p, li { max-width: 68ch; }
-  ul, ol { padding-left: 22px; }
-  li { margin: 4px 0; }
+  p { margin: 0 0 12px; }
+  ul, ol { padding-left: 22px; margin: 0 0 12px; }
+  li { margin: 6px 0; }
+  a { color: var(--accent); overflow-wrap: anywhere; }
   .meta { color: var(--muted); font-size: 14px; }
   .summary { background: var(--accent-soft); border-radius: 12px; padding: 16px 20px; margin: 20px 0; }
   .summary ul { margin: 8px 0 0; }
-  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
-  table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 15px; }
-  th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); }
-  th { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+  /* Contents: a box above the text; a sticky column beside it on wide screens */
+  .toc details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+  .toc summary { cursor: pointer; font-weight: 700; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .toc ol { margin: 10px 0 2px; padding-left: 22px; font-size: 15px; }
+  .toc li { margin: 4px 0; }
+  .toc a { color: var(--fg); text-decoration: none; }
+  .toc a:hover { color: var(--accent); text-decoration: underline; }
+  .toc { max-width: 760px; margin: 24px auto 0; }
+  @media (min-width: 1080px) {
+    .layout { display: grid; grid-template-columns: 240px minmax(0, 760px); grid-template-areas: "toc head" "toc main";
+              column-gap: 48px; justify-content: center; }
+    header { grid-area: head; margin: 0; }
+    main { grid-area: main; }
+    .toc { grid-area: toc; position: sticky; top: 24px; align-self: start; margin: 40px 0 0;
+           max-height: calc(100vh - 48px); overflow-y: auto; }
+    .toc details { border: 0; background: none; padding: 0; }
+    .toc ol { font-size: 14px; }
+    main { margin: 0; }
+  }
+
+  /* Tables: rows on wide screens, one card per row on phones */
+  .table-wrap { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; margin: 12px 0 16px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  th { font-size: 13px; color: var(--muted); font-weight: 600; background: var(--bg); }
   tr:last-child td { border-bottom: 0; }
+  td:first-child { font-weight: 600; }
+  @media (max-width: 640px) {
+    thead { display: none; }
+    table, tbody, tr, td { display: block; width: 100%; }
+    tr { padding: 12px 16px; border-bottom: 1px solid var(--line); }
+    tr:last-child { border-bottom: 0; }
+    td { padding: 2px 0; border: 0; }
+    td + td { margin-top: 8px; }
+    td::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 600;
+                 letter-spacing: .03em; text-transform: uppercase; color: var(--muted); }
+    td:first-child { font-size: 16px; }
+    td:first-child::before { display: none; }
+  }
+
   mark.todo { background: var(--todo); color: inherit; padding: 0 4px; border-radius: 4px; }
-  a { color: var(--accent); }
   footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+
+  .to-top { position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); width: 44px; height: 44px;
+            display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: #fff;
+            text-decoration: none; font-size: 20px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+  @media (min-width: 1080px) { .to-top { display: none; } }
+  @media print {
+    .toc, .to-top { display: none; }
+    .layout { display: block; max-width: none; }
+    body { background: #fff; color: #000; }
+  }
 </style>
 </head>
 <body>
-<main>
+<div class="layout" id="top">
   <header>
     <div class="brand">DEVI · Women Safety</div>
     <h1>Privacy Policy</h1>
     <p class="meta">Last updated: November 2026 · Applies to the DEVI Android application and associated DEVI web services.</p>
   </header>
+  <nav class="toc" aria-label="Contents">
+    <details open>
+      <summary>Contents</summary>
+      <ol><li><a href="#collect">Information We Collect</a></li><li><a href="#use">How We Use Your Information</a></li><li><a href="#sharing">Who Can Access Your Information</a></li><li><a href="#consent">User Consent and Permissions</a></li><li><a href="#security">How We Protect Your Information</a></li><li><a href="#retention">How Long We Keep Your Information</a></li><li><a href="#delete">Account and Data Deletion</a></li><li><a href="#rights">Your Privacy Rights</a></li><li><a href="#children">Children’s Privacy</a></li><li><a href="#disclaimer">Emergency Service Disclaimer</a></li><li><a href="#contact">Contact Information and Grievance Redressal</a></li><li><a href="#changes">Changes to This Privacy Policy</a></li></ol>
+    </details>
+  </nav>
+<main>
 
   <p>DEVI is a personal safety application developed and operated by <strong>Macvel Software Solutions Private Limited</strong> (“we”, “us” or “our”).</p>
   <p>DEVI helps users notify their trusted guardians during emergencies. When you press the SOS button, DEVI captures your current location and sends an emergency alert to the guardians you have registered.</p>
@@ -78,14 +134,14 @@
     <table>
       <thead><tr><th>Information</th><th>When We Collect It</th><th>Why We Collect It</th></tr></thead>
       <tbody>
-        <tr><td>Name and mobile number</td><td>During registration or first-time setup</td><td>To identify you and include your details in emergency alerts</td></tr>
-        <tr><td>Sign-in verification codes (OTP)</td><td>During registration, sign-in or account deletion</td><td>To verify your identity</td></tr>
-        <tr><td>Address (optional)</td><td>When you add it to your profile</td><td>To provide additional information that may help responders</td></tr>
-        <tr><td>Guardian names and mobile numbers</td><td>When you add guardians</td><td>To send SOS notifications and automated emergency calls</td></tr>
-        <tr><td>Precise GPS location, accuracy and timestamp</td><td>When you trigger SOS</td><td>To share your emergency location with your guardians</td></tr>
-        <tr><td>SOS history</td><td>When you trigger SOS</td><td>To allow you to review previous emergency alerts</td></tr>
-        <tr><td>Guest ID</td><td>When you use Instant SOS without creating an account</td><td>To associate guest SOS alerts and guardian information without requiring a registered account</td></tr>
-        <tr><td>Technical information, such as IP address and request timestamps</td><td>When the application communicates with our servers</td><td>To maintain security, prevent misuse and troubleshoot technical issues</td></tr>
+        <tr><td data-label="Information">Name and mobile number</td><td data-label="When We Collect It">During registration or first-time setup</td><td data-label="Why We Collect It">To identify you and include your details in emergency alerts</td></tr>
+        <tr><td data-label="Information">Sign-in verification codes (OTP)</td><td data-label="When We Collect It">During registration, sign-in or account deletion</td><td data-label="Why We Collect It">To verify your identity</td></tr>
+        <tr><td data-label="Information">Address (optional)</td><td data-label="When We Collect It">When you add it to your profile</td><td data-label="Why We Collect It">To provide additional information that may help responders</td></tr>
+        <tr><td data-label="Information">Guardian names and mobile numbers</td><td data-label="When We Collect It">When you add guardians</td><td data-label="Why We Collect It">To send SOS notifications and automated emergency calls</td></tr>
+        <tr><td data-label="Information">Precise GPS location, accuracy and timestamp</td><td data-label="When We Collect It">When you trigger SOS</td><td data-label="Why We Collect It">To share your emergency location with your guardians</td></tr>
+        <tr><td data-label="Information">SOS history</td><td data-label="When We Collect It">When you trigger SOS</td><td data-label="Why We Collect It">To allow you to review previous emergency alerts</td></tr>
+        <tr><td data-label="Information">Guest ID</td><td data-label="When We Collect It">When you use Instant SOS without creating an account</td><td data-label="Why We Collect It">To associate guest SOS alerts and guardian information without requiring a registered account</td></tr>
+        <tr><td data-label="Information">Technical information, such as IP address and request timestamps</td><td data-label="When We Collect It">When the application communicates with our servers</td><td data-label="Why We Collect It">To maintain security, prevent misuse and troubleshoot technical issues</td></tr>
       </tbody>
     </table>
   </div>
@@ -168,12 +224,12 @@
     <table>
       <thead><tr><th>Service Provider</th><th>Purpose</th></tr></thead>
       <tbody>
-        <tr><td>Supabase</td><td>Database services for accounts, guardians and SOS records</td></tr>
-        <tr><td>Meta – WhatsApp Business Platform</td><td>Delivery of SOS WhatsApp notifications and sign-in verification codes</td></tr>
-        <tr><td>Plivo and/or Twilio</td><td>Automated SOS voice calls to registered guardians</td></tr>
-        <tr><td>Google Maps Platform</td><td>Displaying emergency locations through map links and location services</td></tr>
-        <tr><td>BigDataCloud</td><td>Converting GPS coordinates into readable addresses</td></tr>
-        <tr><td>OpenStreetMap – Nominatim</td><td>Converting GPS coordinates into readable addresses, where used</td></tr>
+        <tr><td data-label="Service Provider">Supabase</td><td data-label="Purpose">Database services for accounts, guardians and SOS records</td></tr>
+        <tr><td data-label="Service Provider">Meta – WhatsApp Business Platform</td><td data-label="Purpose">Delivery of SOS WhatsApp notifications and sign-in verification codes</td></tr>
+        <tr><td data-label="Service Provider">Plivo and/or Twilio</td><td data-label="Purpose">Automated SOS voice calls to registered guardians</td></tr>
+        <tr><td data-label="Service Provider">Google Maps Platform</td><td data-label="Purpose">Displaying emergency locations through map links and location services</td></tr>
+        <tr><td data-label="Service Provider">BigDataCloud</td><td data-label="Purpose">Converting GPS coordinates into readable addresses</td></tr>
+        <tr><td data-label="Service Provider">OpenStreetMap – Nominatim</td><td data-label="Purpose">Converting GPS coordinates into readable addresses, where used</td></tr>
       </tbody>
     </table>
   </div>
@@ -208,13 +264,13 @@
     <table>
       <thead><tr><th>Information</th><th>Retention Period</th></tr></thead>
       <tbody>
-        <tr><td>Account information</td><td>Until you delete your DEVI account, subject to legal retention requirements</td></tr>
-        <tr><td>Guardian information</td><td>Until you remove the guardian or delete your account, subject to applicable legal requirements</td></tr>
-        <tr><td>SOS history</td><td>Until you delete your account or request deletion of the relevant records, subject to legal retention requirements</td></tr>
-        <tr><td>Sign-in verification records</td><td>Automatically deleted within 7 days</td></tr>
-        <tr><td>SOS delivery records</td><td>Automatically deleted within 30 days</td></tr>
-        <tr><td>Technical security logs</td><td>Retained for at least 180 days, or longer where required by law, and then deleted</td></tr>
-        <tr><td>Encrypted backups</td><td>Overwritten within 7 days</td></tr>
+        <tr><td data-label="Information">Account information</td><td data-label="Retention Period">Until you delete your DEVI account, subject to legal retention requirements</td></tr>
+        <tr><td data-label="Information">Guardian information</td><td data-label="Retention Period">Until you remove the guardian or delete your account, subject to applicable legal requirements</td></tr>
+        <tr><td data-label="Information">SOS history</td><td data-label="Retention Period">Until you delete your account or request deletion of the relevant records, subject to legal retention requirements</td></tr>
+        <tr><td data-label="Information">Sign-in verification records</td><td data-label="Retention Period">Automatically deleted within 7 days</td></tr>
+        <tr><td data-label="Information">SOS delivery records</td><td data-label="Retention Period">Automatically deleted within 30 days</td></tr>
+        <tr><td data-label="Information">Technical security logs</td><td data-label="Retention Period">Retained for at least 180 days, or longer where required by law, and then deleted</td></tr>
+        <tr><td data-label="Information">Encrypted backups</td><td data-label="Retention Period">Overwritten within 7 days</td></tr>
       </tbody>
     </table>
   </div>
@@ -340,5 +396,7 @@
     © 2026 Macvel Software Solutions Private Limited. All rights reserved.
   </footer>
 </main>
+</div>
+<a class="to-top" href="#top" aria-label="Back to top">↑</a>
 </body>
 </html>
