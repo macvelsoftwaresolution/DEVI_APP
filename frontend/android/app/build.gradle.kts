@@ -81,6 +81,23 @@ flutter {
     source = "../.."
 }
 
+// On Windows the NDK strip step can fail silently (file locked by antivirus) and AGP then packs the
+// unstripped libflutter.so (~165 MB instead of ~12 MB), which makes the Play download 4x larger.
+// Fail the build instead of shipping it.
+tasks.matching { it.name == "stripReleaseDebugSymbols" }.configureEach {
+    doLast {
+        val maxBytes = 40L * 1024 * 1024
+        outputs.files.asFileTree.matching { include("**/libflutter.so") }.forEach { lib ->
+            if (lib.length() > maxBytes) {
+                throw GradleException(
+                    "${lib.parentFile.name}/libflutter.so was not stripped (${lib.length() / (1024 * 1024)} MB). " +
+                        "Rebuild; if it repeats, exclude the project folder from antivirus scanning."
+                )
+            }
+        }
+    }
+}
+
 dependencies {
     // EmergencyService: background SOS video recording (same CameraX version as the camera plugin)
     val cameraxVersion = "1.6.2"
