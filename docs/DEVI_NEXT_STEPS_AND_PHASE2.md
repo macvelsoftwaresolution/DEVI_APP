@@ -1,0 +1,130 @@
+# DEVI App – Next Steps and Phase 2 Plan
+
+16 Nov 2026 · Live copy (kept up to date): [Claude Docs](https://claude.ai/artifact/5ye3okxazAdYvEFCnXDtJY)
+
+## Where we are today
+
+App 1.0.0+1 is in Google Play review, India only. No critical or high security item is open: 49 of 54 security items are done.
+
+| Area (out of 5) | 5 Nov | Now | What holds it back |
+| --- | --- | --- | --- |
+| SOS delivery (no silent loss) | 2 | 4 | No SMS, one API address, no person watching failures (by decision) |
+| Performance | 3 | 4 | Dashboard runs with SOS on one process; evidence upload in memory (Phase 2) |
+| Scalability | 1.5 | 2 | One server, some state in memory, slow retry worker |
+| Reliability and operations | 1.5 | 3 | One shared server, no point-in-time database recovery |
+| Security | 3 | 4 | No penetration test yet |
+| Country readiness | 1.5 | 1.5 | India time zone, English only, WhatsApp-only sign-in |
+| **Overall** | **2** | **3** | Infrastructure (Phase 2) and business decisions |
+
+The score is measured against the long-term goal of 10+ countries. For an India-only launch, delivery, performance and security are at 4.
+
+**Finished on 16 Nov:**
+
+- Closed the direct server port: the API is reachable only through HTTPS (tested from outside on IPv4 and IPv6).
+- Turned off the admin key header in production; limited request size to 100 KB.
+- Fixed a false WhatsApp alarm in the health check; set the Plivo low-balance alert correctly (the API reports USD).
+- Replaced the health check key; server logs now auto-delete after 180 days, as the privacy policy says.
+- Tested account deletion in the app and on the web: OTP, delete, back to the sign-in page.
+- Checked the production database: all tables, columns and functions present, row-level security on for all 9 tables.
+- Deep health check: all green, except Twilio (trial) and on-call (not used), both by decision.
+
+## Tomorrow (17 Nov)
+
+The most important action is adding a payment method on Meta, because without it SOS WhatsApp and OTP will stop once the free allowance ends.
+
+- [ ] **Add a payment method in WhatsApp Manager** (company card, Macvel Software Solutions). Meta shows "Missing valid payment method": only customer-started chats are allowed, and every DEVI message (SOS alert, OTP code) is business-started.
+- [ ] **Check the WhatsApp messaging limit** in WhatsApp Manager → Account tools → Messaging limits (250, 1K, 10K per day). A new account starts at 250 people a day, OTP included.
+- [ ] **Change the WhatsApp business category** from "Automotive" to a fitting one (for example Public and government service, or Other). Guardians see it.
+- [ ] **Run the deep health check** and confirm the retention job shows "ok" (it runs once a day; on 16 Nov it had not run yet since the restart).
+- [ ] **Check Supabase → Database → Backups** shows daily backups.
+
+## Pending (before or right after launch)
+
+No code work blocks the launch; these are waits and one small code item.
+
+| Item | Owner | When | Note |
+| --- | --- | --- | --- |
+| Google Play review result | Play Store | Waiting | Fix and resubmit if anything is rejected |
+| WhatsApp display name "Devi Safety" | Meta | 1 to 2 days | Changed from "juno-product-1", in review |
+| Admin audit log auto-delete after 180+ days | Development | Next deploy | Privacy policy says security logs are deleted after at least 180 days; server logs already do this, the audit table does not yet |
+| Operator dashboard accounts (own login + 2FA per person) | Development | Only when another person needs the dashboard | Built and tested in code; not yet used live |
+| Penetration test | Business | After launch, before large growth | Independent security test of app, API and dashboard (CERT-In empanelled auditor). Raises security from 4 towards 4.5 |
+
+## Later, when needed
+
+These are parked on purpose: each one matters only when a trigger comes.
+
+| Item | Do it when | Why it waits |
+| --- | --- | --- |
+| Raise the WhatsApp messaging limit | Users grow near the daily limit | Meta raises it on its own while quality stays High (it is High now) |
+| Check the Twilio call signature | First real Twilio call (after Twilio is paid) | Plivo signatures are verified and enforced; Twilio has not been used yet |
+| Guest SOS history clean-up rule | If guests ask for deletion often | Guests have no account; the policy lets them request deletion by email |
+| Load test from the server's own network | Before a big user push | The 11 Nov test ran from a laptop (1,000 SOS, none lost), so it says little about server speed |
+| Supabase point-in-time recovery | When losing up to one day of data is no longer acceptable | Daily backups (kept 7 days) cover today's needs |
+
+## Phase 2
+
+Phase 2 turns the India app into one that can scale and open new countries; infrastructure is what lifts scalability above 2 and the overall score above 3.
+
+**Delivery**
+
+- Upgrade Twilio to a paid account: backup calls when Plivo fails, and calls to non-India numbers (today Plivo calls India only, and trial Twilio reaches verified numbers only).
+- SMS as a third channel (MSG91), so an SOS still reaches a guardian when WhatsApp and calls both fail.
+- A second API address built into the app, so one domain or server problem does not stop SOS.
+
+**Evidence recording (camera and microphone, off today)**
+
+- Upload video straight from the phone to storage, not through server memory.
+- Encrypt the video files; upload in the background (WorkManager).
+- Turn the feature on, update the terms and privacy policy, and review recording laws.
+
+**Infrastructure (scalability)**
+
+- Move shared limits and live connections to Redis, so more than one server can run.
+- Run the retry worker and the dashboard as separate services.
+- Two or more servers off the shared VPS, with load tests from the server network.
+- Supabase point-in-time recovery.
+
+**New countries**
+
+- Local time zone in messages and dashboard, translated app and templates, local voice for calls.
+- SMS sign-in for users without WhatsApp.
+- Per-country legal review, sender registration and approved templates.
+
+**Security**
+
+- Move the encryption key to a key management service.
+- Penetration test (if not already done after launch).
+
+## Country readiness, explained
+
+Country readiness (1.5 out of 5) measures how ready DEVI is to work outside India; it is low because the app is built for India only, which is fine for the India launch.
+
+| Area | Today (India only) | Needed for each new country |
+| --- | --- | --- |
+| Time | Alert time is always India time (`Asia/Kolkata`, fixed in 7 places). A guardian in Dubai would see 10:00 for 8:30 local | Show the guardian's local time in WhatsApp, calls and dashboard |
+| Language | App, WhatsApp and calls in English only, Indian English voice | Translated app, approved local-language templates, local call voice |
+| Phone numbers | Server allows India only (`ALLOWED_COUNTRIES=IN`); some paths assume `+91` | Open the country in settings; remove `+91` assumptions |
+| Calls | Plivo account calls India numbers only; Twilio is trial | Paid Twilio or a local call provider |
+| Sign-in | OTP by WhatsApp only | SMS OTP where WhatsApp is weak or blocked |
+| Legal | India privacy law (DPDP); terms name India's 112 and 181 | Local privacy law (for example GDPR in Europe), sender registration (for example 10DLC in the US), local emergency numbers in the terms |
+
+Work on a country starts only after management decides which countries come first (see Decisions).
+
+## Decisions
+
+**Taken (16 Nov):**
+
+- No on-call person, agent or security monitor: DEVI provides the product only. Failure alerts stay in server logs; the app tells the user to call when an SOS is not delivered.
+- Twilio paid account moves to Phase 2; India calls go through Plivo for now.
+- SOS history is kept until the user deletes the account, as the privacy policy says.
+- Server security logs are kept 180 days, then deleted.
+- Plivo low-balance email alert at ₹500; the server health check warns below ₹800.
+
+**Still needed before opening a new country:**
+
+1. Which countries come first.
+2. How long an SOS keeps alerting, and who can stop it.
+3. Whether guardians must confirm before they receive alerts.
+4. Budget for extra servers and a monthly spend cap per country.
+5. Expected users and peak traffic per country.
