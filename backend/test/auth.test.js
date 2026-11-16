@@ -18,7 +18,7 @@ import {
   MAX_CLAIM_ALERTS,
 } from '../src/middlewares/auth.middleware.js';
 import jwt from 'jsonwebtoken';
-import { ADMIN_SECRET_KEY, ADMIN_JWT_SECRET } from '../src/config/security.js';
+import { ADMIN_SECRET_KEY, ADMIN_JWT_SECRET, adminApiKeyEnabled } from '../src/config/security.js';
 import { sessions } from '../src/services/sessions.service.js';
 
 // Minimal Express req/res doubles
@@ -86,6 +86,28 @@ test('verifyAdmin accepts admin token or x-admin-key, rejects others', () => {
 
   assert.equal(runMiddleware(verifyAdmin, mockReq({ 'x-admin-key': 'wrong' })).nextCalled, false);
   assert.equal(runMiddleware(verifyAdmin, mockReq()).nextCalled, false);
+});
+
+test('x-admin-key is refused in production unless ADMIN_API_KEY=on', () => {
+  assert.equal(adminApiKeyEnabled({ NODE_ENV: 'production' }), false);
+  assert.equal(adminApiKeyEnabled({ NODE_ENV: 'production', ADMIN_API_KEY: 'on' }), true);
+  assert.equal(adminApiKeyEnabled({ NODE_ENV: 'production', ADMIN_API_KEY: 'yes' }), false);
+  assert.equal(adminApiKeyEnabled({ NODE_ENV: 'development' }), true);
+  assert.equal(adminApiKeyEnabled({ NODE_ENV: 'development', ADMIN_API_KEY: 'off' }), false);
+
+  const before = { env: process.env.NODE_ENV, key: process.env.ADMIN_API_KEY };
+  try {
+    process.env.NODE_ENV = 'production';
+    delete process.env.ADMIN_API_KEY;
+    const refused = runMiddleware(verifyAdmin, mockReq({ 'x-admin-key': ADMIN_SECRET_KEY }));
+    assert.equal(refused.nextCalled, false);
+    assert.equal(refused.res.statusCode, 401);
+    // The dashboard login still works
+    assert.equal(runMiddleware(verifyAdmin, mockReq({ authorization: `Bearer ${signAdminToken('admin')}` })).nextCalled, true);
+  } finally {
+    if (before.env === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = before.env;
+    if (before.key === undefined) delete process.env.ADMIN_API_KEY; else process.env.ADMIN_API_KEY = before.key;
+  }
 });
 
 test('verifyToken attaches the user and rejects missing or bad tokens', async () => {

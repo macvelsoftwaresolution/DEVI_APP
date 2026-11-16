@@ -4,7 +4,7 @@ import cors from 'cors';
 import morgan from 'morgan';
 import helmet from 'helmet';
 import './config/env.js';
-import { isAllowedOrigin, IS_PRODUCTION, WHATSAPP_VERIFY_TOKEN, WHATSAPP_APP_SECRET } from './config/security.js';
+import { isAllowedOrigin, IS_PRODUCTION, WHATSAPP_VERIFY_TOKEN, WHATSAPP_APP_SECRET, LISTEN_HOST } from './config/security.js';
 import { safeEqual, verifyMetaSignature } from './middlewares/auth.middleware.js';
 import { maskUrl } from './utils/logMask.js';
 import apiRoutes from './routes/index.js';
@@ -48,15 +48,17 @@ app.use(
 // Request parsing
 const WEBHOOK_PATHS = ['/webhook', '/api/webhook'];
 app.use(
+  // Every JSON and form body is a few KB (evidence files are multipart, read by multer), so
+  // 100 KB leaves room and stops large fake bodies from wasting CPU
   express.json({
-    limit: '10mb',
+    limit: '100kb',
     // The webhook signature is over the exact bytes Meta sent, so keep them for that route
     verify: (req, res, buf) => {
       if (WEBHOOK_PATHS.includes(req.url.split('?')[0])) req.rawBody = buf;
     },
   })
 );
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 
 // Logging: same columns as morgan 'dev', but tracking/control keys and phone numbers in URLs are masked
 morgan.token('safe-url', (req) => maskUrl(req.originalUrl || req.url));
@@ -148,8 +150,8 @@ const server = http.createServer(app);
 socketService.init(server);
 
 // Start server
-server.listen(PORT, () => {
-  console.log(`🚀 DEVI Backend server running on port ${PORT}`);
+server.listen(PORT, LISTEN_HOST, () => {
+  console.log(`🚀 DEVI Backend server running on ${LISTEN_HOST}:${PORT}`);
   console.log(`⚡ WebSocket Server listening on ws://localhost:${PORT}/ws`);
   console.log(`🛡️ Security enabled: Helmet, Rate Limiter, and JWT Auth active`);
   console.log(`📡 Health check available at: http://localhost:${PORT}/api/health`);

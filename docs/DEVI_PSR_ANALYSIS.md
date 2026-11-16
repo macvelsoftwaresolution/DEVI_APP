@@ -1,11 +1,13 @@
 # DEVI: Performance, Scalability, Reliability and Security Analysis
 
 **Goal:** host DEVI in 10+ countries, with a path to 100+, without losing a single SOS.
-**Date:** 5 Nov 2026, status updated 10 Nov 2026. **Code checked:** commit `8c549fc`, then again at `980190f` for the fix status.
+**Date:** 5 Nov 2026, status updated 10 Nov 2026, checked again 16 Nov 2026. **Code checked:** commit `8c549fc`, then `980190f` for the fix status, then `dbcabc3` (16 Nov).
 
 ---
 
 ## 1. Summary
+
+> **16 Nov 2026:** app 1.0.0+1 is in Google Play review, India only (`ALLOWED_COUNTRIES=IN`). Since 11 Nov: the Utility SOS template `devi_agent_welcome` was approved on 12 Nov and is the code default (`b9fe48c`), the location pin message was removed (`03e4eb4`), Supabase moved to Pro and Plivo to Professional (14 Nov), and on 15 Nov an SOS goes only to guardians: the `ADMIN_WHATSAPP` control room path is gone, and with no guardian the status is `NONE_SENT` so the app tells the user to call (`3260ce3`). Still open before launch: `ONCALL_PHONE` on the live server, Twilio upgrade, WhatsApp tier check, a new `HEALTH_CHECK_KEY`, a live test of account deletion, a penetration test.
 
 **DEVI is not ready for 10+ countries yet, mainly because SOS messages can still be lost.** The security base and the retry queue are good starting points. But today there are 13 ways an alert can fail to reach a guardian, and 4 of them are critical. Most fail silently.
 
@@ -224,7 +226,7 @@ A VPS failure, bad deploy or DNS problem stops all alerts. The app knows only on
 **Fix:** several instances, and a second API address built into the app.
 
 **L11. An SOS with no guardian may reach nobody.**
-With no guardian and no `ADMIN_WHATSAPP`, only the dashboard is told, and it is a view-only panel with no one on duty (**Code**, **Notes**).
+With no guardian and no `ADMIN_WHATSAPP`, only the dashboard is told, and it is a view-only panel with no one on duty (**Code**, **Notes**). *15 Nov: the `ADMIN_WHATSAPP` path was removed. With no guardian nothing is sent, the status is `NONE_SENT` and the app tells the user to call. The last guardian cannot be removed (`3b8db96`).*
 **Fix:** require a guardian, or staff a control room (section 13).
 
 ### Medium
@@ -481,7 +483,7 @@ Add a country only when its checklist passes. `ALLOWED_COUNTRIES` already suppor
 
 | Item | Why it matters | Who decides |
 |---|---|---|
-| Support contact, privacy policy | Account deletion and a privacy page are done (11 Nov). The privacy text needs a legal review, and a support contact is still needed. | Business |
+| Support contact, privacy policy | Done 15 Nov (`3260ce3`): legally reviewed privacy policy, support contact `admin@macvelsoftware.com`. Account deletion still needs a live test. | Business |
 | Guardian consent | Guardians are third parties whose numbers we store. Guardian verification solves this and L12 together. | Business, then code |
 | Penetration test and incident response plan | Independent test before launch, and a plan with breach notification times. | Business |
 | Live provider accounts | Plivo is on the Professional plan since 14 Nov (same number +91 22 6423 8885 and keys). Twilio is still a trial account. New auth tokens change the IVR signatures, so test again in log mode first. | Business |
@@ -518,7 +520,7 @@ Status as of 10 Nov 2026:
 - [ ] Upgrade Twilio, and check the WhatsApp tier.
 - [x] Separate development and production (REL5).
 - [x] Call status drives retries and escalation (L5). *Redial, provider switch, restart-safe watch jobs, press 1 per guardian and paging.*
-- [ ] Real SOS test on the live server, after deploying `980190f`.
+- [x] Real SOS test on the live server, after deploying `980190f`. *Passed 10 and 11 Nov (see Live tests).*
 
 **Done when:** a test kills the server mid-SOS, and the database for a few minutes, and every test alert still reaches a guardian.
 

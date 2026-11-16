@@ -34,6 +34,19 @@ if (isProduction && (encryptionKey === PUBLIC_LEGACY_KEY || encryptionKey.length
 
 export const IS_PRODUCTION = isProduction;
 
+// Address the server listens on. Production: 127.0.0.1, so the only way in is nginx (HTTPS) and
+// nobody can reach port 5005 directly and fake X-Forwarded-For to dodge the per-IP limits.
+// Development: 0.0.0.0, so a phone on the same Wi-Fi can reach it. LISTEN_HOST overrides both.
+export const LISTEN_HOST = (process.env.LISTEN_HOST || '').trim() || (isProduction ? '127.0.0.1' : '0.0.0.0');
+
+// The x-admin-key header opens every admin route without a password or 2FA. Off in production
+// unless ADMIN_API_KEY=on; on in development and tests unless ADMIN_API_KEY=off.
+export const adminApiKeyEnabled = (env = process.env) => {
+  const value = String(env.ADMIN_API_KEY || '').trim().toLowerCase();
+  if (value) return value === 'on';
+  return env.NODE_ENV !== 'production';
+};
+
 // Browser origins allowed to call the API (mobile apps send no Origin and are always allowed)
 // Extra origins can be added with CORS_ORIGINS=https://a.com,https://b.com
 export const ALLOWED_ORIGINS = [

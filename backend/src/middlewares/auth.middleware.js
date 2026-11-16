@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
-import { JWT_SECRET, ADMIN_JWT_SECRET, SOS_LINK_SECRET, ADMIN_SECRET_KEY, ADMIN_TOKEN_EXPIRY, ADMIN_PASSWORD_VERSION } from '../config/security.js';
+import { JWT_SECRET, ADMIN_JWT_SECRET, SOS_LINK_SECRET, ADMIN_SECRET_KEY, ADMIN_TOKEN_EXPIRY, ADMIN_PASSWORD_VERSION, adminApiKeyEnabled } from '../config/security.js';
 import { canonicalPhone } from '../utils/phone.js';
 import { sessions } from '../services/sessions.service.js';
 
@@ -250,7 +250,7 @@ export const verifyAdmin = (req, res, next) => {
   }
 
   const adminKey = req.headers['x-admin-key'];
-  if (adminKey && safeEqual(adminKey, ADMIN_SECRET_KEY)) {
+  if (adminKey && adminApiKeyEnabled() && safeEqual(adminKey, ADMIN_SECRET_KEY)) {
     req.admin = { role: 'admin', username: 'api-key' };
     return next();
   }
