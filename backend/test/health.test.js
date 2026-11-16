@@ -91,6 +91,19 @@ test('whatsapp: an expired token or missing settings fails', async () => {
   assert.equal((await checksWith({ env: {} }).whatsapp()).status, 'fail');
 });
 
+test('whatsapp: a send-only token (code 100 / 33 on the number) is ok when the token itself works', async () => {
+  for (const code of [100, 33]) {
+    const fetchImpl = fakeFetch({ '/me?': [200, { id: '999' }], '/123?': [400, { error: { code } }] });
+    const r = await checksWith({ env: WA, fetchImpl }).whatsapp();
+    assert.equal(r.status, 'ok');
+    assert.equal(fetchImpl.seen[1].headers.Authorization, 'Bearer secret-token');
+  }
+  const expired = fakeFetch({ '/me?': [401, { error: { code: 190 } }], '/123?': [400, { error: { code: 100 } }] });
+  assert.match((await checksWith({ env: WA, fetchImpl: expired }).whatsapp()).detail, /expired/);
+  const other = fakeFetch({ '/123?': [400, { error: { code: 131000 } }] });
+  assert.equal((await checksWith({ env: WA, fetchImpl: other }).whatsapp()).status, 'fail');
+});
+
 const PLIVO = { PLIVO_AUTH_ID: 'MA123', PLIVO_AUTH_TOKEN: 't' };
 
 test('plivo: balance under the minimum fails, enough is ok, not configured warns', async () => {

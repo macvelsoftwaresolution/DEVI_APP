@@ -90,10 +90,20 @@ export const defaultChecks = ({ db = supabase, notify = sosNotify, offline = sos
     const id = env.WHATSAPP_PHONE_NUMBER_ID;
     const token = env.WHATSAPP_ACCESS_TOKEN;
     if (!id || !token) return fail('WHATSAPP_PHONE_NUMBER_ID or WHATSAPP_ACCESS_TOKEN not set');
-    const r = await getJson(fetchImpl, `https://graph.facebook.com/v21.0/${encodeURIComponent(id)}?fields=id`, { Authorization: `Bearer ${token}` });
+    const auth = { Authorization: `Bearer ${token}` };
+    const r = await getJson(fetchImpl, `https://graph.facebook.com/v21.0/${encodeURIComponent(id)}?fields=id`, auth);
     if (r.ok) return ok('token works');
     const code = r.body?.error?.code;
     if (code === 190 || r.status === 401) return fail('access token expired or invalid: every SOS WhatsApp fails');
+    // 100 / 33: the token may send messages (whatsapp_business_messaging) but not read the phone
+    // number (whatsapp_business_management). Sending still works, so check the token itself instead.
+    if (code === 100 || code === 33) {
+      const me = await getJson(fetchImpl, 'https://graph.facebook.com/v21.0/me?fields=id', auth);
+      if (me.ok) return ok('token works (it cannot read the phone number details, which sending does not need)');
+      const meCode = me.body?.error?.code;
+      if (meCode === 190 || me.status === 401) return fail('access token expired or invalid: every SOS WhatsApp fails');
+      return fail(`Meta answered ${me.status}${meCode ? ` (code ${meCode})` : ''}`);
+    }
     return fail(`Meta answered ${r.status}${code ? ` (code ${code})` : ''}`);
   },
 
