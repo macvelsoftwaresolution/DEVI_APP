@@ -9,6 +9,8 @@ import { supabase } from '../config/supabase.js';
  *   RETENTION_OTP_DAYS             sign-in code rows            default 7
  *   RETENTION_SEND_PLAN_DAYS       SOS send plans (cleared)     default 7
  *   RETENTION_SOS_DAYS             SOS history itself           default 0: a legal decision
+ *   RETENTION_AUDIT_DAYS           admin audit log              default 365, never under 180
+ *                                  (privacy policy: security logs kept at least 180 days, then deleted)
  *
  * Each call deletes a batch per kind; it calls again until a call deletes nothing, at most
  * MAX_ROUNDS times a day, so a big first clean-up is spread over a few days.
@@ -35,6 +37,11 @@ export const retentionDays = (env = process.env) => ({
   p_sos_days: days(env, 'RETENTION_SOS_DAYS', 0),
 });
 
+// Not 0 = forever: the privacy policy promises the audit log is deleted after 180+ days
+export const auditDays = (env = process.env) => Math.max(days(env, 'RETENTION_AUDIT_DAYS', 365) || 365, 180);
+
+const missingFn = (e) => ['PGRST202', '42883'].includes(e?.code);
+
 const KINDS = ['queueArchive', 'whatsappStatuses', 'otpCodes', 'sendPlans', 'sos'];
 
 export const createRetention = ({ db = supabase, env = process.env, now = Date.now } = {}) => {
@@ -60,18 +67,40 @@ export const createRetention = ({ db = supabase, env = process.env, now = Date.n
         last = { at: now(), ok: true, totals };
         const sum = KINDS.reduce((s, k) => s + totals[k], 0);
         if (sum) console.log(`🧹 [RETENTION] Removed: ${KINDS.map((k) => `${k} ${totals[k]}`).join(', ')}`);
+        last.audit = await service.runAudit();
         return { ok: true, totals, rounds: rounds + 1 };
       } catch (e) {
-        const missing = ['PGRST202', '42883'].includes(e.code);
+        const missing = missingFn(e);
         last = { at: now(), ok: false, missing, error: e.message };
         console[missing ? 'warn' : 'error'](`${missing ? '⚠️' : '🚨'} [RETENTION] ${missing ? 'run_retention missing: nothing is deleted. Run db/retention.sql.' : `Failed: ${e.message}`}`);
         return { ok: false, error: e.message };
       }
     },
 
+    // Admin audit log, on its own: a missing db function only warns, never stops the rest
+    async runAudit() {
+      const args = { p_days: auditDays(env), p_batch: BATCH };
+      let removed = 0;
+      try {
+        for (let r = 0; r < MAX_ROUNDS; r += 1) {
+          const { data, error } = await db.rpc('run_audit_retention', args);
+          if (error) throw Object.assign(new Error(error.message), { code: error.code });
+          const n = Number(data?.adminAudit) || 0;
+          removed += n;
+          if (!n) break;
+        }
+        if (removed) console.log(`🧹 [RETENTION] Removed: adminAudit ${removed}`);
+        return { ok: true, removed };
+      } catch (e) {
+        const missing = missingFn(e);
+        console[missing ? 'warn' : 'error'](`${missing ? '⚠️' : '🚨'} [RETENTION] ${missing ? 'run_audit_retention missing: audit log is not trimmed. Run db/retention.sql.' : `Audit clean-up failed: ${e.message}`}`);
+        return { ok: false, missing, error: e.message };
+      }
+    },
+
     // For the health check
     status() {
-      return { last, days: retentionDays(env) };
+      return { last, days: { ...retentionDays(env), p_audit_days: auditDays(env) } };
     },
 
     start() {

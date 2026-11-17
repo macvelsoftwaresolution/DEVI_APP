@@ -162,6 +162,7 @@ export const defaultChecks = ({ db = supabase, notify = sosNotify, offline = sos
     if (!last) return ok(`not run yet since start (${sos})`);
     if (!last.ok) return warn(last.missing ? 'run_retention missing: run db/retention.sql' : `last run failed: ${last.error}`);
     if (now() - last.at > 26 * 60 * 60 * 1000) return warn('has not run for over a day');
+    if (last.audit && !last.audit.ok) return warn(last.audit.missing ? 'run_audit_retention missing: run db/retention.sql' : `audit log clean-up failed: ${last.audit.error}`);
     return ok(`last run ${Math.round((now() - last.at) / 60000)} min ago (${sos})`);
   },
 });

@@ -107,3 +107,35 @@ grant execute on function public.run_retention(integer, integer, integer, intege
 create index if not exists sos_history_plan_created_idx
   on public.sos_history (created_at)
   where notify_plan is not null;
+
+-- Admin audit log (db/audit.sql): rows older than p_days are deleted. The privacy policy says
+-- security logs are kept at least 180 days, then deleted, so the backend never sends under 180.
+-- A separate function, so the backend keeps working while this part is not run yet: it only warns.
+-- Needs db/audit.sql first.
+create or replace function public.run_audit_retention(
+  p_days integer,
+  p_batch integer default 5000
+)
+returns json
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  n integer := 0;
+begin
+  if coalesce(p_days, 0) >= 180 then
+    delete from public.admin_audit
+    where id in (
+      select id from public.admin_audit
+      where at < now() - make_interval(days => p_days)
+      limit p_batch
+    );
+    get diagnostics n = row_count;
+  end if;
+  return json_build_object('adminAudit', n);
+end;
+$$;
+
+revoke all on function public.run_audit_retention(integer, integer) from public, anon, authenticated;
+grant execute on function public.run_audit_retention(integer, integer) to service_role;

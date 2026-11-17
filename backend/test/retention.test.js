@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createRetention, retentionDays } from '../src/services/retention.service.js';
+import { createRetention, retentionDays, auditDays } from '../src/services/retention.service.js';
 import { defaultChecks } from '../src/services/health.service.js';
 
 // S5: old data is deleted once a day, in batches, by db/retention.sql.
@@ -40,7 +40,7 @@ test('it calls again until a call deletes nothing, and adds up what went', async
   const db = fakeDb([batch(5000), batch(10)]);
   const r = await createRetention({ db, env: {} }).run();
   assert.equal(r.ok, true);
-  assert.equal(db.calls.length, 3);
+  assert.equal(db.calls.filter((c) => c.name === 'run_retention').length, 3);
   assert.equal(db.calls[0].name, 'run_retention');
   assert.equal(db.calls[0].args.p_batch, 5000);
   assert.equal(db.calls[0].args.p_sos_days, 0);
@@ -50,7 +50,7 @@ test('it calls again until a call deletes nothing, and adds up what went', async
 test('a huge first clean-up stops after 50 rounds and goes on tomorrow', async () => {
   const db = fakeDb(Array.from({ length: 100 }, () => batch(5000)));
   await createRetention({ db, env: {} }).run();
-  assert.equal(db.calls.length, 50);
+  assert.equal(db.calls.filter((c) => c.name === 'run_retention').length, 50);
 });
 
 test('before db/retention.sql it deletes nothing and says so', async () => {
@@ -58,6 +58,47 @@ test('before db/retention.sql it deletes nothing and says so', async () => {
   const r = createRetention({ db, env: {} });
   assert.equal((await r.run()).ok, false);
   assert.equal(r.status().last.missing, true);
+});
+
+test('audit log: kept 365 days by default, never under 180, never forever (privacy policy)', () => {
+  assert.equal(auditDays({}), 365);
+  assert.equal(auditDays({ RETENTION_AUDIT_DAYS: '400' }), 400);
+  assert.equal(auditDays({ RETENTION_AUDIT_DAYS: '30' }), 180);
+  assert.equal(auditDays({ RETENTION_AUDIT_DAYS: '0' }), 365);
+  assert.equal(auditDays({ RETENTION_AUDIT_DAYS: 'x' }), 365);
+});
+
+const routed = (audit) => {
+  const calls = [];
+  return {
+    calls,
+    rpc: async (name, args) => {
+      calls.push({ name, args });
+      if (name === 'run_audit_retention') return audit.length ? audit.shift() : { data: { adminAudit: 0 }, error: null };
+      return { data: { queueArchive: 0, whatsappStatuses: 0, otpCodes: 0, sendPlans: 0, sos: 0 }, error: null };
+    },
+  };
+};
+
+test('audit log is trimmed after the rest, in batches, with the audit days', async () => {
+  const db = routed([{ data: { adminAudit: 5000 }, error: null }, { data: { adminAudit: 3 }, error: null }]);
+  const r = createRetention({ db, env: { RETENTION_AUDIT_DAYS: '200' } });
+  assert.equal((await r.run()).ok, true);
+  const audit = db.calls.filter((c) => c.name === 'run_audit_retention');
+  assert.equal(audit.length, 3);
+  assert.deepEqual(audit[0].args, { p_days: 200, p_batch: 5000 });
+  assert.deepEqual(r.status().last.audit, { ok: true, removed: 5003 });
+  assert.equal(r.status().days.p_audit_days, 200);
+});
+
+test('audit function not run yet: the rest still counts as ok, health warns', async () => {
+  const db = routed([{ data: null, error: { code: 'PGRST202', message: 'Could not find the function' } }]);
+  const r = createRetention({ db, env: {} });
+  assert.equal((await r.run()).ok, true);
+  assert.equal(r.status().last.audit.missing, true);
+  const h = await healthOf(r);
+  assert.equal(h.status, 'warn');
+  assert.match(h.detail, /run_audit_retention missing/);
 });
 
 const healthOf = async (retain, now = Date.now()) => defaultChecks({

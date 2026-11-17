@@ -5,7 +5,8 @@
 -- adding a note, signing a user out. Written by src/services/audit.service.js.
 --
 -- Holds ids and the kind of action only: never a phone number, name, place or search text.
--- Rows are only ever added: the backend has no code that changes or deletes them.
+-- Rows are only ever added; nothing changes them. Rows older than RETENTION_AUDIT_DAYS
+-- (default 365, never under 180) are deleted once a day by run_audit_retention (db/retention.sql).
 --
 -- Read it in Supabase (SQL Editor), for example:
 --   select at, admin, action, target_type, target_id, ip from admin_audit order by at desc limit 100;
