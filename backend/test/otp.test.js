@@ -142,3 +142,29 @@ test('WhatsApp gets the template with the code in the body and the copy button',
     { type: 'button', sub_type: 'url', index: '0', parameters: [{ type: 'text', text: '123456' }] },
   ]);
 });
+
+test('the review account gets its fixed code, sent nowhere, with the usual limits', async () => {
+  const rows = new Map();
+  const sent = [];
+  const otp = createOtpService({
+    store: {
+      get: async (key) => rows.get(key) || null,
+      save: async (row) => { rows.set(row.phone_hash, row); },
+    },
+    send: async (_phone, code) => { sent.push(code); return { success: true }; },
+    now: () => Date.parse('2026-11-05T10:00:00Z'),
+    reviewAccount: () => ({ phone: PHONE, code: '246810' }),
+  });
+
+  assert.equal(await otp.verifyCode(PHONE, '246810'), false); // no code asked for yet
+  assert.equal((await otp.sendCode(PHONE)).success, true);
+  assert.equal(sent.length, 0);
+  assert.equal(await otp.verifyCode(PHONE, '246810'), true);
+  assert.equal(await otp.verifyCode(PHONE, '246810'), false); // used once
+  assert.equal((await otp.sendCode(PHONE)).reason, 'WAIT');
+
+  // Other numbers still get a random code on WhatsApp
+  await otp.sendCode('+919876543211');
+  assert.equal(sent.length, 1);
+  assert.notEqual(sent[0], undefined);
+});

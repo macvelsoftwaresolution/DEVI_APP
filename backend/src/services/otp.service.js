@@ -3,7 +3,7 @@ import { supabase } from '../config/supabase.js';
 import { blindIndex } from '../utils/encryption.js';
 import { safeEqual } from '../middlewares/auth.middleware.js';
 import { WhatsAppService } from './whatsapp.service.js';
-import { isGuestCountryNumber } from '../utils/phone.js';
+import { isGuestCountryNumber, canonicalPhone } from '../utils/phone.js';
 
 /**
  * Login codes sent on WhatsApp (db/otp.sql).
@@ -14,6 +14,9 @@ import { isGuestCountryNumber } from '../utils/phone.js';
  * - Sign up codes to numbers abroad have a daily total (FOREIGN_OTP_DAILY_LIMIT): a sign up needs no
  *   account, and these messages cost the most. Counted in memory: a restart only lets more through.
  * - Only a keyed hash of the code is stored, tied to the number it was sent to.
+ * - Store review account (REVIEW_PHONE + REVIEW_OTP): Google Play reviewers cannot get our WhatsApp
+ *   message, so this one number gets the fixed code instead of a random one and nothing is sent.
+ *   Every other rule (expiry, 5 tries, send limits) still applies, so it cannot be guessed faster.
  */
 
 export const CODE_TTL_MS = 5 * 60 * 1000;
@@ -24,6 +27,14 @@ const HOUR_MS = 60 * 60 * 1000;
 const DEFAULT_FOREIGN_DAILY_LIMIT = 50;
 
 const codeHash = (phone, code) => blindIndex(`otp:${phone}:${code}`);
+
+// { phone, code } of the store review account, or null when not set or badly set
+export const reviewAccountFromEnv = () => {
+  const phone = process.env.REVIEW_PHONE?.trim();
+  const code = process.env.REVIEW_OTP?.trim();
+  if (!phone || !/^\d{6}$/.test(code || '')) return null;
+  return { phone: canonicalPhone(phone), code };
+};
 
 const supabaseStore = {
   async get(key) {
@@ -41,6 +52,7 @@ export const createOtpService = ({
   store = supabaseStore,
   send = (phone, code) => WhatsAppService.sendOtp(phone, code),
   now = Date.now,
+  reviewAccount = reviewAccountFromEnv,
 } = {}) => {
   const foreignSignups = { day: '', count: 0 };
 
@@ -68,10 +80,16 @@ export const createOtpService = ({
         if (foreignSignups.count >= limit) return { success: false, reason: 'LIMIT_FOREIGN' };
       }
 
-      const code = String(crypto.randomInt(100000, 1000000));
-      const out = await send(phone, code);
-      if (!out?.success) return { success: false, reason: out?.reason || 'SEND_FAILED' };
-      if (capped) foreignSignups.count += 1;
+      const review = reviewAccount();
+      const isReview = !!review && review.phone === phone;
+      const code = isReview ? review.code : String(crypto.randomInt(100000, 1000000));
+      if (isReview) {
+        console.log('🧪 [OTP] Review account code issued (no WhatsApp sent)');
+      } else {
+        const out = await send(phone, code);
+        if (!out?.success) return { success: false, reason: out?.reason || 'SEND_FAILED' };
+        if (capped) foreignSignups.count += 1;
+      }
 
       await store.save({
         phone_hash: key,
