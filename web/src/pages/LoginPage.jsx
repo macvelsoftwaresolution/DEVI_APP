@@ -20,7 +20,7 @@ export default function LoginPage() {
 
   // Already signed in: go straight to the dashboard
   if (getAdminToken()) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to="/admin/dashboard" replace />;
   }
 
   const handleSubmit = async (e) => {
@@ -45,7 +45,7 @@ export default function LoginPage() {
       const data = await res.json();
       if (res.ok && data.success && data.token) {
         setAdminToken(data.token);
-        navigate('/dashboard', { replace: true });
+        navigate('/admin/dashboard', { replace: true });
       } else if (data.needCode) {
         // First ask for the code is not an error; a wrong code is
         if (needCode) setError(data.message || 'Wrong or expired code');

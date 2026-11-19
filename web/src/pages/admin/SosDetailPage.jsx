@@ -50,7 +50,7 @@ export default function SosDetailPage() {
     return (
       <div className="adm-card">
         <Empty text={error || 'SOS record not found'} />
-        <div style={{ textAlign: 'center', paddingBottom: 24 }}><Link to="/sos" className="adm-btn">Back to SOS Alerts</Link></div>
+        <div style={{ textAlign: 'center', paddingBottom: 24 }}><Link to="/admin/sos" className="adm-btn">Back to SOS Alerts</Link></div>
       </div>
     );
   }
@@ -61,7 +61,7 @@ export default function SosDetailPage() {
   return (
     <>
       <div className="adm-breadcrumb">
-        <Link to="/sos">SOS Alerts</Link> <ChevronRight size={14} /> <span className="mono">{shortId(inc.id)}</span>
+        <Link to="/admin/sos">SOS Alerts</Link> <ChevronRight size={14} /> <span className="mono">{shortId(inc.id)}</span>
       </div>
       <div className="adm-page-head">
         <div>
@@ -139,7 +139,7 @@ export default function SosDetailPage() {
                 <dt>Address</dt><dd>{inc.user.address || '–'}</dd>
               </dl>
               <div style={{ display: 'flex', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
-                {inc.user.id && <Link to={`/users/${inc.user.id}`} className="adm-btn sm">View profile</Link>}
+                {inc.user.id && <Link to={`/admin/users/${inc.user.id}`} className="adm-btn sm">View profile</Link>}
                 {inc.user.phone && !inc.user.isGuest && (
                   <a href={`tel:${inc.user.phone}`} className="adm-btn sm"><Phone size={14} /> Call</a>
                 )}

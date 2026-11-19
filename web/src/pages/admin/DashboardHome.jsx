@@ -66,11 +66,11 @@ export default function DashboardHome() {
         <div className="adm-card">
           <div className="adm-card-head">
             <h2>Latest SOS</h2>
-            <Link to="/sos" className="adm-btn sm ghost">View all <ArrowRight size={14} /></Link>
+            <Link to="/admin/sos" className="adm-btn sm ghost">View all <ArrowRight size={14} /></Link>
           </div>
           {data && !data.recent?.length && <Empty text="No SOS alerts yet" />}
           {(data?.recent || []).map((inc) => (
-            <Link key={inc.id} to={`/sos/${inc.id}`} className="adm-list-row">
+            <Link key={inc.id} to={`/admin/sos/${inc.id}`} className="adm-list-row">
               <Avatar name={inc.user.name} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div className="adm-cell-main" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{inc.user.name}</div>

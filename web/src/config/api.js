@@ -58,7 +58,7 @@ export function clearAdminSession() {
 
 export function logoutAdmin() {
   clearAdminSession();
-  window.location.href = '/login';
+  window.location.href = '/admin/login';
 }
 
 // Fetch wrapper for admin APIs: adds the token and sends the user to login when it expires

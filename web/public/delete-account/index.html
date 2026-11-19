@@ -13,13 +13,9 @@
 -->
 <style>
   :root {
-    --bg: #f7f8fc; --surface: #ffffff; --fg: #16192e; --muted: #5b6475; --line: #e5e7eb;
-    --accent: #c81e3a; --accent-soft: #fdecef; --ok: #0f766e; --ok-soft: #e6f6f4;
+    --bg: #fbf7f0; --surface: #ffffff; --fg: #16192e; --muted: #5b5f6e; --line: #ece4d6;
+    --accent: #c81e3a; --navy: #1b1e34; --gold-ink: #8a5a00; --accent-soft: #fdecef; --ok: #0f766e; --ok-soft: #e6f6f4;
     color-scheme: light;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #0f1117; --surface: #171a23; --fg: #e8eaf0; --muted: #9aa3b5; --line: #2a2f3c;
-            --accent: #ff6b81; --accent-soft: #3a1820; --ok: #5eead4; --ok-soft: #10302c; color-scheme: dark; }
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -27,13 +23,13 @@
          font: 16px/1.65 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
   main { max-width: 560px; margin: 0 auto;
          padding: 32px max(16px, env(safe-area-inset-right)) 56px max(16px, env(safe-area-inset-left)); }
-  .brand { color: var(--accent); font-weight: 700; letter-spacing: .08em; font-size: 13px; text-transform: uppercase; }
+  .brand { color: var(--gold-ink); font-weight: 700; letter-spacing: .08em; font-size: 13px; text-transform: uppercase; }
   h1 { font-size: clamp(26px, 7vw, 36px); line-height: 1.15; margin: 6px 0 12px; }
   h2 { font-size: 17px; margin: 24px 0 8px; }
   p { margin: 0 0 12px; }
   ul { padding-left: 22px; margin: 6px 0 12px; }
   li { margin: 6px 0; }
-  a { color: var(--accent); overflow-wrap: anywhere; }
+  a { color: var(--navy); overflow-wrap: anywhere; }
   .meta { color: var(--muted); font-size: 14px; }
 
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-top: 24px; }
@@ -42,13 +38,13 @@
   /* 16px text so iPhones do not zoom into the field */
   input { width: 100%; font: inherit; font-size: 16px; min-height: 48px; padding: 11px 12px;
           border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--fg); }
-  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  input:focus { outline: 2px solid var(--navy); outline-offset: 1px; }
   #otp { font-size: 24px; font-weight: 700; letter-spacing: .4em; text-align: center; padding-left: calc(12px + .4em); }
   .hint { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
   button { margin-top: 16px; width: 100%; min-height: 48px; font: inherit; font-weight: 700; padding: 12px;
            border: 0; border-radius: 12px; background: var(--accent); color: #fff; cursor: pointer; }
   button[disabled] { opacity: .55; cursor: default; }
-  button.link { display: block; background: none; color: var(--accent); width: auto; min-height: 44px;
+  button.link { display: block; background: none; color: var(--navy); width: auto; min-height: 44px;
                 padding: 10px 0; margin: 8px auto 0; font-weight: 600; }
   .check { display: flex; gap: 12px; align-items: flex-start; margin-top: 16px; font-size: 14px; font-weight: 500; cursor: pointer; }
   .check input { width: 22px; height: 22px; min-height: 0; flex: none; margin: 1px 0 0; accent-color: var(--accent); }
@@ -64,11 +60,20 @@
     .cols { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 48px; align-items: start; }
     .cols .card { margin-top: 0; position: sticky; top: 24px; }
   }
+
+  /* Brand bar, same as the landing page (/) */
+  .topbar { background: #0b1020; color: #fff; }
+  .topbar a { display: flex; align-items: center; gap: 10px; max-width: 1120px; margin: 0 auto; padding: 12px 16px;
+              text-decoration: none; color: #fff; }
+  .topbar img { width: 34px; height: 34px; border-radius: 50%; }
+  .topbar b { font-family: Georgia, "Times New Roman", serif; font-size: 18px; letter-spacing: .06em; color: #ffcf5c; }
+  .topbar span { font-weight: 600; }
 </style>
 </head>
 <body>
+<div class="topbar"><a href="/" aria-label="DEVI Safety home"><img src="/landing/devi-logo.webp" alt="" width="34" height="34"><b>DEVI</b><span>Safety</span></a></div>
 <main>
-  <div class="brand">DEVI · Women Safety</div>
+  <div class="brand">DEVI Safety · Women safety app</div>
   <h1>Delete your DEVI account</h1>
   <p class="meta">DEVI app by Macvel Software Solutions Private Limited. You can also do this in the app: Settings → Delete account.</p>
 

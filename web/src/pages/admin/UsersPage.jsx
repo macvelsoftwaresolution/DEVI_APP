@@ -74,7 +74,7 @@ export default function UsersPage() {
                 <SkeletonRows cols={6} />
               ) : (
                 items.map((u) => (
-                  <tr key={u.id} className="click" onClick={() => navigate(`/users/${u.id}`)}>
+                  <tr key={u.id} className="click" onClick={() => navigate(`/admin/users/${u.id}`)}>
                     <td>
                       <div className="adm-person">
                         <Avatar name={u.name} />

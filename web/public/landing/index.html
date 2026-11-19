@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEVI Safety – Women Safety SOS App</title>
+<meta name="description" content="DEVI Safety is a women safety app by Macvel Software Solutions. Press SOS and your guardians get your location on WhatsApp and an automated phone call. Android, India.">
+<link rel="canonical" href="https://devi.macvelsoftware.com/">
+<link rel="icon" type="image/png" href="/landing/icon-192.png">
+<link rel="apple-touch-icon" href="/landing/icon-192.png">
+<meta name="theme-color" content="#0b1020">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DEVI Safety">
+<meta property="og:title" content="DEVI Safety – Women Safety SOS App">
+<meta property="og:description" content="Press SOS and your guardians get your location on WhatsApp and a phone call.">
+<meta property="og:url" content="https://devi.macvelsoftware.com/">
+<meta property="og:image" content="https://devi.macvelsoftware.com/landing/og-image.jpg">
+<!--
+  Public landing page, served at https://devi.macvelsoftware.com/ (root).
+  - Production: NGINX "location = /" serves this file (deploy/nginx/devi.macvelsoftware.com.nginx.conf),
+    Apache fallback in web/public/.htaccess. Local: vite.config.js serves it at "/".
+  - Asset paths are absolute (/landing/...) because the page is served at "/".
+  - CSP allows no inline or outside scripts: this page has no JavaScript at all.
+  - Every claim here must match the app: frontend/lib/legal/terms_content.dart and web/public/privacy/.
+  - Brand name "DEVI Safety" must stay as it is: Meta checks it for the WhatsApp display name.
+  - QR (play-qr.svg / play-qr.png) opens the Play Store listing of com.macvelsoftware.devi.
+-->
+<style>
+  :root {
+    /* Warm cream page (matches the gold logo and the app's splash screen), white sections and cards */
+    --bg: #fbf7f0; --surface: #ffffff; --fg: #16192e; --muted: #5b5f6e; --line: #ece4d6;
+    --navy: #0b1020; --navy-2: #151b33; --gold: #f2b233; --gold-2: #ffcf5c; --gold-ink: #8a5a00;
+    --red: #e50914; --red-soft: #fdecef; --green: #0f9d6b;
+    --radius: 16px;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 16px/1.65 "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", sans-serif; }
+  img { max-width: 100%; display: block; }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+  h1, h2, h3 { line-height: 1.2; margin: 0; }
+  h2 { font-size: clamp(26px, 5vw, 36px); letter-spacing: -.01em; }
+  h3 { font-size: 18px; }
+  p { margin: 0; }
+  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-ink); }
+  .lead { color: var(--muted); font-size: 17px; max-width: 62ch; }
+  section { padding: 72px 0; }
+  .section-head { display: grid; gap: 10px; margin-bottom: 36px; }
+
+  /* Top bar */
+  .top { background: var(--navy); color: #fff; }
+  .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .brand img { width: 40px; height: 40px; border-radius: 50%; }
+  .brand b { font-family: Georgia, "Times New Roman", serif; font-size: 20px; letter-spacing: .06em; color: var(--gold-2); }
+  .brand span { font-weight: 600; color: #fff; }
+  .nav-links { display: flex; gap: 22px; align-items: center; font-size: 15px; }
+  .nav-links a { text-decoration: none; color: #c9cee0; }
+  .nav-links a:hover { color: #fff; }
+  @media (max-width: 760px) { .nav-links a:not(.btn) { display: none; } }
+
+  .btn { display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; padding: 12px 22px;
+         font-weight: 700; text-decoration: none; font-size: 16px; border: 0; }
+  .btn-gold { background: linear-gradient(180deg, var(--gold-2), var(--gold)); color: #1b1300 !important; }
+  .btn-gold:hover { filter: brightness(1.05); }
+  .btn-ghost { border: 1px solid #39406a; color: #fff !important; }
+  .btn-sm { padding: 8px 16px; font-size: 14px; }
+  .btn svg { width: 18px; height: 18px; flex: none; }
+
+  /* Hero */
+  .hero { background: radial-gradient(1200px 500px at 80% -10%, #2a2150 0%, transparent 60%), var(--navy); color: #fff; padding: 40px 0 80px; }
+  .hero-grid { display: grid; gap: 48px; align-items: center; grid-template-columns: 1.15fr .85fr; }
+  @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } }
+  .hero h1 { font-size: clamp(34px, 7vw, 56px); letter-spacing: -.02em; margin: 14px 0 18px; }
+  .hero h1 em { font-style: normal; color: var(--gold-2); }
+  .hero .lead { color: #c9cee0; font-size: 18px; }
+  .hero .eyebrow { color: var(--gold-2); }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; padding: 0; list-style: none; }
+  .facts li { font-size: 14px; padding: 6px 12px; border-radius: 999px; background: #1a2140; color: #dfe3f2; border: 1px solid #2b3360; }
+
+  .qr-card { display: flex; gap: 16px; align-items: center; margin-top: 28px; padding: 14px; border-radius: var(--radius);
+             background: #121835; border: 1px solid #2b3360; max-width: 420px; }
+  .qr-card img { width: 112px; height: 112px; border-radius: 10px; background: #fff; flex: none; }
+  .qr-card b { display: block; color: #fff; }
+  .qr-card small { color: #aab1c9; font-size: 14px; line-height: 1.5; display: block; margin-top: 4px; }
+
+  /* Phone frame around real app screenshots (screens/*.webp, 540 x 1200, personal details blurred) */
+  .phone { width: min(290px, 78vw); margin: 0 auto; border-radius: 38px; padding: 10px;
+           background: #05070f; border: 1px solid #2b3360; box-shadow: 0 40px 80px -20px rgba(0,0,0,.6); }
+  .phone img { width: 100%; height: auto; border-radius: 28px; }
+
+  /* App screens gallery: swipe on phones, grid on wide screens */
+  .gallery { display: grid; grid-auto-flow: column; grid-auto-columns: 220px; gap: 18px; overflow-x: auto;
+             scroll-snap-type: x mandatory; padding: 4px 4px 18px; margin: 0 -4px; overscroll-behavior-x: contain; }
+  @media (min-width: 1000px) { .gallery { grid-auto-flow: row; grid-template-columns: repeat(5, 1fr); grid-auto-columns: auto; overflow: visible; } }
+  .shot { margin: 0; scroll-snap-align: start; display: grid; gap: 10px; align-content: start; }
+  .shot img { width: 100%; height: auto; border-radius: 22px; border: 6px solid var(--navy); box-shadow: 0 16px 30px -18px rgba(0,0,0,.45); }
+  .shot figcaption { font-size: 14px; color: var(--muted); line-height: 1.45; }
+  .shot figcaption b { display: block; color: var(--fg); font-size: 15px; }
+  .swipe-hint { font-size: 14px; color: var(--muted); margin-top: 4px; }
+  @media (min-width: 1000px) { .swipe-hint { display: none; } }
+
+  /* Safety notice */
+  .notice { margin-top: -36px; position: relative; }
+  .notice-box { background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--red); border-radius: var(--radius);
+                padding: 20px 22px; display: grid; gap: 6px; box-shadow: 0 10px 30px -18px rgba(0,0,0,.25); }
+  .notice-box h3 { color: var(--red); }
+  .notice-box a { color: var(--red); font-weight: 700; }
+
+  /* Steps */
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); counter-reset: s; }
+  .steps li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; counter-increment: s; display: grid; gap: 8px; align-content: start; }
+  .steps li::before { content: counter(s); width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+                      background: var(--navy); color: var(--gold-2); font-weight: 800; }
+  .steps p { color: var(--muted); font-size: 15px; }
+
+  /* Timeline */
+  .alt { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; max-width: 760px; }
+  .timeline li { position: relative; padding: 0 0 28px 44px; }
+  .timeline li::before { content: ""; position: absolute; left: 11px; top: 26px; bottom: 0; width: 2px; background: var(--line); }
+  .timeline li:last-child::before { display: none; }
+  .timeline .dot { position: absolute; left: 0; top: 2px; width: 24px; height: 24px; border-radius: 50%; background: var(--red-soft); border: 2px solid var(--red); }
+  .timeline li.ok .dot { border-color: var(--green); background: transparent; }
+  .timeline h3 { margin-bottom: 4px; }
+  .timeline p { color: var(--muted); }
+
+  /* Cards */
+  .grid-2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  @media (min-width: 760px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1000px) { .grid-4 { grid-template-columns: repeat(3, 1fr); } }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; display: grid; gap: 10px; align-content: start; }
+  .card p, .card li { color: var(--muted); }
+  .card ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+  .icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--navy); color: var(--gold-2); }
+  .icon svg { width: 22px; height: 22px; }
+  .num { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-weight: 700; color: var(--fg); white-space: nowrap; }
+
+  /* Guardian */
+  .guardian { display: grid; gap: 32px; grid-template-columns: 1fr 1fr; align-items: start; }
+  @media (max-width: 900px) { .guardian { grid-template-columns: 1fr; } }
+  .wa-note { font-size: 13px; color: var(--muted); margin-top: 10px; }
+  .todo-list { display: grid; gap: 10px; padding-left: 20px; margin: 16px 0 0; }
+
+  /* FAQ */
+  .faq { max-width: 820px; display: grid; gap: 10px; }
+  .faq details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0 20px; }
+  .faq summary { cursor: pointer; font-weight: 700; padding: 16px 0; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; color: var(--gold-ink); font-size: 22px; line-height: 1; }
+  .faq details[open] summary::after { content: "–"; }
+  .faq details p { color: var(--muted); padding: 0 0 16px; }
+  .faq a { color: var(--gold-ink); }
+
+  /* Download */
+  .download { background: var(--navy); color: #fff; border-radius: 24px; padding: 40px 28px; display: grid; gap: 28px; grid-template-columns: 1fr auto; align-items: center; }
+  @media (max-width: 760px) { .download { grid-template-columns: 1fr; text-align: center; } .download .cta { justify-content: center; } }
+  .download p { color: #c9cee0; margin-top: 10px; }
+  .download .qr-big { background: #fff; border-radius: 16px; padding: 10px; width: 200px; margin: 0 auto; }
+  .download .qr-big + small { display: block; text-align: center; color: #aab1c9; font-size: 13px; margin-top: 8px; }
+
+  /* Footer */
+  footer { background: var(--navy); color: #aab1c9; padding: 40px 0 28px; margin-top: 72px; font-size: 15px; }
+  .foot { display: grid; gap: 24px; grid-template-columns: 2fr 1fr 1fr; }
+  @media (max-width: 760px) { .foot { grid-template-columns: 1fr; } }
+  footer h4 { color: #fff; margin: 0 0 10px; font-size: 15px; }
+  footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+  footer a { color: #dfe3f2; text-decoration: none; overflow-wrap: anywhere; }
+  footer a:hover { text-decoration: underline; }
+  .copy { border-top: 1px solid #222a4a; margin-top: 28px; padding-top: 18px; font-size: 13px; }
+
+  /* Inside the white sections, cards take the cream colour so they still stand out */
+  .alt .card, .alt .faq details { background: var(--bg); }
+
+  /* ---- Motion: CSS only (the CSP allows no inline script). Content is never hidden without motion. ---- */
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  @keyframes glow { from { box-shadow: 0 40px 80px -20px rgba(0,0,0,.6), 0 0 0 0 rgba(232,10,31,0); }
+                    to   { box-shadow: 0 40px 80px -20px rgba(0,0,0,.6), 0 0 70px 6px rgba(232,10,31,.35); } }
+  /* Hero: text comes in one line after another, the phone rises and then glows softly like an SOS */
+  .hero-grid > div:first-child > * { animation: rise .55s ease-out both; }
+  .hero-grid > div:first-child > :nth-child(2) { animation-delay: .06s; }
+  .hero-grid > div:first-child > :nth-child(3) { animation-delay: .12s; }
+  .hero-grid > div:first-child > :nth-child(4) { animation-delay: .18s; }
+  .hero-grid > div:first-child > :nth-child(n+5) { animation-delay: .24s; }
+  .hero .phone { animation: rise .7s .15s ease-out both, glow 2.6s 1s ease-in-out infinite alternate; }
+  /* Sections fade up as they scroll in, where the browser supports scroll-driven animation */
+  @supports (animation-timeline: view()) {
+    .section-head, .steps li, .timeline li, .card, .shot, .faq details, .download, .guardian > div {
+      animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 60%;
+    }
+  }
+  /* Hover lift uses "translate", not "transform", so it adds to the scroll animation instead of fighting it */
+  .card, .steps li, .shot img { transition: translate .2s ease, box-shadow .2s ease; }
+  @media (hover: hover) {
+    .card:hover, .steps li:hover { translate: 0 -3px; box-shadow: 0 14px 30px -20px rgba(27,30,52,.45); }
+    .shot img:hover { translate: 0 -4px; }
+  }
+
+  a:focus-visible, summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap nav">
+    <a class="brand" href="/" aria-label="DEVI Safety home">
+      <img src="/landing/devi-logo.webp" alt="" width="40" height="40">
+      <b>DEVI</b><span>Safety</span>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#guardians">For guardians</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn btn-gold btn-sm" href="https://play.google.com/store/apps/details?id=com.macvelsoftware.devi" rel="noopener">Download</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Women safety app · by Macvel Software Solutions</p>
+        <h1>One press of <em>SOS</em>.<br>Your people know where you are.</h1>
+        <p class="lead">DEVI Safety sends your location to the people you trust — on WhatsApp, with an automated phone call — the moment you press SOS.</p>
+        <div class="cta">
+          <a class="btn btn-gold" href="https://play.google.com/store/apps/details?id=com.macvelsoftware.devi" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v11.17l3.59-3.58L17 12l-5 5-5-5 1.41-1.41L11 14.17V3h1zM5 19h14v2H5z"/></svg>
+            Download on Google Play
+          </a>
+          <a class="btn btn-ghost" href="#how">See how it works</a>
+        </div>
+        <ul class="facts" aria-label="Quick facts">
+          <li>Android</li>
+          <li>India</li>
+          <li>Up to 3 guardians</li>
+          <li>WhatsApp + phone call</li>
+          <li>SOS ready before sign-in</li>
+        </ul>
+        <div class="qr-card">
+          <img src="/landing/play-qr.svg" alt="QR code that opens DEVI Safety on Google Play" width="112" height="112">
+          <div>
+            <b>Scan to download</b>
+            <small>Point your phone camera at the code. It opens DEVI Safety on the Google Play Store.</small>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="phone">
+          <img src="/landing/screens/sos.webp" alt="DEVI Safety SOS screen with a large red SOS button" width="540" height="1200" fetchpriority="high">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap notice">
+    <div class="notice-box" role="note">
+      <h3>DEVI is not an emergency service</h3>
+      <p>No one at DEVI watches SOS alerts. DEVI does not send police or an ambulance — your guardians are the people who help you. In danger, call <a href="tel:112">112</a> (emergency) or <a href="tel:181">181</a> (women's helpline) yourself, as well as pressing SOS.</p>
+    </div>
+  </div>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Getting started</p>
+        <h2>Set up DEVI Safety in 5 steps</h2>
+        <p class="lead">It takes two minutes. Do it now, before you ever need it.</p>
+      </div>
+      <ol class="steps">
+        <li><h3>Install the app</h3><p>Download DEVI Safety from the Google Play Store, or scan the QR code above.</p></li>
+        <li><h3>Read and accept the terms</h3><p>The app explains what it does and why it needs your location, before Android asks for permission.</p></li>
+        <li><h3>Add your name and one guardian</h3><p>Pick someone you trust from your contacts, or type their number. Tell them first that they are your emergency contact.</p></li>
+        <li><h3>Sign in (recommended)</h3><p>Use your mobile number and the 6-digit code DEVI sends you on WhatsApp. Then add up to 3 guardians in Settings.</p></li>
+        <li><h3>Press SOS when you need help</h3><p>Your guardians get your location right away. Press "I'm safe" when you are out of danger.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="alt" id="screens">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">See the app</p>
+        <h2>What you will see on your phone</h2>
+        <p class="swipe-hint">Swipe to see more screens →</p>
+      </div>
+      <div class="gallery" tabindex="0" aria-label="DEVI Safety app screens">
+        <figure class="shot"><img src="/landing/screens/terms.webp" alt="Terms and privacy screen, step 1 of 2" width="540" height="1200" loading="lazy"><figcaption><b>1. Terms &amp; Privacy</b>What DEVI does and what it shares, in plain words.</figcaption></figure>
+        <figure class="shot"><img src="/landing/screens/permissions.webp" alt="Explanation of location, calls and contacts permissions" width="540" height="1200" loading="lazy"><figcaption><b>2. Permissions explained</b>Why DEVI needs location, calls and contacts, before Android asks.</figcaption></figure>
+        <figure class="shot"><img src="/landing/screens/setup.webp" alt="Quick setup screen asking for your name and a guardian" width="540" height="1200" loading="lazy"><figcaption><b>3. Add a guardian</b>Your name and one person to alert. Pick from contacts or type.</figcaption></figure>
+        <figure class="shot"><img src="/landing/screens/sos.webp" alt="Main SOS screen" width="540" height="1200" loading="lazy"><figcaption><b>4. The SOS screen</b>Tap for a 5-second countdown, or hold to send right away.</figcaption></figure>
+        <figure class="shot"><img src="/landing/screens/countdown.webp" alt="SOS countdown with Cancel and Send now buttons" width="540" height="1200" loading="lazy"><figcaption><b>5. Countdown</b>Cancel if it was a mistake, or send now.</figcaption></figure>
+        <figure class="shot"><img src="/landing/screens/safe.webp" alt="Active alert screen with I'm safe button" width="540" height="1200" loading="lazy"><figcaption><b>6. Alert is live</b>Tap "I'm safe" when you are out of danger.</figcaption></figure>
+        <figure class="shot"><img src="/landing/screens/login.webp" alt="Sign in screen with mobile number" width="540" height="1200" loading="lazy"><figcaption><b>7. Sign in</b>Mobile number and a 6-digit code on WhatsApp.</figcaption></figure>
+        <figure class="shot"><img src="/landing/screens/settings.webp" alt="Settings screen with guardians, privacy policy and delete account" width="540" height="1200" loading="lazy"><figcaption><b>8. Guardians &amp; settings</b>Add or remove guardians, read the privacy policy, delete your account.</figcaption></figure>
+        <figure class="shot"><img src="/landing/screens/history.webp" alt="SOS history list" width="540" height="1200" loading="lazy"><figcaption><b>9. History</b>Your past SOS alerts and their times.</figcaption></figure>
+        <figure class="shot"><img src="/landing/screens/demo.webp" alt="Demo mode showing a preview of the alert message" width="540" height="1200" loading="lazy"><figcaption><b>10. Demo mode</b>See what your guardians will receive, without sending anything.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="sos">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">When you press SOS</p>
+        <h2>What happens, second by second</h2>
+      </div>
+      <ol class="timeline">
+        <li><span class="dot"></span><h3>5-second countdown</h3><p>Pressed it by mistake? Cancel within 5 seconds and nothing is sent. In a hurry? Hold the SOS button, or tap "Send now", to send at once.</p></li>
+        <li><span class="dot"></span><h3>Your location is read once</h3><p>DEVI reads where you are at that moment. It does not keep tracking you after that.</p></li>
+        <li><span class="dot"></span><h3>WhatsApp message to every guardian</h3><p>Your name, the time and a Google Maps link to the place where you pressed SOS.</p></li>
+        <li><span class="dot"></span><h3>Automated phone call to every guardian</h3><p>So the alert is not missed even if WhatsApp is not seen. The guardian presses 1 to confirm they got it.</p></li>
+        <li><span class="dot"></span><h3>No internet? Your phone calls for you</h3><p>If the alert cannot reach DEVI, your phone calls your first guardian straight away using your SIM. The SOS waits on your phone and is sent when the internet comes back, even if the app was closed. Failed messages and calls are tried again.</p></li>
+        <li class="ok"><span class="dot"></span><h3>Press "I'm safe"</h3><p>When you are out of danger, press "I'm safe" to end the alert.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Built for real situations</p>
+        <h2>Made to work when it matters</h2>
+      </div>
+      <div class="grid-2 grid-4">
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+          <h3>Instant SOS, no sign-up first</h3>
+          <p>Add your name and one guardian, and SOS is ready. You can sign in later, when you have time.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><path d="M12 20h.01"/><path d="m3 3 18 18"/></svg></div>
+          <h3>Works with a weak network</h3>
+          <p>No internet? Your phone calls your first guardian directly, and the alert is sent as soon as the internet returns.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></div>
+          <h3>Loud emergency siren</h3>
+          <p>One tap plays a loud siren to draw attention from people nearby.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></div>
+          <h3>Demo mode</h3>
+          <p>See exactly what your guardians will receive, without sending a real alert.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+          <h3>Your guardians do not need the app</h3>
+          <p>They only need WhatsApp and a phone that can take calls. Nothing to install on their side.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <h3>SOS history</h3>
+          <p>See your past alerts in the app, and when each one was sent.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="guardians">
+    <div class="wrap guardian">
+      <div>
+        <p class="eyebrow">For guardians</p>
+        <h2 style="margin:10px 0 14px">Someone added you as a guardian?</h2>
+        <p class="lead">It means she trusts you to help in an emergency. Here is what you will receive, and what to do.</p>
+        <ol class="todo-list">
+          <li><b>Save the DEVI number</b> <span class="num">+91 90806 85175</span> in your contacts as "DEVI Safety", so you recognise the alert.</li>
+          <li><b>Read the WhatsApp alert.</b> It has her name, her last known location with a map link, and the alert time.</li>
+          <li><b>Answer the automated call</b> and press 1 to confirm you got the alert.</li>
+          <li><b>Call her</b> straight away. If you cannot reach her and you think she is in danger, call <a href="tel:112">112</a>.</li>
+        </ol>
+        <p class="wa-note" style="margin-top:16px">The DEVI WhatsApp number only sends alerts and sign-in codes. Replies to it are not read. For help, write to <a href="mailto:admin@macvelsoftware.com">admin@macvelsoftware.com</a>.</p>
+      </div>
+      <div>
+        <div class="phone">
+          <img src="/landing/screens/whatsapp.webp" alt="A real DEVI Safety SOS alert on WhatsApp from +91 90806 85175, with the name and location blurred" width="540" height="1200" loading="lazy">
+        </div>
+        <p class="wa-note" style="text-align:center">A real DEVI alert on WhatsApp. Name and location are blurred here.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Your data</p>
+        <h2>Private by design</h2>
+        <p class="lead">DEVI Safety asks only for what an SOS needs.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>What DEVI does</h3>
+          <ul>
+            <li>Reads your location once, only when you press SOS.</li>
+            <li>Shares it only with your guardians.</li>
+            <li>Keeps your name, numbers and SOS place encrypted on our servers.</li>
+            <li>Logs every time authorised DEVI staff look at SOS data.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>What DEVI does not do</h3>
+          <ul>
+            <li>Track your location in the background.</li>
+            <li>Use your camera or microphone, or record video or audio.</li>
+            <li>Sell your data.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>You stay in control</h3>
+          <ul>
+            <li>Change or remove guardians at any time in Settings.</li>
+            <li>Delete your account and SOS history in the app, or on the web.</li>
+          </ul>
+          <p><a href="/privacy/" style="color:var(--gold-ink);font-weight:700">Read the privacy policy</a> · <a href="/delete-account/" style="color:var(--gold-ink);font-weight:700">Delete my account</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Questions</p>
+        <h2>Frequently asked questions</h2>
+      </div>
+      <div class="faq">
+        <details><summary>Is DEVI an emergency service? Will police come?</summary>
+          <p>No. No one at DEVI watches alerts and DEVI does not send police or an ambulance. DEVI alerts your guardians. In danger, call 112 or 181 yourself as well.</p></details>
+        <details><summary>Is it on iPhone?</summary>
+          <p>Not yet. DEVI Safety is on Android, through the Google Play Store.</p></details>
+        <details><summary>Which countries does it work in?</summary>
+          <p>India, with Indian mobile numbers.</p></details>
+        <details><summary>How many guardians can I add?</summary>
+          <p>Up to 3. You need at least one guardian, so the last one cannot be removed.</p></details>
+        <details><summary>Do my guardians need to install DEVI?</summary>
+          <p>No. They get a WhatsApp message and a phone call. They only need WhatsApp and a working phone number.</p></details>
+        <details><summary>What if I press SOS by mistake?</summary>
+          <p>You have 5 seconds to cancel before anything is sent. Please tell your guardians before you test SOS on them.</p></details>
+        <details><summary>Does DEVI track me all the time?</summary>
+          <p>No. Your location is read once, when you press SOS. DEVI does not track you before or after that.</p></details>
+        <details><summary>What if I have no internet when I press SOS?</summary>
+          <p>Your phone calls your first guardian straight away using your SIM. The SOS is also kept on your phone and sent when the internet comes back, even if the app was closed. If you are in danger, call 112 too.</p></details>
+        <details><summary>How do I delete my account?</summary>
+          <p>In the app, go to Settings. Or use the <a href="/delete-account/">delete account page</a>. Your account, guardians and SOS history are deleted.</p></details>
+        <details><summary>Who makes DEVI Safety?</summary>
+          <p>Macvel Software Solutions Private Limited, India. Contact: <a href="mailto:admin@macvelsoftware.com">admin@macvelsoftware.com</a>.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="download">
+    <div class="wrap">
+      <div class="download">
+        <div>
+          <p class="eyebrow" style="color:var(--gold-2)">Available on Google Play</p>
+          <h2 style="margin-top:10px">Get DEVI Safety today</h2>
+          <p>Set it up now, add your guardians, and keep help one press away.</p>
+          <div class="cta">
+            <a class="btn btn-gold" href="https://play.google.com/store/apps/details?id=com.macvelsoftware.devi" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v11.17l3.59-3.58L17 12l-5 5-5-5 1.41-1.41L11 14.17V3h1zM5 19h14v2H5z"/></svg>
+              Download on Google Play
+            </a>
+          </div>
+        </div>
+        <div>
+          <img class="qr-big" src="/landing/play-qr.svg" alt="QR code that opens DEVI Safety on Google Play" width="200" height="200">
+          <small>Scan with your phone camera</small>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="brand" href="/" aria-label="DEVI Safety home">
+          <img src="/landing/devi-logo.webp" alt="" width="40" height="40">
+          <b>DEVI</b><span>Safety</span>
+        </a>
+        <p style="margin-top:12px;max-width:44ch">A women safety app by Macvel Software Solutions Private Limited, India.</p>
+      </div>
+      <div>
+        <h4>App</h4>
+        <ul>
+          <li><a href="https://play.google.com/store/apps/details?id=com.macvelsoftware.devi" rel="noopener">Google Play</a></li>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#guardians">For guardians</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Legal and support</h4>
+        <ul>
+          <li><a href="/privacy/">Privacy policy</a></li>
+          <li><a href="/delete-account/">Delete account</a></li>
+          <li><a href="mailto:admin@macvelsoftware.com">admin@macvelsoftware.com</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="copy">© 2026 Macvel Software Solutions Private Limited. DEVI Safety is not an emergency service. In danger, call 112.</p>
+  </div>
+</footer>
+
+</body>
+</html>

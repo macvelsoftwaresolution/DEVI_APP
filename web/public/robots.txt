@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /$
+Allow: /landing/
+Allow: /privacy/
+Allow: /delete-account/
+Disallow: /
+
+Sitemap: https://devi.macvelsoftware.com/sitemap.xml

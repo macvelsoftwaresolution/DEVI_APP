@@ -15,7 +15,7 @@ export default function UserDetailPage() {
     return (
       <div className="adm-card">
         <Empty text={error || 'User not found'} />
-        <div style={{ textAlign: 'center', paddingBottom: 24 }}><Link to="/users" className="adm-btn">Back to Users</Link></div>
+        <div style={{ textAlign: 'center', paddingBottom: 24 }}><Link to="/admin/users" className="adm-btn">Back to Users</Link></div>
       </div>
     );
   }
@@ -25,7 +25,7 @@ export default function UserDetailPage() {
   return (
     <>
       <div className="adm-breadcrumb">
-        <Link to="/users">Users</Link> <ChevronRight size={14} /> <span>{user.name}</span>
+        <Link to="/admin/users">Users</Link> <ChevronRight size={14} /> <span>{user.name}</span>
       </div>
 
       <div className="adm-card" style={{ marginBottom: 16 }}>
@@ -72,7 +72,7 @@ export default function UserDetailPage() {
                 </thead>
                 <tbody>
                   {user.sos.map((s) => (
-                    <tr key={s.id} className="click" onClick={() => navigate(`/sos/${s.id}`)}>
+                    <tr key={s.id} className="click" onClick={() => navigate(`/admin/sos/${s.id}`)}>
                       <td className="mono">{shortId(s.id)}</td>
                       <td className="ellipsis" title={s.location}>{s.location}</td>
                       <td style={{ whiteSpace: 'nowrap' }}>{s.displayTime}</td>

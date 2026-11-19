@@ -441,7 +441,7 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
     return OnboardingScaffold(
       step: 'STEP 2 OF 2',
       title: 'Who should we alert?',
-      subtitle: 'When you press SOS, this person gets a WhatsApp message with your live location.',
+      subtitle: 'When you press SOS, this person gets a WhatsApp message and a call, with your location at that moment.',
       bottom: Column(
         children: [
           DeviPrimaryButton(

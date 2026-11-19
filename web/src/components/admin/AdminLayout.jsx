@@ -6,16 +6,16 @@ import { applyTheme, getSavedTheme } from '../../utils/theme';
 import { shortId } from './ui';
 
 const NAV = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/sos', label: 'SOS Alerts', icon: Siren },
-  { to: '/users', label: 'Users', icon: Users },
+  { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/admin/sos', label: 'SOS Alerts', icon: Siren },
+  { to: '/admin/users', label: 'Users', icon: Users },
 ];
 
 const TITLES = [
-  ['/dashboard', 'Dashboard'],
-  ['/sos', 'SOS Alerts'],
-  ['/users', 'Users'],
-  ['/settings', 'Settings'],
+  ['/admin/dashboard', 'Dashboard'],
+  ['/admin/sos', 'SOS Alerts'],
+  ['/admin/users', 'Users'],
+  ['/admin/settings', 'Settings'],
 ];
 
 // Tells every open page to reload its data
@@ -132,7 +132,7 @@ export default function AdminLayout() {
             </NavLink>
           ))}
           <div className="adm-nav-label" style={{ marginTop: 8 }}>Account</div>
-          <NavLink to="/settings">
+          <NavLink to="/admin/settings">
             <Settings size={18} /> Settings
           </NavLink>
         </nav>
@@ -187,7 +187,7 @@ export default function AdminLayout() {
                   className="adm-btn sm primary"
                   onClick={() => {
                     dismissToast(t.id);
-                    navigate(`/sos/${t.id}`);
+                    navigate(`/admin/sos/${t.id}`);
                   }}
                 >
                   View

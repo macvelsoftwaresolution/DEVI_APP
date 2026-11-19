@@ -132,7 +132,7 @@ export default function SosListPage() {
                 <SkeletonRows cols={5} />
               ) : (
                 items.map((inc) => (
-                  <tr key={inc.id} className="click" onClick={() => navigate(`/sos/${inc.id}`)}>
+                  <tr key={inc.id} className="click" onClick={() => navigate(`/admin/sos/${inc.id}`)}>
                     <td className="mono">
                       {shortId(inc.id)}
                     </td>

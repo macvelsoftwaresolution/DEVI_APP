@@ -12,13 +12,9 @@
 -->
 <style>
   :root {
-    --bg: #f7f8fc; --surface: #ffffff; --fg: #16192e; --muted: #5b6475; --line: #e5e7eb;
-    --accent: #c81e3a; --accent-soft: #fdecef; --todo: #fff3bf;
+    --bg: #fbf7f0; --surface: #ffffff; --fg: #16192e; --muted: #5b5f6e; --line: #ece4d6;
+    --accent: #1b1e34; --accent-soft: #fbf3e0; --gold-ink: #8a5a00; --todo: #fff3bf;
     color-scheme: light;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #0f1117; --surface: #171a23; --fg: #e8eaf0; --muted: #9aa3b5; --line: #2a2f3c;
-            --accent: #ff6b81; --accent-soft: #3a1820; --todo: #5a4a00; color-scheme: dark; }
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -27,7 +23,7 @@
   .layout { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
   main { max-width: 760px; margin: 0 auto; padding: 8px 0 72px; min-width: 0; }
   header { max-width: 760px; margin: 0 auto; padding: 32px 0 20px; border-bottom: 1px solid var(--line); }
-  .brand { color: var(--accent); font-weight: 700; letter-spacing: .08em; font-size: 13px; text-transform: uppercase; }
+  .brand { color: var(--gold-ink); font-weight: 700; letter-spacing: .08em; font-size: 13px; text-transform: uppercase; }
   h1 { font-size: clamp(28px, 7vw, 40px); line-height: 1.15; margin: 6px 0 8px; }
   h2 { font-size: clamp(19px, 4.6vw, 22px); line-height: 1.3; margin: 40px 0 10px; scroll-margin-top: 16px; }
   h3 { font-size: 17px; margin: 24px 0 6px; }
@@ -47,7 +43,7 @@
   .toc ol { margin: 10px 0 2px; padding-left: 22px; font-size: 15px; }
   .toc li { margin: 4px 0; }
   .toc a { color: var(--fg); text-decoration: none; }
-  .toc a:hover { color: var(--accent); text-decoration: underline; }
+  .toc a:hover { color: var(--gold-ink); text-decoration: underline; }
   .toc { max-width: 760px; margin: 24px auto 0; }
   @media (min-width: 1080px) {
     .layout { display: grid; grid-template-columns: 240px minmax(0, 760px); grid-template-areas: "toc head" "toc main";
@@ -93,12 +89,21 @@
     .layout { display: block; max-width: none; }
     body { background: #fff; color: #000; }
   }
+
+  /* Brand bar, same as the landing page (/) */
+  .topbar { background: #0b1020; color: #fff; }
+  .topbar a { display: flex; align-items: center; gap: 10px; max-width: 1120px; margin: 0 auto; padding: 12px 16px;
+              text-decoration: none; color: #fff; }
+  .topbar img { width: 34px; height: 34px; border-radius: 50%; }
+  .topbar b { font-family: Georgia, "Times New Roman", serif; font-size: 18px; letter-spacing: .06em; color: #ffcf5c; }
+  .topbar span { font-weight: 600; }
 </style>
 </head>
 <body>
+<div class="topbar"><a href="/" aria-label="DEVI Safety home"><img src="/landing/devi-logo.webp" alt="" width="34" height="34"><b>DEVI</b><span>Safety</span></a></div>
 <div class="layout" id="top">
   <header>
-    <div class="brand">DEVI · Women Safety</div>
+    <div class="brand">DEVI Safety · Women safety app</div>
     <h1>Privacy Policy</h1>
     <p class="meta">Last updated: November 2026 · Applies to the DEVI Android application and associated DEVI web services.</p>
   </header>

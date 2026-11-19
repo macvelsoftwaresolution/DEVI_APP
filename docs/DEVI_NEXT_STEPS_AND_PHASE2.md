@@ -72,6 +72,25 @@ Phase 2 turns the India app into one that can scale and open new countries; infr
 - SMS as a third channel (MSG91), so an SOS still reaches a guardian when WhatsApp and calls both fail.
 - A second API address built into the app, so one domain or server problem does not stop SOS.
 
+**App version 2 (next Play release, after 1.0.2 went live on 18 Nov)**
+
+- App shortcuts: long-pressing the DEVI icon shows SOS, Guardians and SOS History. The SOS shortcut only opens the SOS screen with the 5-second countdown; it never sends an alert by itself, so an accidental long press cannot alarm guardians.
+- Privacy policy link on the first-launch terms screen (today it is only in Settings).
+- Remove the "draft" label from the in-app terms version once legal sign-off is final.
+- Check that buttons are not hidden behind the system bars on Android 15 and 16 phones (Play Console's edge-to-edge note; all screens already use safe areas).
+- Before release: Google uses the same review sign-in details (review account) for every update, so keep that account and its code working.
+
+**IoT device (separate project, linked to DEVI)**
+
+The IoT device is its own project with its own plan; it is listed here so both are discussed together. Questions to settle before work starts:
+
+- What the device is and who wears or carries it.
+- How it starts an SOS: through the phone app (Bluetooth), or by itself (own SIM or Wi-Fi) straight to the DEVI server.
+- How a device is paired to a user's account, and how the server checks a request really comes from that device.
+- Whether it sends location itself or uses the phone's location.
+- App and Play Store changes it needs: new permissions such as Bluetooth, privacy policy and Data safety updates, and a new review.
+- Battery, offline behaviour, and what the user sees when the device cannot reach the phone or server.
+
 **Evidence recording (camera and microphone, off today)**
 
 - Upload video straight from the phone to storage, not through server memory.
