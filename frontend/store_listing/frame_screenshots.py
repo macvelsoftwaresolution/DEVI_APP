@@ -18,8 +18,8 @@ W, H = 1080, 1920
 # Caption per screenshot, matched by the number at the start of the file name
 CAPTIONS = {
     "01": ("One press for help", "Tap for a 5-second countdown or hold to send"),
-    "02": ("Your guardian in a minute", "They get your live location on WhatsApp"),
-    "03": ("Clear about your privacy", "Location is shared only during an SOS"),
+    "02": ("Your guardian in a minute", "They get a WhatsApp alert and a call"),
+    "03": ("Clear about your privacy", "Location is read only when you press SOS"),
     "04": ("No account? No problem", "Use Instant SOS or sign in with your number"),
     "05": ("Never a false 'sent'", "DEVI tells you if an alert has not gone out"),
 }

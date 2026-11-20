@@ -6,7 +6,7 @@
   const s = new URLSearchParams(location.search).get('s');
   const put = (k, v) => localStorage.setItem('flutter.' + k, JSON.stringify(v));
   localStorage.clear();
-  if (s !== 'terms') put('devi_terms_version', 'v1-draft');
+  if (s !== 'terms') put('devi_terms_version', 'v4-draft');
   if (s === 'setup' || s === 'login' || s === 'sos') {
     put('devi_setup_name', 'Priya');
     put('devi_guest_guardians', JSON.stringify([{ name: 'Amma', phone: '9876543210' }]));
