@@ -72,6 +72,18 @@ export const guestSyncLimiter = rateLimit({
 });
 
 /**
+ * Consent log limiter: /consent needs no login for guests. The app sends one record per accepted
+ * version (and retries a failed one), so 30 per 15 minutes per IP is plenty.
+ */
+export const consentLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: rateLimitHandler('Too many requests. Please wait a few minutes.'),
+});
+
+/**
  * Evidence upload rate limiter (R15): each SOS uploads one video, retried at most 3 times
  * 10 per 10 minutes per IP is plenty for real use and caps memory use per client
  */

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uuid/uuid.dart';
 import '../legal/terms_content.dart';
 
 /// First-run steps: terms → quick setup (name + guardian) → Instant SOS as a guest.
@@ -8,26 +9,65 @@ class OnboardingService {
   OnboardingService._();
 
   static const String _keyTermsVersion = 'devi_terms_version';
+  static const String _keyPrivacyVersion = 'devi_privacy_version';
+  static const String _keyAgeConfirmed = 'devi_age_confirmed';
+  static const String _keyConsentEventId = 'devi_consent_event_id';
   static const String _keyTermsAcceptedAt = 'devi_terms_accepted_at';
   static const String _keySetupDone = 'devi_quick_setup_done';
   static const String _keyDisclosureAccepted = 'devi_permission_disclosure_accepted';
   static const String _keySignInReminder = 'devi_sign_in_reminder';
 
-  /// True only when the CURRENT terms version was accepted. A new version is shown again.
+  /// True only when the CURRENT Terms and Privacy Policy versions were both accepted and the
+  /// user confirmed they are 18 or older. A new version of either is shown again.
   static Future<bool> hasAcceptedCurrentTerms() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      return prefs.getString(_keyTermsVersion) == TermsContent.version;
+      return prefs.getString(_keyTermsVersion) == TermsContent.version &&
+          prefs.getString(_keyPrivacyVersion) == TermsContent.privacyVersion &&
+          (prefs.getBool(_keyAgeConfirmed) ?? false);
     } catch (e) {
       debugPrint('Onboarding: could not read terms state: $e');
       return false;
     }
   }
 
+  /// Called only after all three consent checkboxes are ticked: Terms, Privacy Policy, 18+
   static Future<void> acceptTerms() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_keyTermsVersion, TermsContent.version);
+    await prefs.setString(_keyPrivacyVersion, TermsContent.privacyVersion);
+    await prefs.setBool(_keyAgeConfirmed, true);
+    // One ID per acceptance: the server stores a resend once, and a later re-accept separately
+    await prefs.setString(_keyConsentEventId, const Uuid().v4());
     await prefs.setString(_keyTermsAcceptedAt, DateTime.now().toUtc().toIso8601String());
+  }
+
+  /// The current acceptance's event ID (sent with its consent record). Made now when missing.
+  static Future<String> consentEventId() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString(_keyConsentEventId);
+    if (saved != null && saved.isNotEmpty) return saved;
+    final id = const Uuid().v4();
+    await prefs.setString(_keyConsentEventId, id);
+    return id;
+  }
+
+  /// Consent withdrawn (Settings): the consent screen is shown again before DEVI can be used
+  static Future<void> clearConsent() async {
+    final prefs = await SharedPreferences.getInstance();
+    for (final key in [_keyTermsVersion, _keyPrivacyVersion, _keyAgeConfirmed, _keyTermsAcceptedAt, _keyConsentEventId]) {
+      await prefs.remove(key);
+    }
+  }
+
+  /// When the current consent was given (UTC, ISO 8601), or null
+  static Future<String?> termsAcceptedAt() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getString(_keyTermsAcceptedAt);
+    } catch (_) {
+      return null;
+    }
   }
 
   /// True once the user tapped Continue on the location/camera/microphone disclosure

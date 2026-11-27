@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/app_state.dart';
+import '../services/consent_service.dart';
 import '../services/onboarding_service.dart';
 import '../services/permission_service.dart';
 import 'onboarding/onboarding_flow.dart';
@@ -57,6 +58,8 @@ class _SplashScreenState extends State<SplashScreen>
     try {
       loggedIn = await AppState.instance.checkAutoLogin();
     } catch (_) {}
+    // A consent record the server does not have yet (offline before) is sent again
+    ConsentService.sync();
 
     // Permissions are asked only after the terms screen has explained why they are needed.
     // First-run users get the request from the terms screen instead.

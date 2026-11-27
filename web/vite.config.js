@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react';
 // their index.html itself (NGINX try_files $uri/); the Vite dev server does not, so without this
 // /privacy/ would open the React app, which sends unknown paths away.
 // "/" is the public landing page (public/landing/index.html), as on the live site (NGINX "location = /").
-const STATIC_FOLDERS = ['privacy', 'delete-account', 'landing'];
+const STATIC_FOLDERS = ['terms', 'privacy', 'delete-account', 'landing'];
 
 const staticPages = () => {
   const rewrite = (req, res, next) => {

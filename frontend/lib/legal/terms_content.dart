@@ -8,16 +8,39 @@ class TermsContent {
 
   // v3: evidence recording (camera + microphone) removed until Phase 2
   // v4: no one at DEVI watches alerts; guardians are the ones who help; call 112 in danger
-  static const String version = 'v4-draft';
+  // v5: separate consent (legal review, 26 Nov 2026): Terms, Privacy Policy and 18+ are three
+  //     checkboxes; the single "Agree & Continue" consent of v4 is asked again
+  static const String version = 'v5-draft';
+
+  /// Privacy Policy version, accepted with its own checkbox. Bump it when the policy at
+  /// [privacyUrl] changes in a way users must re-accept (independent of the Terms [version]).
+  static const String privacyVersion = 'v5-draft';
   static const String lastUpdated = 'November 2026';
   static const String company = 'Macvel Software Solutions Private Limited';
 
   static const String contactEmail = 'admin@macvelsoftware.com';
 
-  // Public pages on the web portal (web/public/privacy, web/public/delete-account)
+  // Public pages on the web portal (web/public/terms, web/public/privacy, web/public/delete-account)
+  static const String termsUrl = 'https://devi.macvelsoftware.com/terms/';
   static const String privacyUrl = 'https://devi.macvelsoftware.com/privacy/';
   static const String deleteAccountUrl = 'https://devi.macvelsoftware.com/delete-account/';
 
+  /// Short notice on the consent screen, right above the checkboxes (legal review: the notice must
+  /// accompany the consent). The 112 notice comes first and is highlighted.
+  static const String safetyTitle = 'DEVI is not an emergency service';
+  static const String safetyBody =
+      'No one at DEVI watches SOS alerts. In danger, call 112 (emergency) or 181 (women\'s '
+      'helpline) yourself, as well as pressing SOS.';
+  static const List<String> keyPoints = [
+    'Only when you press SOS, your name and your location at that moment go to your guardians '
+        'by WhatsApp and an automated call.',
+    'No tracking. DEVI does not use your camera or microphone.',
+    'Add only people who have agreed to be your guardians.',
+    'We never sell your data. The full Terms of Use and Privacy Policy are linked below.',
+  ];
+
+  /// Full terms text. Shown in full on the public page [termsUrl] (web/public/terms); the consent
+  /// screen shows only [safetyTitle], [safetyBody] and [keyPoints].
   static const List<TermsSection> sections = [
     TermsSection(
       'What DEVI does',
@@ -59,10 +82,15 @@ class TermsContent {
           'for testing on real contacts without telling them first.',
     ),
     TermsSection(
+      'Age',
+      'DEVI is for people aged 18 or older. You confirm below that you are 18 or older.',
+    ),
+    TermsSection(
       'Your choices',
       'You can change or remove your guardians at any time in Settings. You can ask us to '
-          'delete your account and SOS history. You can withdraw consent by uninstalling '
-          'the app; SOS features need location access to work.',
+          'delete your account and SOS history. You can withdraw your consent at any time in '
+          'Settings → Withdraw consent; SOS then stops working until you agree again. SOS '
+          'features need location access to work.',
     ),
   ];
 }

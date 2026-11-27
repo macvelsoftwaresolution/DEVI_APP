@@ -75,10 +75,21 @@ Phase 2 turns the India app into one that can scale and open new countries; infr
 **App version 2 (next Play release, after 1.0.2 went live on 18 Nov)**
 
 - App shortcuts: long-pressing the DEVI icon shows SOS, Guardians and SOS History. The SOS shortcut only opens the SOS screen with the 5-second countdown; it never sends an alert by itself, so an accidental long press cannot alarm guardians.
+- Pick a guardian from contacts in Settings: the "Add guardian" box in Settings today has only name and phone fields to type. Add the same contacts search used in first-time setup and Profile, so tapping a contact fills the name and number. Contacts permission is asked only when the user taps the contacts icon; typing by hand still works if it is denied.
 - Privacy policy link on the first-launch terms screen (today it is only in Settings).
 - Remove the "draft" label from the in-app terms version once legal sign-off is final.
 - Check that buttons are not hidden behind the system bars on Android 15 and 16 phones (Play Console's edge-to-edge note; all screens already use safe areas).
 - Before release: Google uses the same review sign-in details (review account) for every update, so keep that account and its code working.
+- Optional email field: the user can add an email in Profile, but it is never required. Sign-in stays phone + code. If it is added, the privacy policy and the Play Data safety form must list email as collected.
+
+**Guardian alert message (link and time)**
+
+- Send a DEVI link, not a Google Maps link. Today the WhatsApp alert carries a plain Google Maps link (maps.google.com/?q=lat,lng). Anyone the message is forwarded to can open it, and it never expires, so her location stays visible for good. Send a link like devi.macvelsoftware.com/track/<alert>?k=<key> instead. The page shows the location and has an "Open in Google Maps" button.
+- Most of this is already built: the /track page, the secret key on each link, and expiry (the link stops working 24 hours after the alert is closed). Only the WhatsApp message still sends the Google Maps link.
+- Expiry hours to decide: how many hours after the alert is closed (24 today). Also set a top limit for alerts that are never closed (for example 48 hours after the SOS), because today a link for an alert that is never closed never expires.
+- Check that the approved WhatsApp template accepts the new link in its location field. If not, a new Utility template needs Meta approval first.
+- Time in the message: today the message shows the time it was sent (hour and minute only, no date). A retry can go out up to about 2 hours after the SOS (15 tries, 10 minutes apart at the end), and it then shows the retry time, which is wrong. Show the time she pressed SOS, with the date, for example "SOS at 10:42 PM, 26 Nov".
+- Late note for queued alerts: when a message goes out later than a set limit (for example 5 minutes) after the SOS, add "sent 25 min late" so the guardian knows the location may be old. The same goes for an SOS saved while the phone or server was offline and sent later: use the time it was pressed, not the time it reached the server.
 
 **IoT device (separate project, linked to DEVI)**
 

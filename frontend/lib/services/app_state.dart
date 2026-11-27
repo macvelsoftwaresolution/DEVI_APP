@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 import '../utils/phone_utils.dart';
 import 'api_service.dart';
+import 'consent_service.dart';
 import 'emergency_media_service.dart';
 import 'onboarding_service.dart';
 
@@ -161,6 +162,8 @@ class AppState extends ChangeNotifier {
         guestId: guestId,
         guardians: guardiansPayload,
       );
+      // The guest is known now: the consent given on the first screen can be recorded
+      ConsentService.sync();
     } catch (e) {
       debugPrint('Error initializing guest session: $e');
     }
@@ -197,6 +200,8 @@ class AppState extends ChangeNotifier {
       debugPrint('Error saving session: $e');
     }
     await claimGuestAlerts();
+    // Signed in or signed up: record the consent for the account too
+    ConsentService.sync();
   }
 
   /// Keeps the control token of an SOS sent as a guest, so the alert and its evidence

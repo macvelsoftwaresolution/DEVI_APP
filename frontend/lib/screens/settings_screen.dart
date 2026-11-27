@@ -2,15 +2,17 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../legal/terms_content.dart';
 import '../services/api_service.dart';
 import '../services/app_state.dart';
+import '../services/consent_service.dart';
 import '../theme/app_colors.dart';
+import '../utils/link_utils.dart';
 import '../utils/phone_utils.dart';
 import '../widgets/add_guardian_dialog.dart';
 import '../widgets/otp_sheet.dart';
 import 'login_screen.dart';
+import 'onboarding/onboarding_flow.dart';
 import 'profile_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -141,12 +143,66 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _openPrivacyPolicy() async {
-    try {
-      final ok = await launchUrl(Uri.parse(TermsContent.privacyUrl), mode: LaunchMode.externalApplication);
-      if (!ok) _showSnack('Open ${TermsContent.privacyUrl} in your browser.');
-    } catch (_) {
-      _showSnack('Open ${TermsContent.privacyUrl} in your browser.');
+    if (!await openInAppPage(TermsContent.privacyUrl)) _showSnack('Open ${TermsContent.privacyUrl} in your browser.');
+  }
+
+  Future<void> _openTerms() async {
+    if (!await openInAppPage(TermsContent.termsUrl)) _showSnack('Open ${TermsContent.termsUrl} in your browser.');
+  }
+
+  /// Withdraw consent (legal review, Issue 1: in-app withdrawal). Recorded in the server's consent
+  /// log; on this phone the consent screen is shown again before DEVI can be used. Data is not
+  /// deleted by this: that is Delete account.
+  Future<void> _onWithdrawConsent() async {
+    if (_appState.isEmergencyActive) {
+      _showSnack('Your SOS is still active. Mark yourself safe first, then withdraw consent.');
+      return;
     }
+    final isGuest = _appState.isGuest;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Withdraw consent?'),
+        content: Text(
+          'DEVI needs your consent to the Terms of Use and Privacy Policy to send an SOS. '
+          'If you withdraw it, SOS will not work on this phone until you agree again.\n\n'
+          'Your withdrawal is recorded. ${isGuest ? 'Your guest data is' : 'Your account, guardians and SOS history are'} '
+          'not deleted by this. ${isGuest ? 'To have it deleted, contact ${TermsContent.contactEmail}.' : 'To delete them, use Delete account.'}',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel', style: TextStyle(color: AppColors.textMuted)),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.emergencyRed,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            ),
+            child: const Text('Withdraw', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    final recorded = await ConsentService.withdraw();
+    if (!mounted) return;
+    final next = await OnboardingFlow.firstScreen(isLoggedIn: !_appState.isGuest && _appState.phone.isNotEmpty);
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    OnboardingFlow.replaceWith(context, next);
+    messenger.showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        content: Text(recorded
+            ? 'Consent withdrawn. Agree again to use DEVI.'
+            : 'Consent withdrawn on this phone. It will be recorded when you are back online.'),
+      ),
+    );
   }
 
   /// Play Store account deletion: confirm, WhatsApp code, then the server deletes the account,
@@ -731,10 +787,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 const SizedBox(height: 12),
                 _buildPrivacyTile(
+                  icon: Icons.description_outlined,
+                  title: 'Terms of use',
+                  subtitle: 'What DEVI does and does not do',
+                  onTap: _openTerms,
+                ),
+                _buildPrivacyTile(
                   icon: Icons.privacy_tip_outlined,
                   title: 'Privacy policy',
                   subtitle: 'What DEVI collects and who sees it',
                   onTap: _openPrivacyPolicy,
+                ),
+                _buildPrivacyTile(
+                  icon: Icons.undo_rounded,
+                  title: 'Withdraw consent',
+                  subtitle: 'Stop agreeing to the Terms and Privacy Policy',
+                  onTap: _onWithdrawConsent,
                 ),
                 if (!isGuest)
                   _buildPrivacyTile(

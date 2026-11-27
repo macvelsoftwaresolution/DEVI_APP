@@ -1,11 +1,13 @@
 import 'dart:convert';
 
+import 'package:devi/legal/terms_content.dart';
 import 'package:devi/screens/login_screen.dart';
 import 'package:devi/screens/onboarding/onboarding_flow.dart';
 import 'package:devi/screens/onboarding/quick_setup_screen.dart';
 import 'package:devi/screens/onboarding/terms_screen.dart';
 import 'package:devi/screens/sos_screen.dart';
 import 'package:devi/services/app_state.dart';
+import 'package:devi/services/consent_service.dart';
 import 'package:devi/services/onboarding_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -13,10 +15,23 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Ticks the Terms, Privacy Policy and 18+ checkboxes on the consent screen
+Future<void> tickAllConsents(WidgetTester tester) async {
+  for (final key in ['consent-terms', 'consent-privacy', 'consent-age']) {
+    final box = find.descendant(of: find.byKey(ValueKey(key)), matching: find.byType(Checkbox));
+    // The checkboxes scroll with the notice: on a small screen they start below the fold
+    await tester.ensureVisible(box);
+    await tester.pump();
+    await tester.tap(box);
+  }
+  await tester.pump();
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
+    ConsentService.resetForTest();
     SharedPreferences.setMockInitialValues({});
     FlutterSecureStorage.setMockInitialValues({});
     // Native permission channel: answer "granted" so the terms step can continue
@@ -33,10 +48,15 @@ void main() {
     expect(first, isA<TermsScreen>());
     await tester.pumpWidget(MaterialApp(home: first));
 
-    // Step 1: terms — one tap; the button itself is the agreement
+    // Step 1: consent — three separate checkboxes (Terms, Privacy, 18+), not one bundled tap
     expect(find.byType(TermsScreen), findsOneWidget);
-    expect(find.byType(Checkbox), findsNothing);
-    expect(find.textContaining('By tapping Agree & Continue'), findsOneWidget);
+    expect(find.byType(Checkbox), findsNWidgets(3));
+    expect(find.text('I agree to the Terms of Use'), findsOneWidget);
+    expect(find.text('Read the Terms of Use'), findsOneWidget);
+    expect(find.text('I agree to the Privacy Policy'), findsOneWidget);
+    expect(find.text('Read the Privacy Policy'), findsOneWidget);
+    expect(find.text('I confirm I am 18 years or older'), findsOneWidget);
+    expect(find.text('Agree & Continue'), findsNothing);
 
     // The permission disclosure is its own step after the terms, not on this page
     expect(find.text('Location, calls & contacts'), findsNothing);
@@ -44,11 +64,21 @@ void main() {
     // Honest about what DEVI is: no one watches alerts, call 112 in danger
     expect(find.text('DEVI is not an emergency service'), findsOneWidget);
     expect(find.textContaining('No one at DEVI watches SOS alerts'), findsOneWidget);
+    expect(find.textContaining('call 112'), findsOneWidget);
+    // Short notice only: key points here, the full texts behind the links
+    expect(find.text('Key points'), findsOneWidget);
+    for (final point in TermsContent.keyPoints) {
+      expect(find.text(point), findsOneWidget);
+    }
+    expect(find.text('What we collect and why'), findsNothing);
     expect(await OnboardingService.hasAcceptedPermissionDisclosure(), isFalse);
 
-    // Agree & Continue accepts the terms, then the prominent disclosure (Google Play) opens
-    await tester.tap(find.text('Agree & Continue'));
+    // All three ticked + Continue accepts, then the prominent disclosure (Google Play) opens
+    await tickAllConsents(tester);
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
+    // No separate 112 popup: the notice is on the consent screen itself
+    expect(find.text('I understand'), findsNothing);
     expect(find.text('Location, calls & contacts'), findsOneWidget);
     expect(find.textContaining('never uploaded'), findsOneWidget);
     expect(find.textContaining('Only once, no tracking'), findsOneWidget);
@@ -56,7 +86,7 @@ void main() {
     expect(find.textContaining('Video and audio'), findsNothing);
     expect(await OnboardingService.hasAcceptedPermissionDisclosure(), isFalse);
 
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Continue')));
     await tester.pumpAndSettle();
     expect(await OnboardingService.hasAcceptedPermissionDisclosure(), isTrue);
 
@@ -104,6 +134,9 @@ void main() {
     await AppState.instance.clearSession();
     await AppState.instance.checkAutoLogin();
     expect(await OnboardingFlow.firstScreen(isLoggedIn: false), isA<LoginScreen>());
+
+    // The consent record send started with the guest session ends (no server in tests)
+    await tester.pump(const Duration(seconds: 21));
   });
 
   testWidgets('"Already have an account?" opens sign in without Instant SOS', (tester) async {
@@ -140,11 +173,12 @@ void main() {
     expect(permissionCalls, 0, reason: 'no system prompt before the disclosure is accepted');
     expect(await OnboardingService.hasAcceptedPermissionDisclosure(), isFalse);
 
-    await tester.tap(find.text('Agree & Continue'));
+    await tickAllConsents(tester);
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     expect(permissionCalls, 0, reason: 'the disclosure is shown first, still no system prompt');
 
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Continue')));
     await tester.pumpAndSettle();
     expect(permissionCalls, greaterThan(0), reason: 'the tap that accepts the disclosure asks for the permissions');
     expect(await OnboardingService.hasAcceptedPermissionDisclosure(), isTrue);
@@ -163,7 +197,8 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(const MaterialApp(home: TermsScreen(isLoggedIn: false)));
-    await tester.tap(find.text('Agree & Continue'));
+    await tickAllConsents(tester);
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Not now'));
     await tester.pumpAndSettle();
@@ -179,6 +214,158 @@ void main() {
 
     SharedPreferences.setMockInitialValues({'devi_terms_version': 'v0-old'});
     expect(await OnboardingFlow.firstScreen(isLoggedIn: true), isA<TermsScreen>());
+  });
+
+  test('the old bundled consent (terms only) is asked again; each version and 18+ count', () async {
+    // v4 users accepted with one "Agree & Continue": no privacy version, no 18+ record
+    SharedPreferences.setMockInitialValues({'devi_terms_version': TermsContent.version});
+    expect(await OnboardingService.hasAcceptedCurrentTerms(), isFalse);
+
+    SharedPreferences.setMockInitialValues({
+      'devi_terms_version': TermsContent.version,
+      'devi_privacy_version': 'v0-old',
+      'devi_age_confirmed': true,
+    });
+    expect(await OnboardingService.hasAcceptedCurrentTerms(), isFalse, reason: 'new privacy version');
+
+    SharedPreferences.setMockInitialValues({
+      'devi_terms_version': TermsContent.version,
+      'devi_privacy_version': TermsContent.privacyVersion,
+    });
+    expect(await OnboardingService.hasAcceptedCurrentTerms(), isFalse, reason: '18+ not confirmed');
+
+    await OnboardingService.acceptTerms();
+    expect(await OnboardingService.hasAcceptedCurrentTerms(), isTrue);
+    expect(await OnboardingFlow.firstScreen(isLoggedIn: true), isA<SosScreen>());
+  });
+
+  testWidgets('Continue stays disabled until all three are ticked; no permission is asked', (tester) async {
+    var permissionCalls = 0;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(const MethodChannel('com.devi.app/sms'), (call) async {
+      permissionCalls++;
+      return true;
+    });
+    tester.view.physicalSize = const Size(1440, 3200);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+
+    // Each one alone, and any two, are not enough
+    const partial = [
+      ['consent-terms'],
+      ['consent-privacy'],
+      ['consent-age'],
+      ['consent-terms', 'consent-privacy'],
+      ['consent-terms', 'consent-age'],
+      ['consent-privacy', 'consent-age'],
+    ];
+    for (final ticked in partial) {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(const MaterialApp(home: TermsScreen(isLoggedIn: false)));
+      for (final key in ticked) {
+        await tester.tap(find.descendant(of: find.byKey(ValueKey(key)), matching: find.byType(Checkbox)));
+      }
+      await tester.pump();
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      expect(find.text('Location, calls & contacts'), findsNothing, reason: 'ticked only $ticked');
+      expect(await OnboardingService.hasAcceptedCurrentTerms(), isFalse, reason: 'ticked only $ticked');
+    }
+    expect(permissionCalls, 0);
+
+    // Tapping the label text ticks too; un-ticking one disables Continue again
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(const MaterialApp(home: TermsScreen(isLoggedIn: false)));
+    for (final label in [
+      'I agree to the Terms of Use',
+      'I agree to the Privacy Policy',
+      'I confirm I am 18 years or older',
+      'I confirm I am 18 years or older', // ticked, then un-ticked
+    ]) {
+      await tester.tap(find.text(label));
+      await tester.pump();
+    }
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Location, calls & contacts'), findsNothing);
+
+    await tester.tap(find.text('I confirm I am 18 years or older'));
+    await tester.pump();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Location, calls & contacts'), findsOneWidget);
+    expect(permissionCalls, 0, reason: 'still the disclosure first');
+    expect(await OnboardingService.hasAcceptedCurrentTerms(), isTrue);
+  });
+
+  test('consent record: sent for a signed-in user or a guest, never before anyone is known', () async {
+    const guest = 'GUEST_0123456789ABCDEF0123456789ABCDEF';
+    expect(ConsentService.subjectKey(isGuest: false, phone: '+919876543210', token: 'jwt'), 'user:+919876543210');
+    expect(ConsentService.subjectKey(isGuest: true, phone: guest, token: null), 'guest:$guest');
+    // First screen: no account, no guest session yet
+    expect(ConsentService.subjectKey(isGuest: false, phone: '', token: null), isNull);
+    expect(ConsentService.subjectKey(isGuest: false, phone: '+919876543210', token: null), isNull);
+    expect(ConsentService.subjectKey(isGuest: true, phone: 'GUEST_OLD', token: null), isNull);
+
+    // Nothing is sent before the consent screen was accepted
+    await AppState.instance.clearSession();
+    expect(await ConsentService.sync(), isFalse);
+    // Accepted, but nobody to record it for yet: kept on the phone for later
+    await OnboardingService.acceptTerms();
+    expect(await ConsentService.sync(), isFalse);
+    expect(await OnboardingService.termsAcceptedAt(), isNotNull);
+  });
+
+  test('withdrawing consent clears it on the phone and keeps the withdrawal until it is recorded', () async {
+    const guest = 'GUEST_0123456789ABCDEF0123456789ABCDEF';
+    SharedPreferences.setMockInitialValues({'devi_guest_id': guest});
+    await AppState.instance.checkAutoLogin();
+    expect(AppState.instance.isGuest, isTrue);
+    await OnboardingService.acceptTerms();
+    final firstEvent = await OnboardingService.consentEventId();
+    expect(await OnboardingService.hasAcceptedCurrentTerms(), isTrue);
+
+    // No server in tests: the send fails, so the withdrawal waits on the phone
+    final recorded = await ConsentService.withdraw();
+    expect(recorded, isFalse);
+    expect(await ConsentService.hasPendingWithdrawal(), isTrue);
+    // The consent screen is shown again before DEVI can be used
+    expect(await OnboardingService.hasAcceptedCurrentTerms(), isFalse);
+    expect(await OnboardingFlow.firstScreen(isLoggedIn: false), isA<TermsScreen>());
+
+    // Agreeing again is a new event, stored as its own row next to the first acceptance
+    await OnboardingService.acceptTerms();
+    expect(await OnboardingService.consentEventId(), isNot(firstEvent));
+    expect(await ConsentService.hasPendingWithdrawal(), isTrue, reason: 'still sent first, on the next sync');
+  });
+
+  testWidgets('the consent screen fits a small phone (360x640) without overflow', (tester) async {
+    tester.view.physicalSize = const Size(1080, 1920);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const MaterialApp(home: TermsScreen(isLoggedIn: true)));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('UPDATED TERMS'), findsOneWidget);
+    await tickAllConsents(tester);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the Terms and Privacy links open the public pages and do not tick the boxes', (tester) async {
+    tester.view.physicalSize = const Size(1440, 3200);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const MaterialApp(home: TermsScreen(isLoggedIn: false)));
+    await tester.tap(find.text('Read the Terms of Use'));
+    await tester.tap(find.text('Read the Privacy Policy'));
+    await tester.pumpAndSettle();
+
+    final boxes = tester.widgetList<Checkbox>(find.byType(Checkbox));
+    expect(boxes.every((b) => b.value == false), isTrue);
+    expect(TermsContent.termsUrl, 'https://devi.macvelsoftware.com/terms/');
+    expect(TermsContent.privacyUrl, 'https://devi.macvelsoftware.com/privacy/');
   });
 
   test('guest name and guardians saved by an older app move to encrypted storage', () async {

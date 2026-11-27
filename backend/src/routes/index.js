@@ -6,6 +6,7 @@ import sosRoutes from './sos.routes.js';
 import dashboardRoutes from './dashboard.routes.js';
 import adminRoutes from './admin.routes.js';
 import ivrRoutes from './ivr.routes.js';
+import consentRoutes from './consent.routes.js';
 import { authLimiter } from '../middlewares/rateLimiter.js';
 import { verifyAdmin } from '../middlewares/auth.middleware.js';
 
@@ -18,5 +19,6 @@ router.use('/user', userRoutes);
 router.use('/sos', sosRoutes);
 router.use('/dashboard', verifyAdmin, dashboardRoutes);
 router.use('/ivr', ivrRoutes);
+router.use('/consent', consentRoutes);
 
 export default router;

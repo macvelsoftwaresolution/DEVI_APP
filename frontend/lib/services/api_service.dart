@@ -273,6 +273,43 @@ class ApiService {
     }
   }
 
+  // --- Consent log: Terms + Privacy versions and 18+ (POST /consent), or a withdrawal.
+  // True when stored. ---
+  Future<bool> recordConsent({
+    required String eventId,
+    String action = 'accept',
+    required String termsVersion,
+    required String privacyVersion,
+    String? acceptedAt,
+    String? platform,
+    String? appVersion,
+    String? guestId,
+  }) async {
+    try {
+      final res = await http
+          .post(
+            Uri.parse('$baseUrl/consent'),
+            headers: _headers,
+            body: jsonEncode({
+              'eventId': eventId,
+              'action': action,
+              'termsVersion': termsVersion,
+              'privacyVersion': privacyVersion,
+              if (action == 'accept') 'ageConfirmed': true,
+              'acceptedAt': ?acceptedAt,
+              'platform': ?platform,
+              'appVersion': ?appVersion,
+              'guestId': ?guestId,
+            }),
+          )
+          .timeout(const Duration(seconds: 8));
+      return res.statusCode == 201;
+    } catch (e) {
+      debugPrint('API Consent Error: $e');
+      return false;
+    }
+  }
+
   // --- Guest: Sync Anonymous Guest User in Supabase ---
   Future<Map<String, dynamic>?> syncGuestUser({
     required String guestId,
