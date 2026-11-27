@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { UserService } from '../services/user.service.js';
 import { OtpService } from '../services/otp.service.js';
 import { verifyToken, issueUserToken } from '../middlewares/auth.middleware.js';
-import { otpLimiter } from '../middlewares/rateLimiter.js';
+import { otpLimiter, userTokenLimiter } from '../middlewares/rateLimiter.js';
 import { normalizePhone } from '../utils/phone.js';
 import { sessions } from '../services/sessions.service.js';
 import { accountDeletion } from '../services/accountDeletion.service.js';
@@ -110,7 +110,7 @@ router.post('/login', otpLimiter, async (req, res, next) => {
 
 // POST /api/auth/refresh - A fresh 30-day token for a valid one, so an app in use is never logged out.
 // Logging out would leave a logged-in user with no guardians for SOS until they enter a new code.
-router.post('/refresh', verifyToken, async (req, res, next) => {
+router.post('/refresh', verifyToken, userTokenLimiter, async (req, res, next) => {
   try {
     const user = await UserService.findUserByPhone(req.user.phone);
     if (!user) {
@@ -124,7 +124,7 @@ router.post('/refresh', verifyToken, async (req, res, next) => {
 
 // POST /api/auth/logout-all - Signs this user out on every phone, this one included. For a lost
 // phone or a leaked token: every token made before this stops working, and cannot be refreshed.
-router.post('/logout-all', verifyToken, async (req, res, next) => {
+router.post('/logout-all', verifyToken, userTokenLimiter, async (req, res, next) => {
   try {
     const version = await sessions.revokeUser(req.user.id);
     if (version == null) return res.status(404).json({ success: false, message: 'Account not found.' });
@@ -172,7 +172,7 @@ router.post('/account/delete', otpLimiter, async (req, res, next) => {
 });
 
 // GET /api/auth/verify - Verify active JWT session token
-router.get('/verify', verifyToken, (req, res) => {
+router.get('/verify', verifyToken, userTokenLimiter, (req, res) => {
   res.status(200).json({
     success: true,
     message: 'Token is valid and active',
