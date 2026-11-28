@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /$
 Allow: /landing/
+Allow: /terms/
 Allow: /privacy/
 Allow: /delete-account/
 Disallow: /

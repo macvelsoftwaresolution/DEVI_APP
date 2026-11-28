@@ -155,6 +155,77 @@ export const WhatsAppService = {
   },
 
   /**
+   * Sends any approved template (guardian invitation and others). Never used for the SOS alert,
+   * which keeps its own tested path above.
+   * @param {string} toNumber - E.164 number
+   * @param {{ name: string, language?: string, components?: Array }} template
+   * @returns {{ success: boolean, messageId?: string, reason?: string }}
+   */
+  async sendTemplate(toNumber, { name, language = 'en_US', components = [] }) {
+    const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
+    const accessToken = process.env.WHATSAPP_ACCESS_TOKEN;
+    if (!phoneNumberId || !accessToken) return { success: false, reason: 'CREDENTIALS_MISSING' };
+    if (!toNumber || !name) return { success: false, reason: 'PHONE_EMPTY' };
+
+    const clean = toNumber.toString().replace(/\D/g, '');
+    try {
+      const response = await fetch(`https://graph.facebook.com/v21.0/${phoneNumberId}/messages`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messaging_product: 'whatsapp',
+          recipient_type: 'individual',
+          to: clean,
+          type: 'template',
+          template: { name, language: { code: language }, components },
+        }),
+        signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (response.ok && data.messages?.length > 0) {
+        console.log(`✅ [WHATSAPP ${name}] ID: ${data.messages[0].id} to +${maskPhone(clean)}`);
+        return { success: true, messageId: data.messages[0].id };
+      }
+      const reason = classifyMetaError(data.error);
+      console.warn(`⚠️ [WHATSAPP ${name} FAILED] To +${maskPhone(clean)}: ${reason}`, data.error ? `(${data.error.code}) ${data.error.message}` : '');
+      return { success: false, reason };
+    } catch (err) {
+      const reason = err.name === 'TimeoutError' || err.name === 'AbortError' ? 'TIMEOUT' : 'NETWORK';
+      console.error(`❌ [WHATSAPP ${name} ${reason}] To +${maskPhone(clean)}:`, err.message);
+      return { success: false, reason };
+    }
+  },
+
+  /**
+   * Sends a plain text reply. Meta allows this only within 24 hours of a message from that person,
+   * so it is used only to answer one (the STOP confirmation, guardianOptOut.service.js).
+   * @returns {{ success: boolean, messageId?: string, reason?: string }}
+   */
+  async sendText(toNumber, text) {
+    const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
+    const accessToken = process.env.WHATSAPP_ACCESS_TOKEN;
+    if (!phoneNumberId || !accessToken) return { success: false, reason: 'CREDENTIALS_MISSING' };
+    if (!toNumber || !text) return { success: false, reason: 'PHONE_EMPTY' };
+
+    const clean = toNumber.toString().replace(/\D/g, '');
+    try {
+      const response = await fetch(`https://graph.facebook.com/v21.0/${phoneNumberId}/messages`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messaging_product: 'whatsapp', recipient_type: 'individual', to: clean, type: 'text', text: { body: text } }),
+        signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (response.ok && data.messages?.length > 0) return { success: true, messageId: data.messages[0].id };
+      const reason = classifyMetaError(data.error);
+      console.warn(`⚠️ [WHATSAPP TEXT FAILED] To +${maskPhone(clean)}: ${reason}`);
+      return { success: false, reason };
+    } catch (err) {
+      return { success: false, reason: err.name === 'TimeoutError' || err.name === 'AbortError' ? 'TIMEOUT' : 'NETWORK' };
+    }
+  },
+
+  /**
    * Sends a login code with the approved authentication template (its Copy code button repeats the code)
    * @param {string} toNumber - E.164 number
    * @param {string} code - The 6-digit code. Never logged.

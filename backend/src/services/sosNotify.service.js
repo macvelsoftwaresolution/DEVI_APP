@@ -7,6 +7,7 @@ import { SosService } from './sos.service.js';
 import { Encryption } from '../utils/encryption.js';
 import { maskPhone } from '../utils/logMask.js';
 import { pager } from './pager.service.js';
+import { guardianOptOut } from './guardianOptOut.service.js';
 
 /**
  * SOS WhatsApp alerts and IVR calls with retry (Supabase Queues, db/sos-queue.sql).
@@ -96,12 +97,17 @@ const alertStatus = (alertId) => SosService.getSavedAlertStatus(alertId);
 // Same number format as the press 1 record, which saves the number the call went to
 const guardianAck = (alertId, phone) => SosService.hasGuardianAck(alertId, ivrService.formatPhoneNumber(phone));
 const savedMessageStatus = (messageId) => WhatsAppStatus.latest(messageId);
+// The guardian said stop for this alert's user (WhatsApp STOP reply or the guardian page)
+const guardianOptedOut = async (alertId, phone) =>
+  guardianOptOut.isOptedOut(await SosService.getAlertOwnerId(alertId), phone);
 
 export const createSosNotify = ({
   queue = QueueService,
   senders = defaultSenders,
   getAlertStatus = alertStatus,
   hasAck = guardianAck,
+  // Stops retries and redials to a guardian who said stop while an SOS is still being sent (Phase B)
+  isOptedOut = guardianOptedOut,
   getMessageStatus = savedMessageStatus,
   page = (p) => pager.page(p),
   random = Math.random,
@@ -256,6 +262,11 @@ export const createSosNotify = ({
       await drop(id);
       return;
     }
+    if ((await isOptedOut(job.alertId, job.phone)) === true) {
+      console.log(`👋 [SOS CALL] Alert ${job.alertId} to ${maskPhone(job.phone)}: guardian said stop, not called again`);
+      await drop(id);
+      return;
+    }
     console.warn(`⚠️ [SOS CALL] Alert ${job.alertId} to ${maskPhone(job.phone)}: no call status after about ${CALL_WATCH_SECONDS}s and no press 1`);
     const result = await redial({ job, attempt, status: 'no-status', provider: job.provider });
     if (result !== 'not-queued') await drop(id);
@@ -306,6 +317,11 @@ export const createSosNotify = ({
       // this guardian's WhatsApp (which carries the map link) carry on.
       if (kind === 'ivr' && (await hasAck(alertId, job.phone)) === true) {
         console.log(`✅ [SOS QUEUE] Call for alert ${alertId} to ${maskPhone(job.phone)} not needed: guardian pressed 1`);
+        await drop(id);
+        return;
+      }
+      if ((await isOptedOut(alertId, job.phone)) === true) {
+        console.log(`👋 [SOS QUEUE] ${kind} for alert ${alertId} to ${maskPhone(job.phone)} not sent: guardian said stop`);
         await drop(id);
         return;
       }
@@ -428,6 +444,7 @@ export const createSosNotify = ({
       // Press 1 comes during the call, so it is saved before this end-of-call webhook.
       if (answered && (await hasAck(job.alertId, job.phone)) === true) return done('acknowledged');
       if ((await getAlertStatus(job.alertId)) === 'RESOLVED') return done('resolved');
+      if (answered && (await isOptedOut(job.alertId, job.phone)) === true) return done('opted-out');
       return done(await redial({ job, attempt, status: answered ? 'answered-no-press-1' : status, provider }));
     },
 

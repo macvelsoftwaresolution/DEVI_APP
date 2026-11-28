@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import { UserService } from '../services/user.service.js';
+import { guardianSync } from '../services/guardianSync.service.js';
 import { OtpService } from '../services/otp.service.js';
 import { MAX_GUARDIANS } from '../utils/sosRecipients.js';
 import { guestSyncLimiter } from '../middlewares/rateLimiter.js';
@@ -140,6 +141,31 @@ router.put('/profile', optionalToken, async (req, res, next) => {
       }
     }
 
+    // A guardian who declined or stopped cannot be added again by this user (Phase B)
+    if (Array.isArray(guardians) && guardians.length > 0) {
+      const account = await UserService.findUserByPhone(cleanPhone);
+      const blocked = account ? await guardianSync.blockedPhones(account.id, guardians) : [];
+      if (blocked.length > 0) {
+        const who = guardians.find((g) => normalizePhone(g.phone) === blocked[0]);
+        return res.status(400).json({
+          success: false,
+          code: 'GUARDIAN_DECLINED',
+          message: `${String(who?.name || '').trim() || blocked[0]} chose not to be your guardian. Please choose someone else.`,
+        });
+      }
+      const limited = account
+        ? await guardianSync.limitedPhones(account.id, guardians, (account.guardians || []).map((g) => g.phone))
+        : [];
+      if (limited.length > 0) {
+        const who = guardians.find((g) => normalizePhone(g.phone) === limited[0]);
+        return res.status(400).json({
+          success: false,
+          code: 'GUARDIAN_INVITE_LIMIT',
+          message: `${String(who?.name || '').trim() || limited[0]} has not accepted after 5 requests. Please choose someone else.`,
+        });
+      }
+    }
+
     // Last, so a form error does not use up the code
     if (isNewSignup && !(await OtpService.verifyCode(cleanPhone, otp))) {
       return res.status(401).json({
@@ -170,7 +196,7 @@ router.put('/profile', optionalToken, async (req, res, next) => {
 // POST /api/user/guest - Tracks anonymous guest users with is_guest = true
 router.post('/guest', guestSyncLimiter, async (req, res, next) => {
   try {
-    const { guestId, guardians } = req.body;
+    const { guestId, guardians, name } = req.body;
     if (guestId !== undefined && !isValidGuestId(guestId)) {
       return res.status(400).json({
         success: false,
@@ -181,13 +207,21 @@ router.post('/guest', guestSyncLimiter, async (req, res, next) => {
 
     // Guests are not verified: anything past the guardian limit is dropped
     const guestGuardians = Array.isArray(guardians) ? guardians.slice(0, MAX_GUARDIANS) : guardians;
-    const guestUser = await UserService.createOrGetGuestUser(idToUse, guestGuardians);
+    const guestUser = await UserService.createOrGetGuestUser(idToUse, guestGuardians, typeof name === 'string' ? name : null);
 
     // Guardians' names and numbers are never sent back (R14)
     res.status(200).json({
       success: true,
       message: 'Guest user tracked in database',
-      data: { guestId: idToUse, isGuest: true, guardianCount: guestUser?.guardians?.length ?? 0 },
+      data: {
+        guestId: idToUse,
+        isGuest: true,
+        guardianCount: guestUser?.guardians?.length ?? 0,
+        // Numbers dropped because they declined or stopped being this guest's guardian
+        blockedCount: guestUser?.blockedGuardians?.length ?? 0,
+        // Numbers dropped because this guest already invited them 5 times
+        limitedCount: guestUser?.limitedGuardians?.length ?? 0,
+      },
     });
   } catch (err) {
     next(err);

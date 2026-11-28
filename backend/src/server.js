@@ -18,6 +18,9 @@ import { health } from './services/health.service.js';
 import { sessions } from './services/sessions.service.js';
 import { retention } from './services/retention.service.js';
 import { WhatsAppStatus, parseStatusEvents } from './services/whatsappStatus.service.js';
+import { WhatsAppService } from './services/whatsapp.service.js';
+import { guardianOptOut, parseStopReplies } from './services/guardianOptOut.service.js';
+import { guardianReminders } from './services/guardianReminder.service.js';
 import { createShutdown } from './utils/shutdown.js';
 
 const app = express();
@@ -112,7 +115,22 @@ app.post(WEBHOOK_PATHS, (req, res) => {
       sosNotify.messageStatus(e).catch((err) => console.error(`🚨 [WHATSAPP STATUS] Could not act on ${e.status}:`, err));
     }
   }
+
+  // A guardian replied STOP (Phase B Part 3): stopped for every user who has them saved
+  for (const stop of parseStopReplies(req.body)) handleStopReply(stop);
 });
+
+const STOP_CONFIRMATION = 'You will not get DEVI emergency alerts or requests from the people who added you. Thank you.';
+const handleStopReply = async ({ from }) => {
+  try {
+    const stopped = await guardianOptOut.stopEverywhere(from, 'WhatsApp STOP');
+    console.log(`👋 [WHATSAPP STOP] Guardian opted out for ${stopped} user(s)`);
+    // Confirmed only when something was stopped: a STOP from anyone else gets no message
+    if (stopped > 0) await WhatsAppService.sendText(from, STOP_CONFIRMATION);
+  } catch (err) {
+    console.error('🚨 [WHATSAPP STOP] Could not act on a STOP reply:', err.message);
+  }
+};
 
 // Favicon handler
 app.get('/favicon.ico', (req, res) => {
@@ -159,6 +177,7 @@ server.listen(PORT, LISTEN_HOST, () => {
   sosDispatch.start();
   sessions.startAdminRefresh();
   retention.start();
+  guardianReminders.start();
   sosOffline.start();
   health.start();
   if (!process.env.ONCALL_PHONE) {
@@ -169,7 +188,7 @@ server.listen(PORT, LISTEN_HOST, () => {
 // pm2 restart sends SIGINT, most hosts SIGTERM. pm2's kill_timeout must be longer than the wait
 // here (backend/ecosystem.config.cjs), or it stops the process mid-send.
 // The resumer and the journal replay stop first, so they start no new sends while the running ones finish
-const notify = { stop: async () => { await Promise.all([sosDispatch.stop(), sosOffline.stop(), health.stop(), retention.stop()]); await sosNotify.stop(); } };
+const notify = { stop: async () => { await Promise.all([sosDispatch.stop(), sosOffline.stop(), health.stop(), retention.stop(), guardianReminders.stop()]); await sosNotify.stop(); } };
 const shutdown = createShutdown({ server, socket: socketService, notify });
 process.on('SIGINT', () => shutdown('SIGINT'));
 process.on('SIGTERM', () => shutdown('SIGTERM'));

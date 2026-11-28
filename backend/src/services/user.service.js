@@ -1,7 +1,10 @@
 import crypto from 'crypto';
 import { supabase } from '../config/supabase.js';
 import { encryptField as enc, decryptField as dec, blindIndex, blindIndexes } from '../utils/encryption.js';
-import { canonicalPhone, normalizePhone } from '../utils/phone.js';
+import { canonicalPhone } from '../utils/phone.js';
+import { guardianSync } from './guardianSync.service.js';
+import { guardianInvites } from './guardianInvite.service.js';
+import { sanitizeVictimName } from '../utils/sosRecipients.js';
 
 // Decrypted profile fields of a users row (each value is bound to its column and this row, E6)
 const decryptUser = (row) => ({
@@ -52,6 +55,8 @@ export const UserService = {
           id: g.id,
           name: dec(g.name, 'guardians.name', g.user_id),
           phone: dec(g.mobile_number, 'guardians.mobile_number', g.user_id),
+          // pending: asked on WhatsApp, no answer yet (still alerted on SOS); active: accepted
+          status: g.status || 'pending',
         })),
         createdAt: user.created_at,
       };
@@ -106,7 +111,7 @@ export const UserService = {
     }
   },
 
-  async createOrGetGuestUser(guestIdentifier, guardians = []) {
+  async createOrGetGuestUser(guestIdentifier, guardians = [], guestName = null) {
     if (!guestIdentifier) return null;
     const cleanId = guestIdentifier.trim();
 
@@ -147,22 +152,28 @@ export const UserService = {
         };
       }
 
-      // If guest provided guardians, sync them to guardians table
+      // The guest's name from quick setup: shown to guardians in the invitation ("Priya has added you")
+      const cleanName = guestName ? sanitizeVictimName(guestName, '') : '';
+      if (cleanName && cleanName !== user.name) {
+        const { error: nameError } = await supabase
+          .from('users')
+          .update({ full_name: enc(cleanName, 'users.full_name', user.id) })
+          .eq('id', user.id);
+        if (nameError) console.error('Supabase guest name update error:', nameError.message);
+        else user = { ...user, name: cleanName };
+      }
+
+      // If guest provided guardians, sync them to guardians table. Guest lists are not validated by
+      // a route: invalid numbers, numbers that chose stop and numbers invited 5 times are dropped
+      // (guardianSync). Kept guardians keep their consent; new ones are added as pending and invited.
       if (Array.isArray(guardians) && guardians.length > 0) {
-        await supabase.from('guardians').delete().eq('user_id', user.id);
-        // Guest lists are not validated by a route: only numbers we could really alert are kept
-        const rows = guardians
-          .map((g) => ({ name: g.name, phone: normalizePhone(g.phone) }))
-          .filter((g) => g.phone)
-          .map((g) => ({
-            user_id: user.id,
-            name: enc(g.name || 'Guardian', 'guardians.name', user.id),
-            mobile_number: enc(g.phone, 'guardians.mobile_number', user.id),
-          }));
-        if (rows.length > 0) {
-          await supabase.from('guardians').insert(rows);
-        }
-        return await this.findUserByPhone(cleanId);
+        const result = await guardianSync.sync(user.id, guardians);
+        // After the reply: the invitation never slows the save
+        guardianInvites
+          .inviteAdded({ userId: user.id, userName: cleanName || user.name, isGuest: true, phones: result.added })
+          .catch(() => {});
+        const synced = await this.findUserByPhone(cleanId);
+        return synced && { ...synced, blockedGuardians: result.blocked, limitedGuardians: result.limited };
       }
 
       return user;
@@ -203,35 +214,14 @@ export const UserService = {
         throw uError;
       }
 
-      // If guardians are provided, update the guardians table
+      // If guardians are provided, make the saved list equal to them. A guardian already saved
+      // keeps its row (and its consent); new ones are added as pending (guardianSync).
       if (Array.isArray(guardians)) {
-        // Delete old guardians for this user
-        const { error: delError } = await supabase
-          .from('guardians')
-          .delete()
-          .eq('user_id', user.id);
-
-        if (delError) {
-          console.error('Supabase delete guardians error:', delError.message);
-        }
-
-        // Insert new guardians
-        if (guardians.length > 0) {
-          const rows = guardians
-            .filter((g) => g.phone && g.phone.trim() !== '')
-            .map((g) => ({
-              user_id: user.id,
-              name: enc(g.name || 'Guardian', 'guardians.name', user.id),
-              mobile_number: enc(canonicalPhone(g.phone), 'guardians.mobile_number', user.id),
-            }));
-
-          if (rows.length > 0) {
-            const { error: insError } = await supabase.from('guardians').insert(rows);
-            if (insError) {
-              console.error('Supabase insert guardians error:', insError.message);
-            }
-          }
-        }
+        const result = await guardianSync.sync(user.id, guardians, { ownPhone: cleanPhone });
+        // New guardians get the WhatsApp invitation, after the save (never slows it)
+        guardianInvites
+          .inviteAdded({ userId: user.id, userName: name || user.name, phones: result.added })
+          .catch(() => {});
       }
 
       return await this.findUserByPhone(cleanPhone);

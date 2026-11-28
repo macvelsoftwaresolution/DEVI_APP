@@ -118,6 +118,18 @@ export const consentLimiter = rateLimit({
 });
 
 /**
+ * Guardian page limiter (/api/guardian): no login, the link token is the key. Tokens are 144 random
+ * bits, so this only stops someone hammering the page. 60 per 15 minutes per IP.
+ */
+export const guardianPageLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: rateLimitHandler('Too many requests. Please wait a few minutes.'),
+});
+
+/**
  * Evidence upload rate limiter (R15): each SOS uploads one video, retried at most 3 times
  * 10 per 10 minutes per IP is plenty for real use and caps memory use per client
  */

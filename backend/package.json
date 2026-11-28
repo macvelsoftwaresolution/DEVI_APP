@@ -16,7 +16,8 @@
     "admin:2fa": "node scripts/admin-2fa.js",
     "migrate:aad": "node scripts/reencrypt.js",
     "rotate:key": "node scripts/reencrypt.js",
-    "migrate:phone": "node scripts/phone-e164.js"
+    "migrate:phone": "node scripts/phone-e164.js",
+    "migrate:guardian-hash": "node scripts/guardian-phone-hash.js"
   },
   "keywords": [
     "safety",

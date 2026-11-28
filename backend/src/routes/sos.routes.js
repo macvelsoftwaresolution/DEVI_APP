@@ -8,7 +8,7 @@ import { toEvidenceRef, parseEvidenceRef, evidenceLink, withEvidenceLink } from 
 import { sosTriggerLimiter, evidenceUploadLimiter } from '../middlewares/rateLimiter.js';
 import { maskPhone } from '../utils/logMask.js';
 import { sanitizeVictimName, sosUserId } from '../utils/sosRecipients.js';
-import { canonicalPhone } from '../utils/phone.js';
+import { canonicalPhone, isValidGuestId } from '../utils/phone.js';
 import {
   verifyAdmin,
   optionalToken,
@@ -25,6 +25,7 @@ import {
 import { socketService } from '../services/socket.service.js';
 import { sosDispatch, buildNotifyPlan } from '../services/sosDispatch.service.js';
 import { sosOffline } from '../services/sosOffline.service.js';
+import { guardianOptOut } from '../services/guardianOptOut.service.js';
 import { audit } from '../services/audit.service.js';
 
 const upload = multer({
@@ -70,6 +71,30 @@ const publicSession = (session, { includeEvidence = true } = {}) => {
   return { ...rest, evidenceUrl: includeEvidence ? evidenceLink(rest.id, rest.evidenceUrl) : null };
 };
 
+
+// Guardians who said stop for this user (WhatsApp STOP reply or the guardian page, Phase B). The app sends its
+// own list, which can still hold them. At most OPT_OUT_WAIT_MS: a slow read sends to everyone
+// rather than hold back an SOS.
+const OPT_OUT_WAIT_MS = 1500;
+const optedOutForSos = async ({ account, userPhone, requestContacts }) => {
+  const phones = [
+    ...(account?.guardians || []).map((g) => g.phone),
+    ...(Array.isArray(requestContacts) ? requestContacts : []).map((c) => (c && typeof c === 'object' ? c.phone || c.number : c)),
+  ];
+  if (!phones.length) return new Set();
+  let timer;
+  const read = (async () => {
+    // A guest's record is found by its guest ID; a phone-only request has no record to check
+    const ownerId = account?.id || (isValidGuestId(userPhone) ? (await UserService.findUserByPhone(userPhone))?.id : null);
+    return ownerId ? guardianOptOut.optedOutPhones(ownerId, phones) : new Set();
+  })().catch(() => new Set());
+  const wait = new Promise((resolve) => { timer = setTimeout(() => resolve(new Set()), OPT_OUT_WAIT_MS); });
+  try {
+    return await Promise.race([read, wait]);
+  } finally {
+    clearTimeout(timer);
+  }
+};
 
 // POST /api/sos/trigger - Records the SOS and sends guardians its location on WhatsApp (no live tracking)
 router.post('/trigger', sosTriggerLimiter, optionalToken, async (req, res, next) => {
@@ -122,11 +147,13 @@ router.post('/trigger', sosTriggerLimiter, optionalToken, async (req, res, next)
 
     // Who it goes to, decided before saving so the plan is saved with the alert (L3).
     // Numbers saved on the account are verified; any other number is limited (R6).
+    const requestContacts = reqData.emergencyContacts || reqData.contactsAlerted;
     const plan = buildNotifyPlan({
       account,
-      requestContacts: reqData.emergencyContacts || reqData.contactsAlerted,
+      requestContacts,
       victimName,
       overIpLimit: !!req.sosOverIpLimit,
+      optedOut: await optedOutForSos({ account, userPhone, requestContacts }),
     });
 
     // Dashboard first: operators see the alert immediately, before WhatsApp finishes
