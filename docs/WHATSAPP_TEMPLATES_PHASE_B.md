@@ -97,15 +97,13 @@ for themselves rather than stand down.
 
 ## After approval
 
-Send the approved names to the developer. They go in `backend/.env` (no deploy needed to change them):
+Both templates were approved by Meta as Utility on 28 Nov 2026.
 
-```
-WHATSAPP_GUARDIAN_INVITE_TEMPLATE=devi_guardian_invite
-WHATSAPP_USER_SAFE_TEMPLATE=devi_user_safe
-```
+`devi_guardian_invite` is the backend's default, like the SOS template: nothing to add in `.env`.
+To stop invitations and reminders without a code change, set `WHATSAPP_GUARDIAN_INVITE_TEMPLATE=off`
+in `backend/.env` and restart. SOS and everything else keep working as today.
 
-Until a template is approved and set, that message is simply not sent: SOS and everything else
-keep working as today.
+`devi_user_safe` is not used yet: the "I am safe" message (Phase C) is still to be built.
 
 ## Not changed now
 

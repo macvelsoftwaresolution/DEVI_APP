@@ -13,8 +13,9 @@ import { MAX_INVITES_PER_NUMBER } from './guardianSync.service.js';
  * link to the guardian page (/guardian/?t=<token>), where they accept, decline or stop.
  * - Only a SHA-256 hash of the link token is stored. The link works for 7 days while pending,
  *   and keeps working after "accept" so the guardian can stop later from the same link.
- * - Off until WHATSAPP_GUARDIAN_INVITE_TEMPLATE is set (after Meta approves the template). Until
- *   then guardians stay pending with no invitation, and get SOS alerts exactly as today.
+ * - Template devi_guardian_invite (Meta approved, Utility, 28 Nov 2026), like the SOS template's default.
+ *   WHATSAPP_GUARDIAN_INVITE_TEMPLATE=off turns invitations and reminders off without a code change;
+ *   guardians then stay pending with no invitation, and get SOS alerts exactly as today.
  * - Limits: one user may invite one number MAX_INVITES_PER_NUMBER (5) times in all; one number gets
  *   at most MAX_INVITES_PER_NUMBER_PER_DAY invitations a day from all users together, so DEVI's
  *   number cannot be used to spam someone (anyone can create a guest).
@@ -30,9 +31,11 @@ export const newInviteToken = () => crypto.randomBytes(18).toString('base64url')
 export const hashInviteToken = (token) => crypto.createHash('sha256').update(String(token)).digest('hex');
 export const isInviteTokenShape = (token) => typeof token === 'string' && /^[A-Za-z0-9_-]{20,64}$/.test(token);
 
+export const DEFAULT_INVITE_TEMPLATE = 'devi_guardian_invite';
 export const inviteTemplate = (env = process.env) => {
-  const name = String(env.WHATSAPP_GUARDIAN_INVITE_TEMPLATE || '').trim();
-  return name ? { name, language: String(env.WHATSAPP_GUARDIAN_INVITE_TEMPLATE_LANG || 'en_US').trim() } : null;
+  const name = String(env.WHATSAPP_GUARDIAN_INVITE_TEMPLATE || DEFAULT_INVITE_TEMPLATE).trim();
+  if (['off', 'none', 'false', '0'].includes(name.toLowerCase())) return null;
+  return { name, language: String(env.WHATSAPP_GUARDIAN_INVITE_TEMPLATE_LANG || 'en_US').trim() };
 };
 
 // "4 Dec 2026", India time, as in the template sample

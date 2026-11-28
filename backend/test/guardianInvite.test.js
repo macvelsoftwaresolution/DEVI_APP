@@ -70,10 +70,12 @@ test('tokens are long and random; only their hash is stored', () => {
   assert.equal(isInviteTokenShape('<script>alert(1)</script>xxxxxxxx'), false);
 });
 
-test('off until the approved template name is set', async () => {
-  assert.equal(inviteTemplate({}), null);
+test('on by default with the approved template; off with WHATSAPP_GUARDIAN_INVITE_TEMPLATE=off', async () => {
+  assert.deepEqual(inviteTemplate({}), { name: 'devi_guardian_invite', language: 'en_US' });
+  assert.equal(inviteTemplate({ WHATSAPP_GUARDIAN_INVITE_TEMPLATE: 'off' }), null);
+  assert.equal(inviteTemplate({ WHATSAPP_GUARDIAN_INVITE_TEMPLATE: ' OFF ' }), null);
   const wa = fakeWhatsApp();
-  const invites = createGuardianInvites({ db: fakeDb({ guardians: [guardianRow()] }), whatsapp: wa, env: {} });
+  const invites = createGuardianInvites({ db: fakeDb({ guardians: [guardianRow()] }), whatsapp: wa, env: { WHATSAPP_GUARDIAN_INVITE_TEMPLATE: 'off' } });
   assert.deepEqual(await invites.inviteAdded({ userId: USER, userName: 'Priya', phones: [RAVI] }), {});
   assert.equal(wa.sent.length, 0);
 });

@@ -249,10 +249,10 @@ test('one reminder after 2 days, with its own link; the first link keeps working
   assert.equal(wa.sent.length, 1);
 });
 
-test('no reminder without the approved template, or for an accepted guardian', async () => {
+test('no reminder when invitations are off, or for an accepted guardian', async () => {
   const db = fakeDb({ users: users(), guardians: [invited('g1', PRIYA, RAVI, NOW - REMIND_AFTER_MS - 1000)] });
   const wa = fakeWhatsApp();
-  await createGuardianReminders({ db, whatsapp: wa, env: {}, now: () => NOW }).remind();
+  await createGuardianReminders({ db, whatsapp: wa, env: { WHATSAPP_GUARDIAN_INVITE_TEMPLATE: 'off' }, now: () => NOW }).remind();
   assert.equal(wa.sent.length, 0);
 
   db.tables.guardians[0].status = 'active';
