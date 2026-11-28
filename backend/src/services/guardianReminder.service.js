@@ -13,7 +13,9 @@ import {
  *   template (devi_guardian_invite) with its own link; the first link keeps working. The expiry date
  *   stays that of the first invitation. It does not count towards the user's 5 invitations, but it
  *   does count towards the number's daily limit (anti-spam).
- * - a pending invitation not answered in 7 days is deleted. The user is told in the app (Part 4).
+ * - a pending invitation not answered in 7 days is deleted and marked "declined" for that user, so
+ *   no SOS goes to them (the app may still hold the number). The user may add them again.
+ *   The user is told in the app (Part 4).
  *
  * Runs every hour. Only invited rows are touched: guardians saved before Phase B (no invitation
  * yet) stay pending and keep getting SOS alerts, as today.
@@ -43,13 +45,19 @@ export const createGuardianReminders = ({ db = supabase, whatsapp = WhatsAppServ
     async expire() {
       const { data, error } = await db
         .from('guardians')
-        .select('id, user_id')
+        .select('id, user_id, phone_hash')
         .eq('status', 'pending')
         .lt('invite_expires_at', new Date(now()).toISOString())
         .limit(BATCH);
       if (error) throw Object.assign(new Error(`expired read: ${error.message}`), { code: error.code });
       const ids = (data || []).map((r) => r.id);
       if (!ids.length) return 0;
+      // Marked first, so a number removed here never gets an SOS from the app's old list
+      const marks = (data || []).filter((r) => r.phone_hash).map((r) => ({ user_id: r.user_id, phone_hash: r.phone_hash, reason: 'declined' }));
+      for (const mark of marks) {
+        const { error: markError } = await db.from('guardian_blocklist').upsert(mark, { onConflict: 'user_id,phone_hash', ignoreDuplicates: true });
+        if (markError) throw new Error(`expired mark: ${markError.message}`);
+      }
       const { error: delError } = await db.from('guardians').delete().in('id', ids).eq('status', 'pending');
       if (delError) throw new Error(`expired delete: ${delError.message}`);
       console.log(`⌛ [GUARDIAN EXPIRED] ${ids.length} invitation(s) not answered in 7 days, removed`);

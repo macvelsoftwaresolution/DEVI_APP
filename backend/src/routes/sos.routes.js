@@ -72,7 +72,7 @@ const publicSession = (session, { includeEvidence = true } = {}) => {
 };
 
 
-// Guardians who said stop for this user (WhatsApp STOP reply or the guardian page, Phase B). The app sends its
+// Guardians who said stop, declined or did not answer for this user (guardian_blocklist, Phase B). The app sends its
 // own list, which can still hold them. At most OPT_OUT_WAIT_MS: a slow read sends to everyone
 // rather than hold back an SOS.
 const OPT_OUT_WAIT_MS = 1500;

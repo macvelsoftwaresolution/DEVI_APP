@@ -200,11 +200,11 @@ test('accept makes the guardian active with the consent record; the link then st
   assert.equal((await later.view(token)).state, 'ACTIVE');
 });
 
-test('decline removes the guardian without blocking; stop removes and blocks for good', async () => {
+test('decline removes the guardian and marks it declined (no SOS, may be re-added); stop blocks for good', async () => {
   const a = withInvite();
   assert.deepEqual(await createGuardianResponses({ db: a.db, now: () => NOW }).respond(a.token, 'decline'), { ok: true, state: 'DECLINED' });
   assert.equal(a.db.tables.guardians.length, 0);
-  assert.equal((a.db.tables.guardian_blocklist || []).length, 0);
+  assert.deepEqual(a.db.tables.guardian_blocklist, [{ user_id: USER, phone_hash: blindIndex(RAVI), reason: 'declined' }]);
 
   const b = withInvite({ status: 'active' });
   assert.deepEqual(await createGuardianResponses({ db: b.db, now: () => NOW }).respond(b.token, 'stop'), { ok: true, state: 'STOPPED' });

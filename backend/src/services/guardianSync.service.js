@@ -10,7 +10,9 @@ import { normalizePhone } from '../utils/phone.js';
  * - a number already saved keeps its row (status, invitation and consent stay; the name may change)
  * - a new number is added as pending (Part 2 sends it the WhatsApp invitation)
  * - a number no longer in the list is deleted
- * - a number on this user's blocklist (it chose "stop") is not added
+ * - a number on this user's blocklist because it chose "stop" (opted_out) is not added
+ * - a number that declined or did not answer (blocklist reason "declined": it gets no SOS) may be
+ *   added again: its declined mark is cleared and it is invited again
  * - a number this user already invited MAX_INVITES_PER_NUMBER times is not added again
  *   (decline or no answer only removes a guardian; the user may ask again, up to that many times)
  * New rows are written before old ones are deleted, so a failure half way never leaves zero guardians.
@@ -68,15 +70,21 @@ const MISSING = new Set(['42P01', 'PGRST205', '42703', 'PGRST204']);
 export const MAX_INVITES_PER_NUMBER = 5;
 
 export const createGuardianSync = ({ db = supabase } = {}) => {
-  // Numbers this user may not add again (declined or stopped). Empty when the table is missing.
-  const blockedHashes = async (userId) => {
-    const { data, error } = await db.from('guardian_blocklist').select('phone_hash').eq('user_id', userId);
+  // This user's blocklist: { blocked } numbers that chose stop and may not be added again, and
+  // { declined } numbers that declined or did not answer, which may be. Empty when the table is missing.
+  const readBlocklist = async (userId) => {
+    const { data, error } = await db.from('guardian_blocklist').select('phone_hash, reason').eq('user_id', userId);
     if (error) {
       if (!MISSING.has(error.code)) console.error('🚨 [GUARDIANS] Could not read the blocklist:', error.message);
-      return new Set();
+      return { blocked: new Set(), declined: new Set() };
     }
-    return new Set((data || []).map((r) => r.phone_hash));
+    const rows = data || [];
+    return {
+      blocked: new Set(rows.filter((r) => r.reason !== 'declined').map((r) => r.phone_hash)),
+      declined: new Set(rows.filter((r) => r.reason === 'declined').map((r) => r.phone_hash)),
+    };
   };
+  const blockedHashes = async (userId) => (await readBlocklist(userId)).blocked;
 
   // Numbers this user has already invited MAX_INVITES_PER_NUMBER times. Empty when the table is missing.
   const limitedHashes = async (userId) => {
@@ -114,7 +122,7 @@ export const createGuardianSync = ({ db = supabase } = {}) => {
      * Returns { added: [phone], removed: n, blocked: [phone], limited: [phone] }. Throws when a write fails.
      */
     async sync(userId, list, { ownPhone = null } = {}) {
-      const blocked = await blockedHashes(userId);
+      const { blocked, declined } = await readBlocklist(userId);
       const cleaned = cleanGuardianList(list, ownPhone);
       const wanted = cleaned.filter((g) => !isBlocked(blocked, g.phone));
       const blockedPhones = cleaned.filter((g) => isBlocked(blocked, g.phone)).map((g) => g.phone);
@@ -154,6 +162,18 @@ export const createGuardianSync = ({ db = supabase } = {}) => {
           ));
         }
         if (insError) throw new Error(`guardians insert: ${insError.message}`);
+
+        // Added again after declining: a guardian again (pending), so the "no SOS" mark goes
+        const again = plan.add.flatMap((g) => blindIndexes(g.phone)).filter((h) => declined.has(h));
+        if (again.length) {
+          const { error: clearError } = await db
+            .from('guardian_blocklist')
+            .delete()
+            .eq('user_id', userId)
+            .eq('reason', 'declined')
+            .in('phone_hash', again);
+          if (clearError) console.error('🚨 [GUARDIANS] Could not clear a declined mark:', clearError.message);
+        }
       }
 
       // 2. Kept guardians: a new name, or the phone hash an older row does not have yet

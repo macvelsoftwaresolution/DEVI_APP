@@ -33,7 +33,7 @@ const RESUME_EVERY_MS = 15_000;
  * Only guardians get an SOS. DEVI has no control room: with no guardian nobody is sent anything.
  * The app asks for a guardian before the SOS screen opens, so this happens only with a bad request.
  */
-// optedOut: phones that said stop for this user (WhatsApp STOP reply or the guardian page).
+// optedOut: phones that said stop, declined or did not answer for this user (guardian_blocklist).
 // Never sent to, and checked first so they use up no limits. The phone is told (OPTED_OUT).
 export const buildNotifyPlan = ({ account, requestContacts, victimName, overIpLimit = false, optedOut = new Set() }) => {
   const picked = pickSosRecipients({ account, requestContacts });

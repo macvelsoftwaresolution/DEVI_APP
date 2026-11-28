@@ -84,13 +84,19 @@ const fakeDb = ({ guardians = [], blocklist = [], invites = [], noConsentColumns
             return { error: null };
           },
         }),
-        delete: () => ({
-          in: async (col, vals) => {
-            log.push(['delete', vals.length]);
-            for (let i = rows.length - 1; i >= 0; i -= 1) if (vals.includes(rows[i][col])) rows.splice(i, 1);
-            return { error: null };
-          },
-        }),
+        delete: () => {
+          const filters = [];
+          const q = {
+            eq: (col, val) => (filters.push((r) => r[col] === val), q),
+            in: (col, vals) => (filters.push((r) => vals.includes(r[col])), q),
+            then: (resolve) => {
+              log.push([table === 'guardians' ? 'delete' : `delete ${table}`, rows.filter((r) => filters.every((f) => f(r))).length]);
+              for (let i = rows.length - 1; i >= 0; i -= 1) if (filters.every((f) => f(rows[i]))) rows.splice(i, 1);
+              return resolve({ error: null });
+            },
+          };
+          return q;
+        },
       };
     },
   };
@@ -221,4 +227,25 @@ test('PUT /profile refuses a guardian who declined, by name, before saving anyth
     UserService.updateUserProfile = realUpdate;
     guardianSync.blockedPhones = realBlocked;
   }
+});
+
+test('a number that declined may be added again: it is added as pending and its no-SOS mark is cleared', async () => {
+  const db = fakeDb({
+    blocklist: [
+      { user_id: USER, phone_hash: blindIndex(RAVI), reason: 'declined' },
+      { user_id: USER, phone_hash: blindIndex(APPA), reason: 'opted_out' },
+      { user_id: 'someone-else', phone_hash: blindIndex(RAVI), reason: 'declined' },
+    ],
+  });
+  const sync = createGuardianSync({ db });
+  assert.deepEqual(await sync.blockedPhones(USER, [{ phone: RAVI }, { phone: APPA }]), [APPA], 'only stop blocks a re-add');
+  const out = await sync.sync(USER, [{ name: 'Ravi', phone: RAVI }, { name: 'Appa', phone: APPA }]);
+  assert.deepEqual(out.added, [RAVI]);
+  assert.deepEqual(out.blocked, [APPA]);
+  assert.equal(db.tables.guardians[0].status, 'pending');
+  assert.deepEqual(
+    db.tables.guardian_blocklist.map((b) => [b.user_id, b.reason]),
+    [[USER, 'opted_out'], ['someone-else', 'declined']],
+    "this user's declined mark for Ravi is gone; stop and other users are untouched",
+  );
 });

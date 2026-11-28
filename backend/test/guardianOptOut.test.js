@@ -271,7 +271,7 @@ test('reminder respects the number\'s daily limit', async () => {
   assert.equal(wa.sent.length, 0);
 });
 
-test('a pending invitation not answered in 7 days is removed; accepted and never-invited guardians stay', async () => {
+test('a pending invitation not answered in 7 days is removed and gets no SOS; accepted and never-invited guardians stay', async () => {
   const db = fakeDb({
     users: users(),
     guardians: [
@@ -286,6 +286,17 @@ test('a pending invitation not answered in 7 days is removed; accepted and never
   assert.equal(last.ok, true);
   assert.equal(last.expired, 1);
   assert.deepEqual(db.tables.guardians.map((g) => g.id).sort(), ['accepted', 'before-phase-b', 'fresh']);
+  assert.deepEqual(db.tables.guardian_blocklist, [{ user_id: PRIYA, phone_hash: blindIndex(RAVI), reason: 'declined' }]);
+  // The app may still send the number with an SOS: it is not sent to
+  const optOut = createGuardianOptOut({ db });
+  assert.deepEqual([...(await optOut.optedOutPhones(PRIYA, [RAVI, MEENA]))], [RAVI]);
+});
+
+test('a guardian who declined gets no SOS even if the app still sends the number', async () => {
+  const db = fakeDb({ guardian_blocklist: [{ user_id: PRIYA, phone_hash: blindIndex(RAVI), reason: 'declined' }] });
+  const optedOut = await createGuardianOptOut({ db }).optedOutPhones(PRIYA, [RAVI, MEENA]);
+  const plan = buildNotifyPlan({ account: { id: PRIYA, guardians: [] }, requestContacts: [RAVI, MEENA], victimName: 'Priya', optedOut });
+  assert.deepEqual(plan.recipients.map((r) => [r.phone, r.blocked]), [[RAVI, 'OPTED_OUT'], [MEENA, null]]);
 });
 
 test('a failing pass is logged and reported, never thrown', async () => {

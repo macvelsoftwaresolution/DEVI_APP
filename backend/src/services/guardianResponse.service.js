@@ -8,7 +8,8 @@ import { hashInviteToken, isInviteTokenShape } from './guardianInvite.service.js
  * The guardian's answer on the guardian page (/guardian/?t=<token>; routes/guardian.routes.js).
  *
  * - accept:  status active, with the consent record (time, Terms and Privacy versions)
- * - decline: the guardian is removed. Not blocked: the user may ask again (up to 5 invitations)
+ * - decline: the guardian is removed and marked "declined" for this user: no SOS goes to them. The
+ *            user may add them again (up to 5 invitations), which clears the mark (guardianSync)
  * - stop:    the guardian is removed and this number is blocked for this user for good
  *            (Meta's opt-out rule and the DPDP Act: "stop" is final)
  * A pending invitation is valid for 7 days. After "accept" the link keeps working, so the guardian
@@ -87,18 +88,17 @@ export const createGuardianResponses = ({ db = supabase, now = () => Date.now() 
         return { ok: true, state: 'ACTIVE' };
       }
 
-      if (action === 'stop') {
-        // Blocked first: if the delete then failed, the number still could not be added again
-        const { error: blockError } = await db
-          .from('guardian_blocklist')
-          .upsert({
-            user_id: row.user_id,
-            // An older row may not have its hash yet (before npm run migrate:guardian-hash)
-            phone_hash: row.phone_hash || blindIndex(normalizePhone(dec(row.mobile_number, 'guardians.mobile_number', row.user_id))),
-            reason: 'opted_out',
-          });
-        if (blockError) throw new Error(`guardian block: ${blockError.message}`);
-      }
+      // Marked first: if the delete then failed, the number still gets no SOS (and after stop,
+      // could not be added again). The app may still hold the number and send it with an SOS.
+      const { error: blockError } = await db
+        .from('guardian_blocklist')
+        .upsert({
+          user_id: row.user_id,
+          // An older row may not have its hash yet (before npm run migrate:guardian-hash)
+          phone_hash: row.phone_hash || blindIndex(normalizePhone(dec(row.mobile_number, 'guardians.mobile_number', row.user_id))),
+          reason: action === 'stop' ? 'opted_out' : 'declined',
+        });
+      if (blockError) throw new Error(`guardian block: ${blockError.message}`);
       const { error } = await db.from('guardians').delete().eq('id', row.id);
       if (error) throw new Error(`guardian remove: ${error.message}`);
       console.log(`👋 [GUARDIAN ${action === 'stop' ? 'STOPPED' : 'DECLINED'}] guardian ${row.id} of user ${row.user_id}`);

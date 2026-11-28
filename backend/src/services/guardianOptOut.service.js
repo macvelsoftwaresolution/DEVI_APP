@@ -18,7 +18,8 @@ const MISSING = new Set(['42P01', 'PGRST205', '42703', 'PGRST204']);
 export const createGuardianOptOut = ({ db = supabase } = {}) => {
   const service = {
     /**
-     * Which of `phones` said stop for this user. Returns a Set of normalized phones.
+     * Which of `phones` must get no SOS from this user: said stop (opted_out), or declined / did not
+     * answer the invitation (declined). Returns a Set of normalized phones.
      * Never throws: a read failure gives an empty set, so an SOS is never held back by it.
      */
     async optedOutPhones(userId, phones) {
