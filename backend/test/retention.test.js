@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createRetention, retentionDays, auditDays } from '../src/services/retention.service.js';
+import { createRetention, retentionDays, sosDays, guestDays, auditDays } from '../src/services/retention.service.js';
 import { defaultChecks } from '../src/services/health.service.js';
 
 // S5: old data is deleted once a day, in batches, by db/retention.sql.
@@ -14,8 +14,12 @@ test('.env overrides the days; junk keeps the default; 0 keeps forever', () => {
   assert.equal(d.p_queue_days, 90);
   assert.equal(d.p_otp_days, 0);
   assert.equal(d.p_whatsapp_days, 30);
-  assert.equal(d.p_sos_days, 365);
-  assert.equal(retentionDays({ RETENTION_SOS_DAYS: '-5' }).p_sos_days, 0);
+  // SOS history is deleted by the backend now (runSos, with its evidence): never by the database
+  assert.equal(d.p_sos_days, 0);
+  assert.equal(sosDays({ RETENTION_SOS_DAYS: '365' }), 365);
+  assert.equal(sosDays({ RETENTION_SOS_DAYS: '-5' }), 0);
+  assert.equal(guestDays({}), 0, 'guests are kept until a number is set');
+  assert.equal(guestDays({ RETENTION_GUEST_DAYS: '90' }), 90);
 });
 
 test('send plans are kept at least a day, since they resume a cut-off SOS', () => {

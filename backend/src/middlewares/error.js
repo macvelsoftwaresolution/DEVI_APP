@@ -1,9 +1,11 @@
 import { IS_PRODUCTION } from '../config/security.js';
 
+// The path is not repeated back: an echoed URL can carry tokens or phone numbers into the
+// client's logs, and helps scanners map the API (Phase C)
 export const notFoundHandler = (req, res, next) => {
   res.status(404).json({
     success: false,
-    message: `Route not found: ${req.method} ${req.originalUrl}`,
+    message: 'Not found',
   });
 };
 

@@ -187,6 +187,12 @@ class _AddGuardianDialogState extends State<AddGuardianDialog> {
                 return null;
               },
             ),
+            const SizedBox(height: 12),
+            // Phase B: the guardian is asked to agree on WhatsApp before they count as accepted
+            const Text(
+              'Ask this person first. They will get a WhatsApp message from DEVI asking them to agree.',
+              style: TextStyle(fontSize: 12, height: 1.35, color: AppColors.textMuted),
+            ),
           ],
         ),
       ),

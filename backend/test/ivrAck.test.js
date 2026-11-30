@@ -15,7 +15,15 @@ let saved;
 let saveResult;
 const realRecord = SosService.recordGuardianAck;
 
+// The routes log every key press. Many log lines while the test runner reads this file's results
+// over the same pipe made the run fail now and then ("Unable to deserialize cloned data",
+// Node 24), with every test passing. Quiet here; the logs are not what is tested.
+const realLog = console.log;
+const realWarn = console.warn;
+
 before(async () => {
+  console.log = () => {};
+  console.warn = () => {};
   SosService.recordGuardianAck = async (ack) => { saved.push(ack); return saveResult; };
   const app = express();
   app.use(express.urlencoded({ extended: true }));
@@ -25,6 +33,8 @@ before(async () => {
 });
 
 after(() => {
+  console.log = realLog;
+  console.warn = realWarn;
   SosService.recordGuardianAck = realRecord;
   server.close();
 });

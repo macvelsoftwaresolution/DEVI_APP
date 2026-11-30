@@ -46,6 +46,8 @@ class _SosScreenState extends State<SosScreen>
   int _sosRetryAttempt = 0;
   // Set when the alert reached the server but WhatsApp did not reach some/all contacts
   String? _whatsappProblem;
+  // Every guardian not reached had not agreed to be a guardian (server reason OPTED_OUT)
+  bool _onlyNotAgreed = false;
   String? _whatsappCallPhone;
   String? _whatsappCallName;
   Timer? _holdTimer;
@@ -335,6 +337,7 @@ class _SosScreenState extends State<SosScreen>
       _didTriggerViaHold = false;
       _sosDeliveryPending = false; // also stops the background retry loop
       _whatsappProblem = null;
+      _onlyNotAgreed = false;
       _whatsappCallPhone = null;
       _whatsappCallName = null;
     });
@@ -558,6 +561,7 @@ class _SosScreenState extends State<SosScreen>
     String? problem;
     String? callPhone;
     String? callName;
+    var onlyNotAgreed = false;
 
     // No result (older server, or a retry that raced the first request): nothing to warn about
     if (whatsapp is Map && whatsapp['status'] != null && whatsapp['status'] != 'ALL_SENT') {
@@ -565,34 +569,68 @@ class _SosScreenState extends State<SosScreen>
       final failed = results.whereType<Map>().where((r) => r['sent'] != true).toList();
       final guardians = _appState.guardians;
 
+      // OPTED_OUT: the guardian declined, stopped or did not answer the request, so the server
+      // did not send to them on purpose. Told apart from a WhatsApp that failed.
       final failedNames = <String>[];
+      final notAgreedNames = <String>[];
+      String? notAgreedPhone;
+      String? notAgreedName;
       for (final r in failed) {
         final phone = (r['phone'] ?? '').toString();
         final match = guardians.where((g) => g.phone == PhoneUtils.normalize(phone)).toList();
         final name = match.isNotEmpty && match.first.name.trim().isNotEmpty
             ? match.first.name.trim()
             : PhoneUtils.display(phone);
+        if (r['reason'] == 'OPTED_OUT') {
+          notAgreedNames.add(name);
+          if (notAgreedPhone == null && phone.isNotEmpty) {
+            notAgreedPhone = phone;
+            notAgreedName = name;
+          }
+          continue;
+        }
         failedNames.add(name);
         if (callPhone == null && phone.isNotEmpty) {
           callPhone = phone;
           callName = name;
         }
       }
+      // A guardian whose WhatsApp failed is called first; else one who did not agree
+      if (callPhone == null && notAgreedPhone != null) {
+        callPhone = notAgreedPhone;
+        callName = notAgreedName;
+      }
 
-      problem = whatsapp['status'] == 'NONE_SENT'
-          ? 'Your alert was saved, but the WhatsApp message could not be sent to anyone. Call for help now.'
-          : 'WhatsApp message did not reach ${failedNames.join(', ')}. Call them directly.';
-      debugPrint('⚠️ [SOS WHATSAPP ${whatsapp['status']}] Not reached: ${failedNames.join(', ')}');
+      final notAgreed = notAgreedNames.isEmpty
+          ? ''
+          : '${notAgreedNames.join(', ')} ${notAgreedNames.length == 1 ? 'has' : 'have'} not agreed to be your guardian, so DEVI did not alert them.';
+      onlyNotAgreed = notAgreedNames.isNotEmpty && failedNames.isEmpty;
+
+      if (onlyNotAgreed) {
+        problem = whatsapp['status'] == 'NONE_SENT'
+            ? '$notAgreed Call for help now, and choose another guardian in Settings.'
+            : '$notAgreed Call them directly, or choose another guardian in Settings.';
+      } else if (whatsapp['status'] == 'NONE_SENT' && notAgreedNames.isEmpty) {
+        problem = 'Your alert was saved, but the WhatsApp message could not be sent to anyone. Call for help now.';
+      } else {
+        problem = [
+          'WhatsApp message did not reach ${failedNames.join(', ')}. Call them directly.',
+          if (notAgreed.isNotEmpty) notAgreed,
+        ].join(' ');
+      }
+      debugPrint('⚠️ [SOS WHATSAPP ${whatsapp['status']}] Not reached: ${failedNames.join(', ')}; not agreed: ${notAgreedNames.join(', ')}');
     }
 
     if (mounted) {
       setState(() {
         _whatsappProblem = problem;
+        _onlyNotAgreed = onlyNotAgreed;
         _whatsappCallPhone = callPhone;
         _whatsappCallName = callName;
       });
     } else {
       _whatsappProblem = problem;
+      _onlyNotAgreed = onlyNotAgreed;
       _whatsappCallPhone = callPhone;
       _whatsappCallName = callName;
     }
@@ -688,7 +726,9 @@ class _SosScreenState extends State<SosScreen>
 
   Widget _buildDeliveryWarning() {
     final callPhone = _warningCallPhone;
-    final title = _sosDeliveryPending ? 'Alert not sent yet' : 'WhatsApp not delivered';
+    final title = _sosDeliveryPending
+        ? 'Alert not sent yet'
+        : (_onlyNotAgreed ? 'Guardian not alerted' : 'WhatsApp not delivered');
     final icon = _sosDeliveryPending ? Icons.wifi_off_rounded : Icons.sms_failed_rounded;
     final message = _sosDeliveryPending
         ? (_sosRetryAttempt == 0

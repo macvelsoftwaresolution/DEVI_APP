@@ -90,7 +90,8 @@ export const createSosDispatch = ({
           return { phone: r.phone, role: r.role, sent: false, reason: r.blocked };
         }
         // Sent now; a failed WhatsApp or call is retried by the queue worker (sosNotify.service.js)
-        const job = { alertId: alert.id, phone: r.phone, victimName: plan.sendName || plan.victimName, location };
+        // sosAt: when SOS was pressed, for the time in the message (a retry keeps it)
+        const job = { alertId: alert.id, phone: r.phone, victimName: plan.sendName || plan.victimName, location, sosAt: alert.timestamp || null };
         const send = (kind) => {
           if (skip?.(kind, r.phone)) return Promise.resolve({ success: true, skipped: true });
           const run = notify.dispatch(kind, job, { onQueued: whenQueued() });

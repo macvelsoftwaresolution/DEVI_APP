@@ -151,13 +151,16 @@ test('sosResolver: SAFE only when she closes it herself, an admin close is "admi
   assert.equal(sosResolver({ alertId, controlToken: 'guess' }), null);
 });
 
-test('isTrackingLinkExpired: guardian links expire 24h after resolve, never while active', () => {
+test('isTrackingLinkExpired: 24h after resolve; an alert never closed, 48h after the SOS', () => {
   const now = Date.parse('2026-10-27T12:00:00Z');
   const hoursAgo = (h) => new Date(now - h * 60 * 60 * 1000).toISOString();
 
   assert.equal(isTrackingLinkExpired(null, now), false);
-  assert.equal(isTrackingLinkExpired({ status: 'ACTIVE', timestamp: hoursAgo(100) }, now), false);
-  assert.equal(isTrackingLinkExpired({ status: 'active', timestamp: hoursAgo(100) }, now), false);
+  assert.equal(isTrackingLinkExpired({ status: 'ACTIVE', timestamp: hoursAgo(47) }, now), false);
+  assert.equal(isTrackingLinkExpired({ status: 'active', timestamp: hoursAgo(47) }, now), false);
+  // Never closed: the link must not show her location for good
+  assert.equal(isTrackingLinkExpired({ status: 'ACTIVE', timestamp: hoursAgo(49) }, now), true);
+  assert.equal(isTrackingLinkExpired({ status: 'ACTIVE' }, now), false);
 
   assert.equal(isTrackingLinkExpired({ status: 'RESOLVED', resolvedTime: hoursAgo(23) }, now), false);
   assert.equal(isTrackingLinkExpired({ status: 'RESOLVED', resolvedTime: hoursAgo(25) }, now), true);

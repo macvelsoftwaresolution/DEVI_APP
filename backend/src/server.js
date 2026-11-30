@@ -144,19 +144,9 @@ app.get(['/dashboard'], (req, res) => {
   return res.redirect(302, `${WEB_PORTAL_URL}${req.originalUrl}`);
 });
 
-// Root route
+// Root route: only that the server is up. No version or security setup for scanners to read (Phase C).
 app.get('/', (req, res) => {
-  res.json({
-    name: 'DEVI Women Safety Backend API',
-    status: 'online',
-    version: '1.0.0',
-    security: {
-      rateLimiting: 'active',
-      helmetHeaders: 'active',
-      jwtAuth: 'active',
-    },
-    documentation: '/api/health',
-  });
+  res.json({ status: 'online' });
 });
 
 // Error handling

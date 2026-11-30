@@ -129,6 +129,10 @@ const toIncident = (alert, user) => {
     whatsapp: liveSession?.whatsapp || null,
     evidenceUrl: evidenceLink(alert.id, alert.evidence_url || alert.audio_url || liveSession?.evidenceUrl || null),
     operatorNotes: dec(alert.operator_notes, 'sos_history.operator_notes', alert.id) || liveSession?.operatorNotes || '',
+    // Legal hold (Phase D): never deleted while on hold
+    legalHold: alert.legal_hold
+      ? { at: alert.legal_hold_at || null, by: alert.legal_hold_by || null, reason: alert.legal_hold_reason || '' }
+      : null,
     user: user
       ? { id: user.id, name: user.name, phone: user.phone || user.guestId, isGuest: user.isGuest, address: user.address }
       : { id: null, name: 'Unknown User', phone: null, isGuest: false, address: '' },

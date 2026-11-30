@@ -8,6 +8,7 @@ import { Encryption } from '../utils/encryption.js';
 import { maskPhone } from '../utils/logMask.js';
 import { pager } from './pager.service.js';
 import { guardianOptOut } from './guardianOptOut.service.js';
+import { trackLink } from '../utils/trackLink.js';
 
 /**
  * SOS WhatsApp alerts and IVR calls with retry (Supabase Queues, db/sos-queue.sql).
@@ -76,7 +77,7 @@ const SYSTEM_WHATSAPP = new Set(['TOKEN_EXPIRED', 'TEMPLATE_PROBLEM', 'CREDENTIA
 
 const defaultSenders = {
   whatsapp: (job) =>
-    WhatsAppService.sendEmergencyAlert(job.phone, job.victimName, job.location)
+    WhatsAppService.sendEmergencyAlert(job.phone, job.victimName, { ...job.location, trackUrl: trackLink(job.alertId), sosAt: job.sosAt })
       .catch((e) => ({ success: false, reason: 'NETWORK', error: e.message })),
   ivr: (job) =>
     ivrService.triggerEmergencyCall({

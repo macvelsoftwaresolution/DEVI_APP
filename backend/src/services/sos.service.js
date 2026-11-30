@@ -644,6 +644,27 @@ export const SosService = {
   },
 
   // resolvedBy: 'user' (she marked herself safe) or 'admin' (closed on the dashboard)
+  // For the "I am safe" message (userSafe.service.js), read before the alert is resolved:
+  // { wasActive, ownerId, plan } (plan: who the SOS went to), or null when it cannot be read.
+  async readForSafeNotice(alertId) {
+    try {
+      const { data, error } = await supabase
+        .from('sos_history')
+        .select('id, status, user_id, notify_plan')
+        .eq('id', alertId)
+        .maybeSingle();
+      if (error || !data) return null;
+      let plan = null;
+      try {
+        plan = data.notify_plan ? JSON.parse(dec(data.notify_plan, 'sos_history.notify_plan', String(data.id)) || 'null') : null;
+      } catch (_) { /* unreadable: no message */ }
+      return { wasActive: String(data.status || 'ACTIVE').toUpperCase() !== 'RESOLVED', ownerId: data.user_id || null, plan };
+    } catch (e) {
+      console.warn(`⚠️ Alert ${alertId} not read for the safe message:`, e.message);
+      return null;
+    }
+  },
+
   async resolveSosAlert(alertId, resolvedBy = 'admin') {
     if (!alertId) return null;
     const key = alertId.toString();

@@ -17,7 +17,8 @@
     "migrate:aad": "node scripts/reencrypt.js",
     "rotate:key": "node scripts/reencrypt.js",
     "migrate:phone": "node scripts/phone-e164.js",
-    "migrate:guardian-hash": "node scripts/guardian-phone-hash.js"
+    "migrate:guardian-hash": "node scripts/guardian-phone-hash.js",
+    "invite:backfill": "node scripts/guardian-invite-backfill.js"
   },
   "keywords": [
     "safety",

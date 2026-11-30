@@ -45,6 +45,8 @@ export default function App() {
         {/* Guardian WhatsApp links: public, no admin login. Do not move: links already sent use /track/ */}
         <Route path="/track" element={<TrackPage />} />
         <Route path="/track/:alertId" element={<TrackPage />} />
+        {/* Short link in the SOS WhatsApp (backend/src/utils/trackLink.js) */}
+        <Route path="/t/:code" element={<TrackPage />} />
         <Route path="*" element={<ToLanding />} />
       </Routes>
     </BrowserRouter>

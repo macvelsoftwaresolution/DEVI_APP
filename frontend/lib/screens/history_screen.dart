@@ -267,6 +267,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                           ],
                                         ),
                                       ),
+                                      ..._buildDelivery(item['delivery']),
                                     ],
                                   ),
                                 ),
@@ -281,6 +282,83 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
 
+
+  // --- Who this SOS reached (server: delivery, one line per guardian; last 4 digits only) ---
+  List<Widget> _buildDelivery(dynamic delivery) {
+    if (delivery is! List || delivery.isEmpty) return const [];
+    final guardians = AppState.instance.guardians;
+    return [
+      const SizedBox(height: 10),
+      const Text(
+        'WHO WAS ALERTED',
+        style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: AppColors.textMuted, letterSpacing: 0.5),
+      ),
+      const SizedBox(height: 6),
+      for (final line in delivery.whereType<Map>()) _deliveryLine(line, guardians),
+    ];
+  }
+
+  Widget _deliveryLine(Map line, List<GuardianModel> guardians) {
+    final end = (line['phoneEnd'] ?? '').toString();
+    final match = end.isEmpty ? null : guardians.where((g) => g.phone.endsWith(end)).firstOrNull;
+    final who = match != null && match.name.trim().isNotEmpty ? match.name.trim() : 'Number ending $end';
+    final (text, color) = deliveryText(line);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.circle, size: 8, color: color),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text.rich(
+              TextSpan(children: [
+                TextSpan(text: '$who: ', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primaryNavy)),
+                TextSpan(text: text, style: TextStyle(color: color)),
+              ]),
+              style: const TextStyle(fontSize: 12, height: 1.3),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// What one delivery line means, in words, and its colour
+  static (String, Color) deliveryText(Map line) {
+    const green = Color(0xFF15803D);
+    const amber = Color(0xFFB45309);
+    const red = Color(0xFFB91C1C);
+    const grey = AppColors.textMuted;
+    final confirmed = line['confirmed'] == true;
+    final reason = line['reason']?.toString();
+    final String wa;
+    final Color color;
+    switch (line['whatsapp']) {
+      case 'read':
+        (wa, color) = ('WhatsApp read', green);
+      case 'delivered':
+        (wa, color) = ('WhatsApp delivered', green);
+      case 'sent':
+      case 'accepted':
+        (wa, color) = ('WhatsApp sent', amber);
+      case 'failed':
+        (wa, color) = ('WhatsApp failed${reason != null ? ' ($reason)' : ''}', red);
+      case 'not_sent':
+        (wa, color) = (
+          switch (reason) {
+            'OPTED_OUT' => 'Not alerted: had not agreed to be your guardian',
+            'FOREIGN_NEEDS_LOGIN' => 'Not alerted: sign in to alert numbers outside India',
+            _ => 'Not alerted (limit reached)',
+          },
+          red,
+        );
+      default:
+        (wa, color) = ('No delivery record', grey);
+    }
+    if (confirmed) return ('$wa. Confirmed on the call (pressed 1)', green);
+    return (wa, color);
+  }
 
   String _formatLocalDisplayTime(dynamic rawIso, dynamic fallback) {
     if (rawIso != null) {
@@ -318,3 +396,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
     return fallback?.toString() ?? '';
   }
 }
+
+/// What one delivery line of the history means, in words, and its colour (for tests too)
+(String, Color) historyDeliveryText(Map line) => _HistoryScreenState.deliveryText(line);

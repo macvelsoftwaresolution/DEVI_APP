@@ -13,7 +13,14 @@ class GuardianModel {
   final String name;
   final String phone;
 
-  GuardianModel({required this.name, required this.phone});
+  /// Where the guardian stands on the server (POST /user/guardian-status): accepted, waiting,
+  /// not_asked, declined, stopped or not_saved. Null until the app has asked. Never saved or sent.
+  String? status;
+
+  GuardianModel({required this.name, required this.phone, this.status});
+
+  /// Declined, did not answer in 7 days, or chose stop: gets no SOS (the server skips them)
+  bool get notAgreed => status == 'declined' || status == 'stopped';
 
   Map<String, String> toMap() => {'name': name, 'phone': phone};
 
@@ -94,6 +101,9 @@ class AppState extends ChangeNotifier {
   static const String _keyProfilePhoto = 'devi_profile_photo';
   static const String _keyGuestId = 'devi_guest_id';
   static const String _keyGuestGuardians = 'devi_guest_guardians';
+  // A signed-in user's guardians as last seen, so one who declined (and was removed on the server)
+  // can still be shown to the user after a restart (Phase B Part 4)
+  static const String _keyAccountGuardians = 'devi_account_guardians';
   static const String _keyAuthToken = 'devi_auth_token';
   static const String _keySetupName = 'devi_setup_name';
   // Control tokens of SOS alerts sent as a guest: proof for moving them to the account on sign in
@@ -156,17 +166,26 @@ class AppState extends ChangeNotifier {
 
       notifyListeners();
 
-      // Sync guest user with is_guest = true in Supabase
-      final guardiansPayload = _guardians.map((g) => g.toMap()).toList();
+      // Sync guest user with is_guest = true in Supabase. The name lets guardians see who asks
+      // in their WhatsApp request.
+      final guardiansPayload = _guardians.where((g) => !g.notAgreed).map((g) => g.toMap()).toList();
       await ApiService.instance.syncGuestUser(
         guestId: guestId,
         guardians: guardiansPayload,
+        name: _guestName,
       );
+      refreshGuardianStatuses();
       // The guest is known now: the consent given on the first screen can be recorded
       ConsentService.sync();
     } catch (e) {
       debugPrint('Error initializing guest session: $e');
     }
+  }
+
+  // The name a guest gave in quick setup (or later), for the guardian's WhatsApp request
+  String? get _guestName {
+    final n = (name.trim().isNotEmpty ? name : setupName).trim();
+    return n.isEmpty || n == 'Guest User' ? null : n;
   }
 
   /// Random, not time-based: a guest ID must not be guessable. Older time-based IDs
@@ -254,7 +273,7 @@ class AppState extends ChangeNotifier {
   Future<void> clearAfterAccountDeleted() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      for (final key in [_keyGuestGuardians, _keySetupName, _keyGuestAlerts]) {
+      for (final key in [_keyGuestGuardians, _keySetupName, _keyGuestAlerts, _keyAccountGuardians]) {
         await _secureStorage.delete(key: key);
         await prefs.remove(key);
       }
@@ -276,6 +295,7 @@ class AppState extends ChangeNotifier {
       // Signed out: the next launch shows sign in, not the old guest session
       await prefs.remove(_keyGuestId);
       await _secureStorage.delete(key: _keyAuthToken);
+      await _secureStorage.delete(key: _keyAccountGuardians);
     } catch (e) {
       debugPrint('Error clearing session: $e');
     }
@@ -366,12 +386,24 @@ class AppState extends ChangeNotifier {
         
         final list = data['guardians'] as List<dynamic>?;
         if (list != null) {
+          final before = await _readAccountGuardians();
           _guardians.clear();
           for (var item in list) {
             _guardians.add(GuardianModel.fromMap(Map<String, dynamic>.from(item as Map)));
           }
+          // A guardian seen before but no longer on the server is shown only when the server says
+          // they declined or stopped (so the user knows). Never sent back: that would add them again.
+          final gone = before.where((g) => !_guardians.any((x) => x.phone == g.phone)).toList();
+          if (gone.isNotEmpty) {
+            final statuses = await ApiService.instance.guardianStatuses(gone.map((g) => g.phone).toList());
+            for (final g in gone) {
+              g.status = statuses?[g.phone];
+              if (g.notAgreed && _guardians.length < maxGuardians) _guardians.add(g);
+            }
+          }
         }
         isGuest = false;
+        await refreshGuardianStatuses();
       }
     } catch (e) {
       debugPrint('Error loading user profile: $e');
@@ -397,7 +429,9 @@ class AppState extends ChangeNotifier {
     notifyListeners();
 
     try {
+      // A guardian who declined or stopped is not sent: sending them would add them again
       final guardiansPayload = (newGuardians ?? _guardians)
+          .where((g) => !g.notAgreed)
           .map((g) => g.toMap())
           .toList();
 
@@ -420,7 +454,10 @@ class AppState extends ChangeNotifier {
           _guardians.addAll(newGuardians);
         }
         isGuest = false;
+        await _writeAccountGuardians();
         notifyListeners();
+        // The new guardian's WhatsApp request goes out just after the save
+        Future.delayed(const Duration(seconds: 4), refreshGuardianStatuses);
         return true;
       }
     } catch (e) {
@@ -488,19 +525,77 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  void addGuardian(String name, String phone) {
+  /// Set when a guardian could not be added (e.g. they chose stop for this user); the Settings
+  /// screen shows it once and clears it
+  String? guardianError;
+
+  Future<void> addGuardian(String name, String phone) async {
     if (_guardians.length >= maxGuardians) return;
-    _guardians.add(GuardianModel(name: name, phone: phone));
+    final added = GuardianModel(name: name, phone: phone);
+    _guardians.add(added);
     notifyListeners();
+    if (!isGuest && this.phone.isNotEmpty) {
+      // Signed in: the server may refuse this number (stopped, or asked 5 times already)
+      if (!await saveProfileToBackend()) {
+        final code = ApiService.instance.lastProfileErrorCode;
+        if (code == 'GUARDIAN_DECLINED' || code == 'GUARDIAN_INVITE_LIMIT') {
+          _guardians.remove(added);
+          guardianError = ApiService.instance.lastProfileError;
+          notifyListeners();
+        }
+      }
+      return;
+    }
     _autoSyncGuardians();
   }
 
-  // Never the last one: an SOS with no guardian reaches nobody (the dashboard has no one watching)
+  // Never the last one: an SOS with no guardian reaches nobody (the dashboard has no one watching).
+  // A guardian who declined or stopped can always be removed: they get no SOS anyway.
   void removeGuardian(int index) {
-    if (_guardians.length > 1 && index >= 0 && index < _guardians.length) {
+    if (index < 0 || index >= _guardians.length) return;
+    if (_guardians.length > 1 || _guardians[index].notAgreed) {
       _guardians.removeAt(index);
       notifyListeners();
       _autoSyncGuardians();
+    }
+  }
+
+  /// Asks the server where each guardian stands, to show it next to them.
+  /// Quiet on failure: the old statuses stay.
+  Future<void> refreshGuardianStatuses() async {
+    if (_guardians.isEmpty || phone.isEmpty) return;
+    final statuses = await ApiService.instance.guardianStatuses(
+      _guardians.map((g) => g.phone).toList(),
+      guestId: isGuest ? phone : null,
+    );
+    if (statuses == null) return;
+    for (final g in _guardians) {
+      final s = statuses[g.phone];
+      if (s != null) g.status = s;
+    }
+    if (!isGuest) await _writeAccountGuardians();
+    notifyListeners();
+  }
+
+  Future<List<GuardianModel>> _readAccountGuardians() async {
+    try {
+      final json = await _secureStorage.read(key: _keyAccountGuardians);
+      if (json == null || json.isEmpty) return [];
+      return (jsonDecode(json) as List<dynamic>)
+          .map((item) => GuardianModel.fromMap(Map<String, dynamic>.from(item as Map)))
+          .toList();
+    } catch (e) {
+      debugPrint('Error reading saved guardians: $e');
+      return [];
+    }
+  }
+
+  Future<void> _writeAccountGuardians() async {
+    if (isGuest) return;
+    try {
+      await _secureStorage.write(key: _keyAccountGuardians, value: jsonEncode(_guardians.map((g) => g.toMap()).toList()));
+    } catch (e) {
+      debugPrint('Error saving guardians: $e');
     }
   }
 
@@ -522,14 +617,15 @@ class AppState extends ChangeNotifier {
         debugPrint('Error saving guest guardians locally: $e');
       }
 
-      // 2. Sync to Supabase in background
-      final guardiansPayload = _guardians.map((g) => g.toMap()).toList();
-      ApiService.instance.syncGuestUser(
-        guestId: phone,
-        guardians: guardiansPayload,
-      );
+      // 2. Sync to Supabase in background (without those who declined or stopped: sending them
+      // would add them again), then show where each guardian stands
+      final guardiansPayload = _guardians.where((g) => !g.notAgreed).map((g) => g.toMap()).toList();
+      ApiService.instance
+          .syncGuestUser(guestId: phone, guardians: guardiansPayload, name: _guestName)
+          .then((_) => Future.delayed(const Duration(seconds: 4), refreshGuardianStatuses));
     } else if (phone.isNotEmpty && !isGuest) {
-      saveProfileToBackend();
+      // Signed in: at least one guardian must be sent, or the server refuses the save
+      if (_guardians.any((g) => !g.notAgreed)) saveProfileToBackend();
     }
   }
 

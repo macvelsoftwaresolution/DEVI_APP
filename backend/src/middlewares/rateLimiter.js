@@ -106,6 +106,18 @@ export const guestSyncLimiter = rateLimit({
 });
 
 /**
+ * Guardian status limiter (/user/guardian-status): the app asks on start and when Settings opens.
+ * Its own limit, so it never uses up the guest sync's. 60 per 15 minutes per IP (shared mobile IPs).
+ */
+export const guardianStatusLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: rateLimitHandler('Too many requests. Please wait a few minutes.'),
+});
+
+/**
  * Consent log limiter: /consent needs no login for guests. The app sends one record per accepted
  * version (and retries a failed one), so 30 per 15 minutes per IP is plenty.
  */

@@ -185,19 +185,39 @@ export const sosResolver = ({ alertId, controlToken, adminToken, user, ownerId }
 export const signSosViewToken = (alertId) =>
   crypto.createHmac('sha256', SOS_LINK_SECRET).update(`sos-view:${alertId}`).digest('base64url').slice(0, 22);
 
-export const verifySosViewToken = (alertId, token) =>
-  !!alertId && !!token && safeEqual(token, signSosViewToken(alertId));
+// The full key, or its first SHORT_VIEW_KEY_LENGTH characters (the short WhatsApp link, /t/<code>,
+// carries 16: 96 random bits, still far beyond guessing)
+export const SHORT_VIEW_KEY_LENGTH = 16;
+export const verifySosViewToken = (alertId, token) => {
+  if (!alertId || typeof token !== 'string') return false;
+  const full = signSosViewToken(alertId);
+  if (token.length < SHORT_VIEW_KEY_LENGTH || token.length > full.length) return false;
+  return safeEqual(token, full.slice(0, token.length));
+};
+
+const hoursFromEnv = (name, fallback) => {
+  const n = Number(process.env[name]);
+  return (Number.isFinite(n) && n > 0 ? n : fallback) * 60 * 60 * 1000;
+};
 
 // Guardian links stop showing the SOS location this long after the alert is resolved
-export const TRACKING_LINK_GRACE_MS = 24 * 60 * 60 * 1000;
+// (TRACKING_LINK_GRACE_HOURS, default 24)
+export const TRACKING_LINK_GRACE_MS = hoursFromEnv('TRACKING_LINK_GRACE_HOURS', 24);
+// ...and this long after the SOS for an alert nobody ever closed (TRACKING_LINK_MAX_HOURS,
+// default 48): otherwise its link would show her location for good
+export const TRACKING_LINK_MAX_MS = hoursFromEnv('TRACKING_LINK_MAX_HOURS', 48);
 
 /**
- * True when a guardian link (view key) may no longer show this alert's location:
- * the alert is resolved and the grace period has passed. Active alerts never expire.
+ * True when a guardian link (view key) may no longer show this alert's location: the alert was
+ * resolved over TRACKING_LINK_GRACE_MS ago, or it is still open TRACKING_LINK_MAX_MS after the SOS.
  * Without a known resolve time the alert's last update is used, so old alerts expire sooner, not later.
  */
 export const isTrackingLinkExpired = (session, now = Date.now()) => {
-  if (!session || String(session.status || '').toUpperCase() !== 'RESOLVED') return false;
+  if (!session) return false;
+  if (String(session.status || '').toUpperCase() !== 'RESOLVED') {
+    const startedAt = Date.parse(session.timestamp || '');
+    return !Number.isNaN(startedAt) && now - startedAt > TRACKING_LINK_MAX_MS;
+  }
   const endedAt = Date.parse(session.resolvedTime || session.lastUpdated || session.timestamp || '');
   if (Number.isNaN(endedAt)) return true;
   return now - endedAt > TRACKING_LINK_GRACE_MS;

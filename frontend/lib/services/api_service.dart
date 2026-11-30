@@ -42,6 +42,8 @@ class ApiService {
 
   // Error message from the last failed profile save (shown to the user)
   String? lastProfileError;
+  // The server's code for the last refused profile save (e.g. GUARDIAN_DECLINED), or null
+  String? lastProfileErrorCode;
 
   // Per-alert control tokens from /sos/trigger. Only this device can resolve the alert
   // or attach evidence.
@@ -188,6 +190,26 @@ class ApiService {
     }
   }
 
+  // --- Guest: delete this guest's data (Phase D). The guest ID is the proof: it lives only on
+  // this phone. Null when deleted, else the message to show. ---
+  Future<String?> deleteGuestData(String guestId) async {
+    try {
+      final res = await http
+          .post(
+            Uri.parse('$baseUrl/user/guest/delete'),
+            headers: _headers,
+            body: jsonEncode({'guestId': guestId}),
+          )
+          .timeout(const Duration(seconds: 20));
+      final body = jsonDecode(res.body);
+      if (res.statusCode == 200 && body['success'] == true) return null;
+      return body['message'] ?? 'Could not delete your data. Please try again.';
+    } catch (e) {
+      debugPrint('API Delete Guest Error: $e');
+      return 'Unable to reach server. Please check your internet and try again.';
+    }
+  }
+
   // --- Auth: Fresh token for a saved session. True: renewed. False: the server refused it,
   // the user must sign in again. Null: server not reached, so the saved session stays. ---
   Future<bool?> refreshSession() async {
@@ -257,6 +279,7 @@ class ApiService {
       final body = jsonDecode(res.body);
       if (res.statusCode == 200) {
         lastProfileError = null;
+        lastProfileErrorCode = null;
         // First-time sign up returns a session token
         final token = body['token'];
         if (token != null && token is String) {
@@ -265,10 +288,12 @@ class ApiService {
         return true;
       }
       lastProfileError = body['message']?.toString();
+      lastProfileErrorCode = body['code']?.toString();
       return false;
     } catch (e) {
       debugPrint('API Update Profile Error: $e');
       lastProfileError = 'Unable to reach server. Please try again.';
+      lastProfileErrorCode = null;
       return false;
     }
   }
@@ -310,10 +335,36 @@ class ApiService {
     }
   }
 
+  // --- Guardians: where each one stands (accepted, waiting, not_asked, declined, stopped,
+  // not_saved), keyed by the number sent. Signed in by the token, a guest by guestId.
+  // Null when the server was not reached. ---
+  Future<Map<String, String>?> guardianStatuses(List<String> phones, {String? guestId}) async {
+    if (phones.isEmpty) return {};
+    try {
+      final res = await http
+          .post(
+            Uri.parse('$baseUrl/user/guardian-status'),
+            headers: _headers,
+            body: jsonEncode({'phones': phones, 'guestId': ?guestId}),
+          )
+          .timeout(const Duration(seconds: 8));
+      if (res.statusCode != 200) return null;
+      final list = (jsonDecode(res.body)['data']?['statuses'] as List?) ?? const [];
+      return {
+        for (final item in list.whereType<Map>())
+          item['phone'].toString(): item['status'].toString(),
+      };
+    } catch (e) {
+      debugPrint('API Guardian Status Error: $e');
+      return null;
+    }
+  }
+
   // --- Guest: Sync Anonymous Guest User in Supabase ---
   Future<Map<String, dynamic>?> syncGuestUser({
     required String guestId,
     List<Map<String, String>>? guardians,
+    String? name,
   }) async {
     try {
       final res = await http
@@ -323,6 +374,7 @@ class ApiService {
             body: jsonEncode({
               'guestId': guestId,
               'guardians': ?guardians,
+              'name': ?name,
             }),
           )
           .timeout(const Duration(seconds: 8));

@@ -26,6 +26,8 @@ import { socketService } from '../services/socket.service.js';
 import { sosDispatch, buildNotifyPlan } from '../services/sosDispatch.service.js';
 import { sosOffline } from '../services/sosOffline.service.js';
 import { guardianOptOut } from '../services/guardianOptOut.service.js';
+import { userSafe } from '../services/userSafe.service.js';
+import { alertDelivery } from '../services/alertDelivery.service.js';
 import { audit } from '../services/audit.service.js';
 
 const upload = multer({
@@ -437,6 +439,9 @@ router.post('/resolve/:alertId', optionalToken, async (req, res, next) => {
       return rejectSosControl(res);
     }
 
+    // "I am safe" to the guardians (Phase C): only when the user closes an alert still open
+    const beforeResolve = resolvedBy === 'user' ? await SosService.readForSafeNotice(alertId) : null;
+
     const session = await SosService.resolveSosAlert(alertId, resolvedBy);
 
     console.log(`✅ [SOS RESOLVED/DEACTIVATED] ID: ${alertId}`);
@@ -455,6 +460,8 @@ router.post('/resolve/:alertId', optionalToken, async (req, res, next) => {
       message: 'SOS Alert resolved successfully',
       data: publicSession(session),
     });
+    // After the reply: the WhatsApp sends never slow the user's "I'm safe"
+    if (beforeResolve) userSafe.notify(alertId, beforeResolve);
   } catch (err) {
     next(err);
   }
@@ -484,6 +491,12 @@ router.post('/claim', verifyToken, async (req, res, next) => {
   }
 });
 
+// The user's own history: each alert with who it reached (Phase E, alertDelivery.service.js)
+const withDelivery = async (history) => {
+  const delivery = await alertDelivery.forAlerts(history.map((h) => h.id));
+  return history.map((h) => ({ ...withEvidenceLink(h), delivery: delivery.get(String(h.id)) || null }));
+};
+
 // POST /api/sos/history/guest - A guest's own SOS history. Guests have no login, so the device
 // proves each alert with its control token. Body: { alerts: [{ alertId, controlToken }] }
 router.post('/history/guest', async (req, res, next) => {
@@ -493,7 +506,7 @@ router.post('/history/guest', async (req, res, next) => {
 
     res.status(200).json({
       success: true,
-      data: history.map((h) => withEvidenceLink(h)),
+      data: await withDelivery(history),
     });
   } catch (err) {
     next(err);
@@ -525,7 +538,7 @@ router.get('/history/:phone', optionalToken, async (req, res, next) => {
 
     res.status(200).json({
       success: true,
-      data: history.map((h) => withEvidenceLink(h)),
+      data: await withDelivery(history),
     });
   } catch (err) {
     next(err);

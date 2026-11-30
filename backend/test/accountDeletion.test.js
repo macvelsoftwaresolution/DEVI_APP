@@ -21,6 +21,8 @@ const fakeDb = ({ user = { id: 'u1' }, alerts = [], deleteError = null } = {}) =
         },
       }),
       delete: () => ({ eq: async (col, val) => { calls.push(['delete', table, val]); return { error: deleteError }; } }),
+      update: (patch) => ({ in: async (col, vals) => { calls.push(['update', table, patch, vals]); return { error: null }; } }),
+      insert: async (row) => { calls.push(['insert', table, row]); return { error: null }; },
     }),
   };
 };
@@ -59,10 +61,34 @@ test('deletes the user row (guardians and alerts cascade), evidence first, and d
   const { service, destroyed, sessions } = make(db);
   sessions.set('a1', { status: 'RESOLVED', userPhone: '+919876543210' });
 
-  assert.deepEqual(await service.deleteAccount('u1'), { ok: true });
+  assert.deepEqual(await service.deleteAccount('u1'), { ok: true, deleted: 2, kept: 0 });
   assert.deepEqual(destroyed, ['devi_emergency_evidence/one']);
-  assert.deepEqual(db.calls.at(-1), ['delete', 'users', 'u1']);
+  assert.deepEqual(db.calls.at(-2), ['delete', 'users', 'u1']);
+  // Then the deletion log: who asked and how many alerts, no personal data
+  assert.deepEqual(db.calls.at(-1), ['insert', 'deletion_log', {
+    user_id: 'u1', kind: 'account', requested_by: 'user', admin: null, reason: null, alerts_deleted: 2, alerts_kept_on_hold: 0,
+  }]);
   assert.equal(sessions.has('a1'), false);
+});
+
+test('legal hold: a held alert and its evidence stay, without the user; the rest is deleted', async () => {
+  const old = ago(10 * 24 * 60 * MIN);
+  const db = fakeDb({
+    user: { id: 'g1', is_guest: true },
+    alerts: [
+      { id: 'held', status: 'RESOLVED', created_at: old, resolved_at: old, legal_hold: true, evidence_url: 'cld:authenticated/video/devi_emergency_evidence/case.mp4' },
+      { id: 'a2', status: 'RESOLVED', created_at: old, resolved_at: old, legal_hold: false, evidence_url: 'cld:authenticated/video/devi_emergency_evidence/two.mp4' },
+    ],
+  });
+  const { service, destroyed } = make(db);
+  assert.deepEqual(await service.deleteAccount('g1', { requestedBy: 'admin', admin: 'ops1', reason: 'email request' }), { ok: true, deleted: 1, kept: 1 });
+  assert.deepEqual(destroyed, ['devi_emergency_evidence/two'], 'held evidence is not touched');
+  assert.ok(db.calls.some((c) => c[0] === 'update' && c[1] === 'sos_history' && c[2].user_id === null && c[3].includes('held')));
+  const log = db.calls.find((c) => c[0] === 'insert')[2];
+  assert.equal(log.kind, 'guest');
+  assert.equal(log.requested_by, 'admin');
+  assert.equal(log.admin, 'ops1');
+  assert.equal(log.alerts_kept_on_hold, 1);
 });
 
 test('an SOS still sending keeps the account', async () => {

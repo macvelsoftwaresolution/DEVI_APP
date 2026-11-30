@@ -31,6 +31,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void initState() {
     super.initState();
     _appState.addListener(_onStateChange);
+    // Who accepted, who is still to answer, who declined
+    _appState.refreshGuardianStatuses();
     PackageInfo.fromPlatform().then((info) {
       if (mounted) setState(() => _appVersion = 'DEVI v${info.version} (${info.buildNumber})');
     }).catchError((_) {});
@@ -43,7 +45,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _onStateChange() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {});
+    // A guardian the server refused (chose stop, or asked 5 times already): told once
+    final error = _appState.guardianError;
+    if (error != null) {
+      _appState.guardianError = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _showSnack(error);
+      });
+    }
+  }
+
+  // What the guardian's status means for the user, and its colour. Null: nothing to show.
+  static (String, Color)? _statusLine(GuardianModel g) {
+    switch (g.status) {
+      case 'accepted':
+        return ('Accepted', const Color(0xFF15803D));
+      case 'waiting':
+        return ('Waiting for them to accept on WhatsApp', const Color(0xFFB45309));
+      case 'declined':
+        return ('Did not accept. Gets no SOS. Remove and choose someone else.', AppColors.emergencyRed);
+      case 'stopped':
+        return ('Stopped DEVI alerts. Gets no SOS. Remove and choose someone else.', AppColors.emergencyRed);
+      default:
+        return null;
+    }
   }
 
   void _showAddGuardianDialog() {
@@ -67,8 +94,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _showDeleteGuardianDialog(int index, String name) {
-    // An SOS with no guardian reaches nobody: the last one stays until another is added
-    if (_appState.rawGuardians.length <= 1) {
+    // An SOS with no guardian reaches nobody: the last one stays until another is added.
+    // One who declined or stopped gets no SOS anyway, so they can always be removed.
+    final notAgreed = index < _appState.rawGuardians.length && _appState.rawGuardians[index].notAgreed;
+    if (_appState.rawGuardians.length <= 1 && !notAgreed) {
       _showSnack('You need at least one guardian for SOS. Add another guardian first, then remove $name.');
       return;
     }
@@ -169,7 +198,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           'DEVI needs your consent to the Terms of Use and Privacy Policy to send an SOS. '
           'If you withdraw it, SOS will not work on this phone until you agree again.\n\n'
           'Your withdrawal is recorded. ${isGuest ? 'Your guest data is' : 'Your account, guardians and SOS history are'} '
-          'not deleted by this. ${isGuest ? 'To have it deleted, contact ${TermsContent.contactEmail}.' : 'To delete them, use Delete account.'}',
+          'not deleted by this. ${isGuest ? 'To delete it, use Delete my data.' : 'To delete them, use Delete account.'}',
         ),
         actions: [
           TextButton(
@@ -201,6 +230,59 @@ class _SettingsScreenState extends State<SettingsScreen> {
         content: Text(recorded
             ? 'Consent withdrawn. Agree again to use DEVI.'
             : 'Consent withdrawn on this phone. It will be recorded when you are back online.'),
+      ),
+    );
+  }
+
+  /// A guest deletes their own data (Phase D): confirm, then the server deletes their guardians,
+  /// SOS history and evidence. No code: the guest ID on this phone is the proof. Then DEVI starts
+  /// fresh, as on a new install.
+  Future<void> _onDeleteGuestData() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Delete my data?'),
+        content: const Text(
+          'This permanently deletes your guardians and your SOS history, on this phone and on '
+          'our server. It cannot be undone.\n\n'
+          'Your guardians will stop getting your SOS until you set DEVI up again.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel', style: TextStyle(color: AppColors.textMuted)),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.emergencyRed,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            ),
+            child: const Text('Delete', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    final error = await ApiService.instance.deleteGuestData(_appState.phone);
+    if (!mounted) return;
+    if (error != null) {
+      _showSnack(error);
+      return;
+    }
+
+    await AppState.instance.clearAfterAccountDeleted();
+    final next = await OnboardingFlow.firstScreen(isLoggedIn: false);
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    OnboardingFlow.replaceWith(context, next);
+    messenger.showSnackBar(
+      const SnackBar(
+        behavior: SnackBarBehavior.floating,
+        content: Text('Your guest data has been deleted.'),
       ),
     );
   }
@@ -588,7 +670,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
 
-                if (!isGuest) ...[
+                // Guests see their quick-setup guardian and its status too (read-only: sign in to change)
+                if (!isGuest || guardians.isNotEmpty) ...[
                   const SizedBox(height: 24),
 
                   // Registered User Section Header: "MY GUARDIANS" & "+ Add Guardian" Button
@@ -608,8 +691,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ),
 
-                      // + Add Guardian Button (Pill shaped with crimson bg)
-                      InkWell(
+                      // + Add Guardian Button (Pill shaped with crimson bg). Guests sign in first.
+                      if (!isGuest) InkWell(
                         onTap: _showAddGuardianDialog,
                         borderRadius: BorderRadius.circular(20),
                         child: Container(
@@ -649,7 +732,33 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                   ),
 
+                  if (isGuest) ...[
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Sign in to add or change guardians.',
+                      style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                    ),
+                  ],
+
                   const SizedBox(height: 14),
+
+                  // Everyone who can still get an SOS declined or stopped: say so plainly
+                  if (guardians.isNotEmpty && guardians.every((g) => g.notAgreed))
+                    Container(
+                      width: double.infinity,
+                      margin: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFEF2F2),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: const Color(0xFFFCA5A5)),
+                      ),
+                      child: Text(
+                        'None of your guardians will get your SOS. Add someone who agrees to be your guardian'
+                        '${isGuest ? ' (sign in first)' : ''}.',
+                        style: const TextStyle(fontSize: 13, height: 1.35, fontWeight: FontWeight.w700, color: Color(0xFF7F1D1D)),
+                      ),
+                    ),
 
                   // Guardians List for Registered Users
                   if (guardians.isEmpty)
@@ -755,12 +864,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                         color: AppColors.textMuted,
                                       ),
                                     ),
+                                    if (_statusLine(guardian) case (final text, final color)) ...[
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        text,
+                                        style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: color),
+                                      ),
+                                    ],
                                   ],
                                 ),
                               ),
 
-                              // Trash / Delete button
-                              IconButton(
+                              // Trash / Delete button (signed-in users only)
+                              if (!isGuest) IconButton(
                                 icon: const Icon(
                                   Icons.delete_outline_rounded,
                                   color: AppColors.textMuted,
@@ -811,6 +927,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     subtitle: 'Delete your profile, guardians and SOS history',
                     color: AppColors.emergencyRed,
                     onTap: _onDeleteAccount,
+                  ),
+                if (isGuest)
+                  _buildPrivacyTile(
+                    icon: Icons.delete_forever_outlined,
+                    title: 'Delete my data',
+                    subtitle: 'Delete your guardians and SOS history',
+                    color: AppColors.emergencyRed,
+                    onTap: _onDeleteGuestData,
                   ),
 
                 if (_appVersion != null)

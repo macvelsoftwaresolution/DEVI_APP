@@ -1,4 +1,5 @@
 import { supabase } from '../config/supabase.js';
+import { accountDeletion, removeEvidence } from './accountDeletion.service.js';
 
 /**
  * Deletes data that is no longer needed, once a day (S5, db/retention.sql).
@@ -8,9 +9,16 @@ import { supabase } from '../config/supabase.js';
  *   RETENTION_WHATSAPP_STATUS_DAYS WhatsApp delivery statuses   default 30
  *   RETENTION_OTP_DAYS             sign-in code rows            default 7
  *   RETENTION_SEND_PLAN_DAYS       SOS send plans (cleared)     default 7
- *   RETENTION_SOS_DAYS             SOS history itself           default 0: a legal decision
+ *   RETENTION_SOS_DAYS             SOS history itself, with its default 0: a legal decision
+ *                                  evidence files and delivery records (Phase D: deleted here, by
+ *                                  the backend, so evidence files go too; alerts on legal hold never)
+ *   RETENTION_GUEST_DAYS           guests not seen for this long default 0: a legal decision
+ *                                  are deleted like a guest's own "Delete my data" (Phase D)
  *   RETENTION_AUDIT_DAYS           admin audit log              default 365, never under 180
  *                                  (privacy policy: security logs kept at least 180 days, then deleted)
+ *
+ * WhatsApp statuses of SOS messages are delivery evidence: db/phase-d.sql keeps them as long as
+ * their SOS, whatever RETENTION_WHATSAPP_STATUS_DAYS says.
  *
  * Each call deletes a batch per kind; it calls again until a call deletes nothing, at most
  * MAX_ROUNDS times a day, so a big first clean-up is spread over a few days.
@@ -34,8 +42,17 @@ export const retentionDays = (env = process.env) => ({
   p_otp_days: days(env, 'RETENTION_OTP_DAYS', 7),
   // Never under 1 day: the plan is what resumes an SOS cut off in the last 2 hours (L3)
   p_plan_days: Math.max(days(env, 'RETENTION_SEND_PLAN_DAYS', 7), 1),
-  p_sos_days: days(env, 'RETENTION_SOS_DAYS', 0),
+  // SOS history is deleted by the backend (runSos): the database part stays off
+  p_sos_days: 0,
 });
+
+export const sosDays = (env = process.env) => days(env, 'RETENTION_SOS_DAYS', 0);
+export const guestDays = (env = process.env) => days(env, 'RETENTION_GUEST_DAYS', 0);
+const DAY_MS = 24 * 60 * 60 * 1000;
+const MISSING_COLUMN = new Set(['42703', 'PGRST204']);
+// Per daily run: big first clean-ups are spread over a few days
+const MAX_SOS_PER_RUN = 2000;
+const MAX_GUESTS_PER_RUN = 500;
 
 // Not 0 = forever: the privacy policy promises the audit log is deleted after 180+ days
 export const auditDays = (env = process.env) => Math.max(days(env, 'RETENTION_AUDIT_DAYS', 365) || 365, 180);
@@ -44,7 +61,7 @@ const missingFn = (e) => ['PGRST202', '42883'].includes(e?.code);
 
 const KINDS = ['queueArchive', 'whatsappStatuses', 'otpCodes', 'sendPlans', 'sos'];
 
-export const createRetention = ({ db = supabase, env = process.env, now = Date.now } = {}) => {
+export const createRetention = ({ db = supabase, env = process.env, now = Date.now, deletion = accountDeletion, evidence = removeEvidence } = {}) => {
   let timer = null;
   let firstTimer = null;
   let running = null;
@@ -68,6 +85,8 @@ export const createRetention = ({ db = supabase, env = process.env, now = Date.n
         const sum = KINDS.reduce((s, k) => s + totals[k], 0);
         if (sum) console.log(`🧹 [RETENTION] Removed: ${KINDS.map((k) => `${k} ${totals[k]}`).join(', ')}`);
         last.audit = await service.runAudit();
+        last.sosHistory = await service.runSos();
+        last.guests = await service.runGuests();
         return { ok: true, totals, rounds: rounds + 1 };
       } catch (e) {
         const missing = missingFn(e);
@@ -98,9 +117,87 @@ export const createRetention = ({ db = supabase, env = process.env, now = Date.n
       }
     },
 
+    /**
+     * SOS history older than RETENTION_SOS_DAYS (Phase D): evidence files first, then the alert
+     * (its delivery records go with it). Alerts on legal hold are never touched. Off at 0.
+     */
+    async runSos() {
+      const d = sosDays(env);
+      if (!d) return { ok: true, off: true };
+      const cutoff = new Date(now() - d * DAY_MS).toISOString();
+      let removed = 0;
+      const stuck = new Set(); // evidence could not be removed: kept until the next run
+      try {
+        while (removed + stuck.size < MAX_SOS_PER_RUN) {
+          const { data, error } = await db
+            .from('sos_history')
+            .select('id, evidence_url, audio_url')
+            .lt('created_at', cutoff)
+            .eq('legal_hold', false)
+            .limit(100);
+          if (error) throw Object.assign(new Error(error.message), { code: error.code });
+          if (!data?.length) break;
+          const ids = [];
+          for (const alert of data) {
+            if (stuck.has(alert.id)) continue;
+            if (await evidence(alert)) ids.push(alert.id);
+            else stuck.add(alert.id);
+          }
+          if (ids.length) {
+            const { error: dError } = await db.from('sos_history').delete().in('id', ids).eq('legal_hold', false);
+            if (dError) throw new Error(dError.message);
+            removed += ids.length;
+          }
+          // Every alert in this batch had evidence that could not be removed: try again tomorrow
+          if (!ids.length) break;
+        }
+        const kept = stuck.size;
+        if (removed || kept) console.log(`🧹 [RETENTION] Removed: SOS alerts older than ${d} days ${removed}${kept ? `, ${kept} kept (evidence not removed)` : ''}`);
+        return { ok: true, removed, kept };
+      } catch (e) {
+        const missing = MISSING_COLUMN.has(e.code);
+        console[missing ? 'warn' : 'error'](`${missing ? '⚠️' : '🚨'} [RETENTION] ${missing ? 'SOS history not deleted: run db/phase-d.sql (legal hold).' : `SOS history clean-up failed: ${e.message}`}`);
+        return { ok: false, missing, error: e.message };
+      }
+    },
+
+    /** Guests not seen for RETENTION_GUEST_DAYS are deleted (Phase D). Off at 0. */
+    async runGuests() {
+      const d = guestDays(env);
+      if (!d) return { ok: true, off: true };
+      const cutoff = new Date(now() - d * DAY_MS).toISOString();
+      let removed = 0;
+      let skipped = 0;
+      try {
+        const { data, error } = await db
+          .from('users')
+          .select('id')
+          .eq('is_guest', true)
+          .or(`last_seen_at.lt.${cutoff},and(last_seen_at.is.null,created_at.lt.${cutoff})`)
+          .limit(MAX_GUESTS_PER_RUN);
+        if (error) throw Object.assign(new Error(error.message), { code: error.code });
+        for (const guest of data || []) {
+          try {
+            const out = await deletion.deleteAccount(guest.id, { requestedBy: 'retention' });
+            if (out.ok) removed += 1;
+            else skipped += 1;
+          } catch (e) {
+            skipped += 1;
+            console.error(`🚨 [RETENTION] Guest ${guest.id} not deleted: ${e.message}`);
+          }
+        }
+        if (removed || skipped) console.log(`🧹 [RETENTION] Guests not seen for ${d} days: ${removed} deleted${skipped ? `, ${skipped} not now` : ''}`);
+        return { ok: true, removed, skipped };
+      } catch (e) {
+        const missing = MISSING_COLUMN.has(e.code);
+        console[missing ? 'warn' : 'error'](`${missing ? '⚠️' : '🚨'} [RETENTION] ${missing ? 'Guests not deleted: run db/phase-d.sql (last_seen_at).' : `Guest clean-up failed: ${e.message}`}`);
+        return { ok: false, missing, error: e.message };
+      }
+    },
+
     // For the health check
     status() {
-      return { last, days: { ...retentionDays(env), p_audit_days: auditDays(env) } };
+      return { last, days: { ...retentionDays(env), p_audit_days: auditDays(env), sos_days: sosDays(env), guest_days: guestDays(env) } };
     },
 
     start() {

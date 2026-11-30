@@ -45,12 +45,32 @@ export const sosBodyParameters = (name, location, time) => [
   { type: 'text', parameter_name: 'name2', text: name },
 ];
 
+// The time in the SOS message: when she pressed SOS (India time, with the date), not when this
+// message went out. A retry or an alert sent after an outage can go out much later, so a message
+// over LATE_AFTER_MS after the SOS says how late it is: the location may be old.
+// "10:42 PM, 26 Nov" or "10:42 PM, 26 Nov (sent 25 min late)"
+export const LATE_AFTER_MS = 5 * 60 * 1000;
+export const sosTimeText = (sosAt, now = Date.now()) => {
+  const at = Date.parse(sosAt || '');
+  const when = Number.isNaN(at) ? now : at;
+  const d = new Date(when);
+  const time = d.toLocaleTimeString('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true });
+  const date = d.toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' });
+  const lateMs = now - when;
+  if (lateMs <= LATE_AFTER_MS) return `${time}, ${date}`;
+  const mins = Math.round(lateMs / 60000);
+  const late = mins < 120 ? `${mins} min` : `${Math.round(mins / 60)} hours`;
+  return `${time}, ${date} (sent ${late} late)`;
+};
+
 export const WhatsAppService = {
   /**
    * Sends an emergency alert message to a WhatsApp number via Meta Cloud API
    * @param {string} toNumber - Recipient phone number (e.g. '98XXXXXXXX' or '9198XXXXXXXX')
    * @param {string} victimName - Name of the user in emergency
-   * @param {object} locationData - Coordinates and location description { latitude, longitude, location, mapsUrl }
+   * @param {object} locationData - { latitude, longitude, location, mapsUrl, trackUrl, sosAt }
+   *   trackUrl: the DEVI link (utils/trackLink.js), sent instead of a Google Maps link
+   *   sosAt: when SOS was pressed (ISO), for the time in the message
    */
   async sendEmergencyAlert(toNumber, victimName = 'DEVI User', locationData = {}) {
     const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
@@ -69,9 +89,10 @@ export const WhatsAppService = {
       clean = '91' + clean; // Default to India country code
     }
 
-    const { latitude, longitude, location, mapsUrl } = locationData || {};
+    const { latitude, longitude, location, mapsUrl, trackUrl, sosAt } = locationData || {};
 
-    // Generate reliable Google Maps Hyperlink
+    // The DEVI link (expires, no coordinates in it). A Google Maps link only for an alert with no
+    // DEVI link, which should not happen: an SOS must still carry a location.
     let googleMapsUrl = '';
     const hasValidCoords = (
       latitude !== undefined && latitude !== null &&
@@ -80,7 +101,10 @@ export const WhatsAppService = {
       Number(latitude) !== 0 && Number(longitude) !== 0
     );
 
-    if (hasValidCoords) {
+    if (trackUrl) {
+      googleMapsUrl = trackUrl;
+    } else if (hasValidCoords) {
+      console.warn('⚠️ [WHATSAPP] No DEVI link for this alert: sending a Google Maps link');
       googleMapsUrl = `https://maps.google.com/?q=${latitude},${longitude}`;
     } else if (mapsUrl && typeof mapsUrl === 'string' && mapsUrl.startsWith('http')) {
       googleMapsUrl = mapsUrl;
@@ -91,12 +115,7 @@ export const WhatsAppService = {
     }
 
     const url = `https://graph.facebook.com/v21.0/${phoneNumberId}/messages`;
-    const alertTime = new Date().toLocaleTimeString('en-US', {
-      timeZone: 'Asia/Kolkata',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true,
-    });
+    const alertTime = sosTimeText(sosAt);
 
     const template = sosTemplate();
     try {

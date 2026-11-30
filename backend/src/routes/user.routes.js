@@ -2,9 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import { UserService } from '../services/user.service.js';
 import { guardianSync } from '../services/guardianSync.service.js';
+import { guardianStatus } from '../services/guardianStatus.service.js';
+import { accountDeletion } from '../services/accountDeletion.service.js';
+import { supabase } from '../config/supabase.js';
 import { OtpService } from '../services/otp.service.js';
 import { MAX_GUARDIANS } from '../utils/sosRecipients.js';
-import { guestSyncLimiter } from '../middlewares/rateLimiter.js';
+import { guestSyncLimiter, guardianStatusLimiter } from '../middlewares/rateLimiter.js';
 import { optionalToken, verifyToken, issueUserToken } from '../middlewares/auth.middleware.js';
 import { normalizePhone, allowedCountries, guestCountries, isValidGuestId } from '../utils/phone.js';
 
@@ -141,7 +144,8 @@ router.put('/profile', optionalToken, async (req, res, next) => {
       }
     }
 
-    // A guardian who declined or stopped cannot be added again by this user (Phase B)
+    // A guardian who chose stop cannot be added again by this user (Phase B). One who declined or
+    // did not answer may be: guardianSync clears their "declined" mark and invites them again.
     if (Array.isArray(guardians) && guardians.length > 0) {
       const account = await UserService.findUserByPhone(cleanPhone);
       const blocked = account ? await guardianSync.blockedPhones(account.id, guardians) : [];
@@ -208,6 +212,14 @@ router.post('/guest', guestSyncLimiter, async (req, res, next) => {
     // Guests are not verified: anything past the guardian limit is dropped
     const guestGuardians = Array.isArray(guardians) ? guardians.slice(0, MAX_GUARDIANS) : guardians;
     const guestUser = await UserService.createOrGetGuestUser(idToUse, guestGuardians, typeof name === 'string' ? name : null);
+    // Last time this guest's app checked in, for deleting guests not used for RETENTION_GUEST_DAYS.
+    // At most once a day; a missing column (db/phase-d.sql not run) is ignored.
+    if (guestUser?.id) {
+      const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      supabase.from('users').update({ last_seen_at: new Date().toISOString() })
+        .eq('id', guestUser.id).or(`last_seen_at.is.null,last_seen_at.lt.${dayAgo}`)
+        .then(() => {}, () => {});
+    }
 
     // Guardians' names and numbers are never sent back (R14)
     res.status(200).json({
@@ -223,6 +235,62 @@ router.post('/guest', guestSyncLimiter, async (req, res, next) => {
         limitedCount: guestUser?.limitedGuardians?.length ?? 0,
       },
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/user/guest/delete - A guest deletes their own data (Phase D): guardians, SOS history,
+// evidence. The guest ID is the proof: it is random, lives only on that phone, and is never shown.
+// Alerts on legal hold are kept without the guest. Written to deletion_log like an account deletion.
+router.post('/guest/delete', guestSyncLimiter, async (req, res, next) => {
+  try {
+    const { guestId } = req.body || {};
+    if (!isValidGuestId(guestId)) {
+      return res.status(400).json({ success: false, message: 'Invalid guest ID. Please update the app.' });
+    }
+    const guest = await UserService.findUserByPhone(guestId);
+    // Nothing saved for this guest (never synced, or already deleted): nothing to delete
+    if (!guest) return res.status(200).json({ success: true, message: 'Your guest data has been deleted.' });
+    if (!guest.isGuest) {
+      return res.status(403).json({ success: false, message: 'This is a registered account. Use Delete account.' });
+    }
+    const out = await accountDeletion.deleteAccount(guest.id, { requestedBy: 'user' });
+    if (out.ok) return res.status(200).json({ success: true, message: 'Your guest data has been deleted.' });
+    const [status, message] = {
+      NOT_FOUND: [200, 'Your guest data has been deleted.'],
+      SOS_IN_PROGRESS: [409, 'An SOS alert is still being sent to your guardians. Mark yourself safe, then try again in 15 minutes.'],
+      EVIDENCE: [503, 'Could not delete your data right now. Please try again later.'],
+    }[out.reason];
+    res.status(status).json({ success: status === 200, reason: out.reason, message });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/user/guardian-status - Where each guardian in the app's list stands (Phase B Part 4):
+// accepted, waiting, not_asked, declined, stopped or not_saved. A signed-in user by the token, a
+// guest by its guest ID. Only statuses come back, for the numbers sent (R14).
+router.post('/guardian-status', guardianStatusLimiter, optionalToken, async (req, res, next) => {
+  try {
+    const { guestId, phones } = req.body || {};
+    if (!Array.isArray(phones)) {
+      return res.status(400).json({ success: false, message: 'phones must be a list' });
+    }
+    let owner = null;
+    if (req.user?.phone && !req.user.isGuest) {
+      owner = await UserService.findUserByPhone(req.user.phone);
+    } else if (isValidGuestId(guestId)) {
+      const guest = await UserService.findUserByPhone(guestId);
+      owner = guest?.isGuest ? guest : null;
+    } else {
+      return res.status(401).json({ success: false, message: 'Sign in again, or update the app.' });
+    }
+    const statuses = owner
+      ? await guardianStatus.statuses(owner.id, phones)
+      : phones.slice(0, 10).map((p) => ({ phone: String(p ?? ''), status: 'not_saved' }));
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(200).json({ success: true, data: { statuses } });
   } catch (err) {
     next(err);
   }

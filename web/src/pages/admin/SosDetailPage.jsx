@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ChevronRight, MapPin, Phone, ExternalLink, Video, MessageCircle } from 'lucide-react';
+import { ChevronRight, MapPin, Phone, ExternalLink, Video, MessageCircle, Scale } from 'lucide-react';
+import { adminFetch } from '../../config/api';
 import { useAdminData, StatusBadge, UserTypeBadge, Avatar, Empty, shortId, mapsUrl } from '../../components/admin/ui';
 
 const WHATSAPP_REASON_TEXT = {
@@ -28,6 +29,25 @@ const WHATSAPP_STATUS = {
   failed: ['red', 'WhatsApp failed'],
 };
 
+// Legal hold (Phase D): a held alert is never deleted, by retention or by the user deleting their account
+async function setLegalHold(alertId, hold, reload) {
+  let reason = '';
+  if (hold) {
+    reason = (window.prompt('Why is this alert held? (e.g. police case number, court order)') || '').trim();
+    if (!reason) return;
+  } else if (!window.confirm('Remove the legal hold? The alert can then be deleted by retention or by the user.')) {
+    return;
+  }
+  const res = await adminFetch(`/api/dashboard/incidents/${encodeURIComponent(alertId)}/legal-hold`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ hold, reason }),
+  });
+  const json = await res.json().catch(() => ({}));
+  window.alert(json.message || (res.ok ? 'Saved.' : 'Could not save. Please try again.'));
+  if (res.ok) reload();
+}
+
 function WhatsAppLine({ line }) {
   if (!line) return <div className="adm-cell-sub muted">No WhatsApp recorded</div>;
   const [color, text] = WHATSAPP_STATUS[line.status] || ['amber', line.status];
@@ -42,7 +62,7 @@ function WhatsAppLine({ line }) {
 
 export default function SosDetailPage() {
   const { alertId } = useParams();
-  const { data, error, loading } = useAdminData(`/api/dashboard/incidents/${encodeURIComponent(alertId)}`);
+  const { data, error, loading, reload } = useAdminData(`/api/dashboard/incidents/${encodeURIComponent(alertId)}`);
   const inc = data?.incident;
 
   if (loading && !data) return <div className="adm-skel" style={{ height: 320 }} />;
@@ -70,7 +90,25 @@ export default function SosDetailPage() {
           </h1>
           <p>Sent {inc.displayTime}</p>
         </div>
+        <button
+          className="adm-btn"
+          title="A held alert is never deleted: not by retention, not when the user deletes their account."
+          onClick={() => setLegalHold(inc.id, !inc.legalHold, reload)}
+        >
+          <Scale size={16} /> {inc.legalHold ? 'Remove legal hold' : 'Legal hold'}
+        </button>
       </div>
+
+      {inc.legalHold && (
+        <div className="adm-card" style={{ marginBottom: 16 }}>
+          <div className="adm-card-body">
+            <strong>On legal hold</strong>: this alert and its evidence are never deleted.
+            <div className="muted" style={{ marginTop: 4 }}>
+              {inc.legalHold.reason} · by {inc.legalHold.by || '–'} · {inc.legalHold.at ? new Date(inc.legalHold.at).toLocaleString() : '–'}
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="adm-grid detail">
         <div className="adm-stack">

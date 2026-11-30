@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ChevronRight, LogOut, Phone, Siren } from 'lucide-react';
+import { ChevronRight, LogOut, Phone, Siren, Trash2 } from 'lucide-react';
 import { adminFetch } from '../../config/api';
 import { useAdminData, StatusBadge, UserTypeBadge, Avatar, Empty, shortId } from '../../components/admin/ui';
 
@@ -50,6 +50,24 @@ export default function UserDetailPage() {
             }}
           >
             <LogOut size={16} /> Sign out devices
+          </button>
+          <button
+            className="adm-btn"
+            title="For a deletion request by email. Alerts on legal hold are kept."
+            onClick={async () => {
+              const reason = (window.prompt(`Delete ${user.name} and all their data? This cannot be undone. Alerts on legal hold are kept.\n\nWrite why (e.g. "email request 28 Nov"):`) || '').trim();
+              if (!reason) return;
+              const res = await adminFetch(`/api/dashboard/users/${encodeURIComponent(user.id)}/delete`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ reason }),
+              });
+              const json = await res.json().catch(() => ({}));
+              window.alert(json.message || (res.ok ? 'Deleted.' : 'Could not delete. Please try again.'));
+              if (res.ok) navigate('/admin/users');
+            }}
+          >
+            <Trash2 size={16} /> Delete user
           </button>
         </div>
       </div>

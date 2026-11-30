@@ -59,11 +59,28 @@ function Message({ icon, title, text }) {
   );
 }
 
+// The short link in the SOS WhatsApp: /t/<code>, code = alert id (22 base64url characters) + the
+// first 16 characters of its view key (backend/src/utils/trackLink.js builds it)
+export const readTrackCode = (code) => {
+  const c = String(code || '');
+  if (!/^[A-Za-z0-9_-]{38}$/.test(c)) return null;
+  try {
+    const bin = atob(c.slice(0, 22).replace(/-/g, '+').replace(/_/g, '/') + '==');
+    const hex = Array.from(bin, (ch) => ch.charCodeAt(0).toString(16).padStart(2, '0')).join('');
+    if (hex.length !== 32) return null;
+    const alertId = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+    return { alertId, viewKey: c.slice(22) };
+  } catch {
+    return null;
+  }
+};
+
 export default function TrackPage() {
-  const { alertId: paramAlertId } = useParams();
+  const { alertId: paramAlertId, code } = useParams();
   const [searchParams] = useSearchParams();
-  const alertId = paramAlertId || searchParams.get('id') || searchParams.get('alertId');
-  const viewKey = searchParams.get('k');
+  const fromCode = code ? readTrackCode(code) : null;
+  const alertId = fromCode?.alertId || paramAlertId || searchParams.get('id') || searchParams.get('alertId');
+  const viewKey = fromCode?.viewKey || searchParams.get('k');
 
   // loading | ok | expired | invalid | notfound | error
   const [state, setState] = useState(alertId && viewKey ? 'loading' : 'invalid');
@@ -130,7 +147,7 @@ export default function TrackPage() {
             <Message
               icon={<ShieldCheck size={40} color="var(--green)" />}
               title="This alert has ended"
-              text="The SOS was marked safe and this link has expired. The location is no longer shown."
+              text="This link has expired, so the location is no longer shown. If you are worried, call them directly."
             />
           </>
         )}
