@@ -453,6 +453,9 @@ class _SosScreenState extends State<SosScreen>
     _activeIdempotencyKey ??= const Uuid().v4();
 
     try {
+      // Before the GPS wait: the time the guardian's message shows, even when it is sent much later
+      final pressedAt = DateTime.now();
+
       // 1. Auto-start 2-minute emergency video and audio recording
       // (runs in parallel with the location fetch; on Android it also starts the SOS foreground service)
       final initialId = 'SOS_${DateTime.now().millisecondsSinceEpoch}';
@@ -488,6 +491,7 @@ class _SosScreenState extends State<SosScreen>
             accuracy: loc.accuracy,
             idempotencyKey: idempotencyKey,
             capturedAt: loc.capturedAt,
+            pressedAt: pressedAt,
             contactsAlerted: contactStrings,
             emergencyContacts: guardianPhones,
           );

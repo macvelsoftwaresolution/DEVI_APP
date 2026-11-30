@@ -9,6 +9,7 @@ import { sosTriggerLimiter, evidenceUploadLimiter } from '../middlewares/rateLim
 import { maskPhone } from '../utils/logMask.js';
 import { sanitizeVictimName, sosUserId } from '../utils/sosRecipients.js';
 import { canonicalPhone, isValidGuestId } from '../utils/phone.js';
+import { sosPressedAt } from '../utils/sosPressedAt.js';
 import {
   verifyAdmin,
   optionalToken,
@@ -106,6 +107,8 @@ router.post('/trigger', sosTriggerLimiter, optionalToken, async (req, res, next)
 
     const { location, latitude, longitude, accuracy, idempotency_key, idempotencyKey, captured_at } = reqData;
     const finalIdempotencyKey = idempotency_key || idempotencyKey || null;
+    // Sent late from an offline phone: saved with the press time, so the message says how late it is
+    const pressedAt = sosPressedAt(reqData.pressed_at, reqData.sent_at);
 
     // A logged-in user is identified by the token, never by the request body (R6)
     const account = req.user?.phone && !req.user.isGuest ? await UserService.findUserByPhone(req.user.phone) : null;
@@ -184,6 +187,7 @@ router.post('/trigger', sosTriggerLimiter, optionalToken, async (req, res, next)
         idempotencyKey: finalIdempotencyKey,
         capturedAt: captured_at,
         notifyPlan: plan,
+        createdAt: pressedAt,
       });
     } catch (err) {
       saveError = err;

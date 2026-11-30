@@ -405,6 +405,7 @@ class ApiService {
     double? accuracy,
     String? idempotencyKey,
     DateTime? capturedAt,
+    DateTime? pressedAt,
     required List<String> contactsAlerted,
     List<String>? emergencyContacts,
   }) =>
@@ -419,6 +420,9 @@ class ApiService {
         'accuracy': accuracy,
         'idempotency_key': idempotencyKey,
         'captured_at': capturedAt?.toIso8601String(),
+        // When SOS was pressed. With sent_at (added on every send) the server works out how late
+        // an SOS kept on an offline phone arrives, so the guardian's message shows the press time.
+        if (pressedAt != null) 'pressed_at': pressedAt.toUtc().toIso8601String(),
         'contactsAlerted': contactsAlerted,
         'emergencyContacts': emergencyContacts ?? contactsAlerted,
       };
@@ -457,7 +461,8 @@ class ApiService {
           .post(
             Uri.parse('$baseUrl/sos/trigger'),
             headers: _headers,
-            body: jsonEncode(payload),
+            // sent_at: this send's time, on the same phone clock as pressed_at (see sosPayload)
+            body: jsonEncode({...payload, 'sent_at': DateTime.now().toUtc().toIso8601String()}),
           )
           // Server waits up to 5s for WhatsApp before replying, so allow more than other calls
           .timeout(const Duration(seconds: 12));
