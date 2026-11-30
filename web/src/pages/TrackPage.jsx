@@ -5,7 +5,7 @@ import { apiUrl } from '../config/api';
 
 // Guardian link from the WhatsApp alert (/track/:alertId?k=<view key>).
 // Shows where the SOS was pressed (no live tracking); the link expires 24h after the alert is resolved.
-// Status from the API: ACTIVE, SAFE (she pressed "I'm safe") or CLOSED (shown like an alert, never as safe).
+// Status from the API: ACTIVE, SAFE (the user pressed "I'm safe") or CLOSED (shown like an alert, never as safe).
 
 // While the alert is active the page checks again, so "I'm safe" reaches the guardian without a refresh
 const REFRESH_MS = 20000;
@@ -175,8 +175,8 @@ export default function TrackPage() {
         {state === 'ok' && isSafe && (
           <Message
             icon={<ShieldCheck size={44} color="var(--green)" />}
-            title="She marked herself SAFE"
-            text={`She pressed "I'm safe" in the DEVI app${alert.safeAt ? ` at ${formatTime(alert.safeAt)}` : ''}.`}
+            title="Marked SAFE"
+            text={`They pressed "I'm safe" in the DEVI app${alert.safeAt ? ` at ${formatTime(alert.safeAt)}` : ''}. If you are not sure they are safe, call them directly.`}
           />
         )}
 
@@ -222,7 +222,7 @@ export default function TrackPage() {
                 marginBottom: '16px',
               }}
             >
-              This is where the SOS was pressed. It is not a live location: she may have moved since then.
+              This is where the SOS was pressed. It is not a live location: they may have moved since then.
             </p>
 
             {mapsUrl ? (
