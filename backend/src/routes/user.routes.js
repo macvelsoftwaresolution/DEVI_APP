@@ -4,6 +4,7 @@ import { UserService } from '../services/user.service.js';
 import { guardianSync } from '../services/guardianSync.service.js';
 import { guardianStatus } from '../services/guardianStatus.service.js';
 import { accountDeletion } from '../services/accountDeletion.service.js';
+import { consentLog, consentSubject } from '../services/consent.service.js';
 import { supabase } from '../config/supabase.js';
 import { OtpService } from '../services/otp.service.js';
 import { MAX_GUARDIANS } from '../utils/sosRecipients.js';
@@ -108,7 +109,7 @@ router.put('/profile', optionalToken, async (req, res, next) => {
       if (req.user && guardians.length === 0) {
         return res.status(400).json({
           success: false,
-          message: 'Keep at least one guardian. Add another guardian first.',
+          message: 'Add another guardian first.',
         });
       }
       if (guardians.length > MAX_GUARDIANS) {
@@ -154,7 +155,7 @@ router.put('/profile', optionalToken, async (req, res, next) => {
         return res.status(400).json({
           success: false,
           code: 'GUARDIAN_DECLINED',
-          message: `${String(who?.name || '').trim() || blocked[0]} chose not to be your guardian. Please choose someone else.`,
+          message: `${String(who?.name || '').trim() || blocked[0]} declined. Choose someone else.`,
         });
       }
       const limited = account
@@ -165,7 +166,7 @@ router.put('/profile', optionalToken, async (req, res, next) => {
         return res.status(400).json({
           success: false,
           code: 'GUARDIAN_INVITE_LIMIT',
-          message: `${String(who?.name || '').trim() || limited[0]} has not accepted after 5 requests. Please choose someone else.`,
+          message: `${String(who?.name || '').trim() || limited[0]} did not accept after 5 requests. Choose someone else.`,
         });
       }
     }
@@ -249,13 +250,21 @@ router.post('/guest/delete', guestSyncLimiter, async (req, res, next) => {
     if (!isValidGuestId(guestId)) {
       return res.status(400).json({ success: false, message: 'Invalid guest ID. Please update the app.' });
     }
+    // Deleting the data also withdraws the consent (the guest is leaving DEVI): recorded once the
+    // data is gone. The guest's consent rows are kept, like every consent_log row.
+    const withdrawConsent = () => consentLog.withdrawOnDeletion(consentSubject({ guestId }));
+
     const guest = await UserService.findUserByPhone(guestId);
     // Nothing saved for this guest (never synced, or already deleted): nothing to delete
-    if (!guest) return res.status(200).json({ success: true, message: 'Your guest data has been deleted.' });
+    if (!guest) {
+      await withdrawConsent();
+      return res.status(200).json({ success: true, message: 'Your guest data has been deleted.' });
+    }
     if (!guest.isGuest) {
       return res.status(403).json({ success: false, message: 'This is a registered account. Use Delete account.' });
     }
     const out = await accountDeletion.deleteAccount(guest.id, { requestedBy: 'user' });
+    if (out.ok || out.reason === 'NOT_FOUND') await withdrawConsent();
     if (out.ok) return res.status(200).json({ success: true, message: 'Your guest data has been deleted.' });
     const [status, message] = {
       NOT_FOUND: [200, 'Your guest data has been deleted.'],

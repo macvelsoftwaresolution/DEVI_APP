@@ -6,6 +6,7 @@ import { otpLimiter, userTokenLimiter } from '../middlewares/rateLimiter.js';
 import { normalizePhone } from '../utils/phone.js';
 import { sessions } from '../services/sessions.service.js';
 import { accountDeletion } from '../services/accountDeletion.service.js';
+import { consentLog, consentSubject } from '../services/consent.service.js';
 
 const router = Router();
 
@@ -158,6 +159,9 @@ router.post('/account/delete', otpLimiter, async (req, res, next) => {
 
     const out = await accountDeletion.deleteAccount(user.id);
     if (out.ok) {
+      // Deleting the account also withdraws the consent (app and web page alike): recorded once
+      // the account is gone, with no user_id
+      await consentLog.withdrawOnDeletion(consentSubject({ user: { id: user.id, phone: cleanPhone } }));
       return res.status(200).json({ success: true, message: 'Your account and its data have been deleted.' });
     }
     const [status, message] = {

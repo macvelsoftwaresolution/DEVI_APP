@@ -105,6 +105,15 @@ class ConsentService {
     return sent;
   }
 
+  /// After Delete my data / Delete account: the server already recorded the withdrawal with the
+  /// deletion, so only this phone's consent is cleared. The consent screen (step 1) shows next.
+  static Future<void> clearAfterDeletion() async {
+    final prefs = await SharedPreferences.getInstance();
+    await OnboardingService.clearConsent();
+    await prefs.remove(_keyLoggedFor);
+    await prefs.remove(_keyPendingWithdrawal);
+  }
+
   /// Sends the kept withdrawal when it belongs to [subject]. True when the server has it.
   static Future<bool> _sendPendingWithdrawal(SharedPreferences prefs, String subject) async {
     final raw = prefs.getString(_keyPendingWithdrawal);

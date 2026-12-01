@@ -227,6 +227,22 @@ void main() {
     expect(await OnboardingFlow.firstScreen(isLoggedIn: false), isA<QuickSetupScreen>());
   });
 
+  test('Delete my data / Delete account also clears consent: step 1 (consent), then step 2', () async {
+    SharedPreferences.setMockInitialValues({'devi_guest_id': 'GUEST_${'A' * 32}'});
+    await OnboardingService.acceptTerms();
+    await OnboardingService.markSetupDone();
+
+    await ConsentService.clearAfterDeletion();
+    await AppState.instance.clearAfterAccountDeleted();
+
+    expect(await OnboardingService.hasAcceptedCurrentTerms(), isFalse);
+    expect(await ConsentService.hasPendingWithdrawal(), isFalse, reason: 'the server recorded it with the deletion');
+    expect(await OnboardingFlow.firstScreen(isLoggedIn: false), isA<TermsScreen>());
+
+    await OnboardingService.acceptTerms();
+    expect(await OnboardingFlow.firstScreen(isLoggedIn: false), isA<QuickSetupScreen>());
+  });
+
   test('the old bundled consent (terms only) is asked again; each version and 18+ count', () async {
     // v4 users accepted with one "Agree & Continue": no privacy version, no 18+ record
     SharedPreferences.setMockInitialValues({'devi_terms_version': TermsContent.version});

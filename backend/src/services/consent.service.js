@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { supabase } from '../config/supabase.js';
 import { blindIndex } from '../utils/encryption.js';
 import { canonicalPhone, isValidGuestId } from '../utils/phone.js';
@@ -97,6 +98,46 @@ export const createConsentLog = ({ db = supabase } = {}) => ({
     } catch (err) {
       console.error('🚨 [CONSENT] Could not store a consent record:', err.message);
       return { ok: false, reason: 'ERROR' };
+    }
+  },
+
+  /**
+   * Delete my data / Delete account also withdraws the consent: the person is leaving DEVI, and
+   * must not have to agree again just to withdraw. Called after the data is deleted, so user_id
+   * is null (the users row is gone; rows of a deleted account have a null user_id anyway).
+   * Withdraws the versions last accepted. Nothing is stored when there is no acceptance, or the
+   * last record is already a withdrawal. Returns { ok, withdrawn }; never throws.
+   */
+  async withdrawOnDeletion(subject, { platform = null } = {}) {
+    try {
+      const { data, error } = await db
+        .from(TABLE)
+        .select('action, terms_version, privacy_version')
+        .eq('subject_hash', subject.subject_hash)
+        .order('created_at', { ascending: false })
+        .limit(1);
+      if (error) {
+        if (MISSING.has(error.code)) return { ok: true, withdrawn: false };
+        console.error('🚨 [CONSENT] Could not read consent before deletion:', error.message);
+        return { ok: false, withdrawn: false };
+      }
+      const last = data?.[0];
+      if (!last || last.action !== 'accept') return { ok: true, withdrawn: false };
+
+      const out = await this.record({ ...subject, user_id: null }, {
+        event_id: crypto.randomUUID(),
+        action: 'withdraw',
+        terms_version: last.terms_version,
+        privacy_version: last.privacy_version,
+        age_confirmed: false,
+        client_accepted_at: null,
+        platform: PLATFORMS.has(platform) ? platform : null,
+        app_version: null,
+      });
+      return { ok: out.ok, withdrawn: out.ok };
+    } catch (err) {
+      console.error('🚨 [CONSENT] Could not withdraw consent on deletion:', err.message);
+      return { ok: false, withdrawn: false };
     }
   },
 });

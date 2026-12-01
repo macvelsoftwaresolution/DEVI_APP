@@ -128,3 +128,41 @@ test('POST /consent: 201 for a guest and a signed-in user, 400 bad body, 401 nob
     server.close();
   }
 });
+
+// Delete my data / Delete account also withdraws the consent (the person is leaving DEVI)
+const deletionDb = (last) => {
+  const rows = [];
+  const db = {
+    from: () => ({
+      select: () => ({ eq: () => ({ order: () => ({ limit: async () => ({ data: last ? [last] : [], error: null }) }) }) }),
+      insert: async (row) => { rows.push(row); return { error: null }; },
+    }),
+  };
+  return { db, rows };
+};
+
+test('deletion withdraws the versions last accepted, with no user_id', async () => {
+  const { db, rows } = deletionDb({ action: 'accept', terms_version: 'v5', privacy_version: 'v5' });
+  const subject = consentSubject({ user: { id: 'u1', phone: '+919876543210' } });
+  const out = await createConsentLog({ db }).withdrawOnDeletion(subject);
+  assert.deepEqual(out, { ok: true, withdrawn: true });
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].action, 'withdraw');
+  assert.equal(rows[0].user_id, null);
+  assert.equal(rows[0].subject_hash, subject.subject_hash);
+  assert.equal(rows[0].terms_version, 'v5');
+  assert.equal(rows[0].privacy_version, 'v5');
+  assert.equal(rows[0].age_confirmed, false);
+  assert.match(rows[0].event_id, /^[0-9a-f-]{36}$/);
+});
+
+test('deletion stores nothing when there was no acceptance or it was already withdrawn', async () => {
+  const subject = consentSubject({ guestId: GUEST });
+  for (const last of [null, { action: 'withdraw', terms_version: 'v5', privacy_version: 'v5' }]) {
+    const { db, rows } = deletionDb(last);
+    assert.deepEqual(await createConsentLog({ db }).withdrawOnDeletion(subject), { ok: true, withdrawn: false });
+    assert.equal(rows.length, 0);
+  }
+  const down = createConsentLog({ db: { from: () => { throw new Error('network'); } } });
+  assert.deepEqual(await down.withdrawOnDeletion(subject), { ok: false, withdrawn: false });
+});

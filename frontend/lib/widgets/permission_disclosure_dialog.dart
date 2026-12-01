@@ -124,7 +124,7 @@ class PermissionDisclosurePoints extends StatelessWidget {
           ),
         _Point(
           icon: Icons.call_rounded,
-          text: 'If there is no internet, your first guardian gets a call from your phone.',
+          text: 'Phone calls are made only when you tap a Call button in DEVI.',
         ),
         _Point(
           icon: Icons.contacts_rounded,

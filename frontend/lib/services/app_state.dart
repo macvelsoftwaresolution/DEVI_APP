@@ -269,7 +269,8 @@ class AppState extends ChangeNotifier {
   }
 
   /// After the account was deleted on the server: signs out and also forgets the guardians,
-  /// setup name and guest alerts kept on this phone. The accepted terms stay.
+  /// setup name and guest alerts kept on this phone. The consent is cleared separately
+  /// (ConsentService.clearAfterDeletion), and quick setup is asked again.
   Future<void> clearAfterAccountDeleted() async {
     try {
       final prefs = await SharedPreferences.getInstance();

@@ -63,11 +63,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       case 'accepted':
         return ('Accepted', const Color(0xFF15803D));
       case 'waiting':
-        return ('Waiting for them to accept on WhatsApp', const Color(0xFFB45309));
+        return ('Waiting for reply', const Color(0xFFB45309));
       case 'declined':
-        return ('Did not accept. Gets no SOS. Remove and choose someone else.', AppColors.emergencyRed);
+        return ('Declined. Gets no SOS.', AppColors.emergencyRed);
       case 'stopped':
-        return ('Stopped DEVI alerts. Gets no SOS. Remove and choose someone else.', AppColors.emergencyRed);
+        return ('Stopped alerts. Gets no SOS.', AppColors.emergencyRed);
       default:
         return null;
     }
@@ -79,7 +79,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           behavior: SnackBarBehavior.floating,
-          content: Text('You can add up to ${AppState.maxGuardians} guardians only'),
+          content: Text('You can add up to ${AppState.maxGuardians} guardians.'),
           duration: Duration(seconds: 2),
         ),
       );
@@ -98,7 +98,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     // One who declined or stopped gets no SOS anyway, so they can always be removed.
     final notAgreed = index < _appState.rawGuardians.length && _appState.rawGuardians[index].notAgreed;
     if (_appState.rawGuardians.length <= 1 && !notAgreed) {
-      _showSnack('You need at least one guardian for SOS. Add another guardian first, then remove $name.');
+      _showSnack('Add another guardian before removing $name.');
       return;
     }
     showDialog(
@@ -106,8 +106,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Remove Guardian?'),
-        content: Text('Are you sure you want to remove $name from your emergency contacts?'),
+        title: const Text('Remove guardian?'),
+        content: Text('$name will no longer get your SOS.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
@@ -135,8 +135,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Sign Out'),
-        content: const Text('Are you sure you want to log out?'),
+        title: const Text('Sign out?'),
+        content: const Text('You can sign in again anytime.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
@@ -184,7 +184,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   /// deleted by this: that is Delete account.
   Future<void> _onWithdrawConsent() async {
     if (_appState.isEmergencyActive) {
-      _showSnack('Your SOS is still active. Mark yourself safe first, then withdraw consent.');
+      _showSnack('Mark yourself safe first.');
       return;
     }
     final isGuest = _appState.isGuest;
@@ -195,10 +195,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('Withdraw consent?'),
         content: Text(
-          'DEVI needs your consent to the Terms of Use and Privacy Policy to send an SOS. '
-          'If you withdraw it, SOS will not work on this phone until you agree again.\n\n'
-          'Your withdrawal is recorded. ${isGuest ? 'Your guest data is' : 'Your account, guardians and SOS history are'} '
-          'not deleted by this. ${isGuest ? 'To delete it, use Delete my data.' : 'To delete them, use Delete account.'}',
+          'SOS will not work on this phone until you agree again.\n\n'
+          'Your data is not deleted. To delete it, use ${isGuest ? 'Delete my data' : 'Delete account'}.',
         ),
         actions: [
           TextButton(
@@ -228,15 +226,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
       SnackBar(
         behavior: SnackBarBehavior.floating,
         content: Text(recorded
-            ? 'Consent withdrawn. Agree again to use DEVI.'
-            : 'Consent withdrawn on this phone. It will be recorded when you are back online.'),
+            ? 'Consent withdrawn.'
+            : 'Consent withdrawn. It will be saved when you are online.'),
       ),
     );
   }
 
   /// A guest deletes their own data (Phase D): confirm, then the server deletes their guardians,
-  /// SOS history and evidence. No code: the guest ID on this phone is the proof. Then DEVI starts
-  /// fresh, as on a new install.
+  /// SOS history and evidence, and records the consent as withdrawn. No code: the guest ID on this
+  /// phone is the proof. Then DEVI starts fresh, as on a new install: consent first.
   Future<void> _onDeleteGuestData() async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -245,9 +243,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('Delete my data?'),
         content: const Text(
-          'This permanently deletes your guardians and your SOS history, on this phone and on '
-          'our server. It cannot be undone.\n\n'
-          'Your guardians will stop getting your SOS until you set DEVI up again.',
+          'This deletes your guardians and SOS history, and withdraws your consent. '
+          'This cannot be undone.\n\n'
+          'Some records, such as your consent record, may be kept where the law requires. '
+          'See our Privacy Policy.',
         ),
         actions: [
           TextButton(
@@ -274,6 +273,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       return;
     }
 
+    await ConsentService.clearAfterDeletion();
     await AppState.instance.clearAfterAccountDeleted();
     final next = await OnboardingFlow.firstScreen(isLoggedIn: false);
     if (!mounted) return;
@@ -282,7 +282,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     messenger.showSnackBar(
       const SnackBar(
         behavior: SnackBarBehavior.floating,
-        content: Text('Your guest data has been deleted.'),
+        content: Text('Your data is deleted and your consent is withdrawn.'),
       ),
     );
   }
@@ -298,9 +298,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('Delete account?'),
         content: const Text(
-          'This permanently deletes your profile, your guardians and your SOS history. '
-          'It cannot be undone.\n\n'
-          'We will send a code to your number on WhatsApp to confirm it is you.',
+          'This deletes your account, guardians and SOS history, and withdraws your consent. '
+          'This cannot be undone.\n\n'
+          'Some records, such as your consent record, may be kept where the law requires. '
+          'See our Privacy Policy.\n\n'
+          'We will send a code on WhatsApp to confirm.',
         ),
         actions: [
           TextButton(
@@ -338,16 +340,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
     if (deleted != true || !mounted) return;
 
+    // The server recorded the consent as withdrawn with the deletion: start again from consent
+    await ConsentService.clearAfterDeletion();
     await AppState.instance.clearAfterAccountDeleted();
+    final next = await OnboardingFlow.firstScreen(isLoggedIn: false);
     if (!mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (context) => const LoginScreen()),
-      (route) => false,
-    );
-    ScaffoldMessenger.of(context).showSnackBar(
+    final messenger = ScaffoldMessenger.of(context);
+    OnboardingFlow.replaceWith(context, next);
+    messenger.showSnackBar(
       const SnackBar(
         behavior: SnackBarBehavior.floating,
-        content: Text('Your DEVI account and its data have been deleted.'),
+        content: Text('Your account is deleted and your consent is withdrawn.'),
       ),
     );
   }
@@ -754,8 +757,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         border: Border.all(color: const Color(0xFFFCA5A5)),
                       ),
                       child: Text(
-                        'None of your guardians will get your SOS. Add someone who agrees to be your guardian'
-                        '${isGuest ? ' (sign in first)' : ''}.',
+                        'No guardian will get your SOS. ${isGuest ? 'Sign in and add' : 'Add'} someone who agrees.',
                         style: const TextStyle(fontSize: 13, height: 1.35, fontWeight: FontWeight.w700, color: Color(0xFF7F1D1D)),
                       ),
                     ),
@@ -783,7 +785,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ),
                           const SizedBox(height: 4),
                           const Text(
-                            'Add emergency contacts to receive instant WhatsApp & GPS alerts.',
+                            'Add a guardian. They get your SOS alerts.',
                             textAlign: TextAlign.center,
                             style: TextStyle(fontSize: 12, color: AppColors.textMuted),
                           ),

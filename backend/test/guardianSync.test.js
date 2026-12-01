@@ -215,7 +215,7 @@ test('PUT /profile refuses a guardian who declined, by name, before saving anyth
     assert.equal(refused.status, 400);
     const body = await refused.json();
     assert.equal(body.code, 'GUARDIAN_DECLINED');
-    assert.match(body.message, /^Ravi chose not to be your guardian/);
+    assert.match(body.message, /^Ravi declined/);
     assert.equal(saved.length, 0);
 
     assert.equal((await put([{ name: 'Amma', phone: AMMA }])).status, 200);

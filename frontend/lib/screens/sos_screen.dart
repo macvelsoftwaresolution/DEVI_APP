@@ -291,8 +291,8 @@ class _SosScreenState extends State<SosScreen>
           ),
           content: const Text(
             kEvidenceRecordingEnabled
-                ? 'This will finish the emergency evidence, close your alert and stop the calls to your guardians.'
-                : 'This will close your alert and stop the calls and messages to your guardians.',
+                ? 'This ends your alert, stops the recording and stops the calls to your guardians.'
+                : 'This ends your alert and stops the calls to your guardians.',
             style: TextStyle(fontSize: 13, color: Color(0xFF475569), height: 1.4),
           ),
           actionsPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -466,8 +466,6 @@ class _SosScreenState extends State<SosScreen>
 
       final isGuestMode = _appState.isGuest;
       final guardiansList = _appState.guardians;
-      final primaryGuardian = guardiansList.isNotEmpty ? guardiansList.first : null;
-      final primaryPhone = primaryGuardian?.phone ?? '';
 
       // 2. Fetch current GPS location honestly with accuracy & timestamp
       final locResult = await LocationService.getCurrentLocation();
@@ -520,13 +518,8 @@ class _SosScreenState extends State<SosScreen>
         SosBackground.schedule();
       }
 
-      // 5. Emergency Auto-Call: only when the server was not reached (it uses the SIM, not internet).
-      // A delivered alert gets the server's IVR call; a call from this phone too would show as busy.
-      if (delivered) {
-        debugPrint('📞 [SOS CALL] Alert delivered: guardians are called by the server. Skipping phone call.');
-      } else if (primaryPhone.isNotEmpty) {
-        await SmsService.makePhoneCall(primaryPhone);
-      }
+      // 5. No automatic call from this phone: guardians are called by the server once the alert
+      // reaches it. Offline, the warning on screen offers a Call button the user taps themselves.
 
       // 6. Hide the app (go to home screen) so the SOS is not visible on screen.
       // The call is launched first because Android blocks starting activities from the background.
@@ -607,18 +600,20 @@ class _SosScreenState extends State<SosScreen>
 
       final notAgreed = notAgreedNames.isEmpty
           ? ''
-          : '${notAgreedNames.join(', ')} ${notAgreedNames.length == 1 ? 'has' : 'have'} not agreed to be your guardian, so DEVI did not alert them.';
+          : '${notAgreedNames.join(', ')} did not agree to be your guardian.';
       onlyNotAgreed = notAgreedNames.isNotEmpty && failedNames.isEmpty;
 
       if (onlyNotAgreed) {
         problem = whatsapp['status'] == 'NONE_SENT'
-            ? '$notAgreed Call for help now, and choose another guardian in Settings.'
-            : '$notAgreed Call them directly, or choose another guardian in Settings.';
+            ? '$notAgreed Nobody was alerted. Call 112 or someone you trust now.'
+            : '$notAgreed Call them now.';
       } else if (whatsapp['status'] == 'NONE_SENT' && notAgreedNames.isEmpty) {
-        problem = 'Your alert was saved, but the WhatsApp message could not be sent to anyone. Call for help now.';
+        problem = _appState.guardians.isEmpty
+            ? 'No guardian added. Nobody was alerted. Call 112 or someone you trust now.'
+            : 'Message not sent to anyone. Call 112 or someone you trust now.';
       } else {
         problem = [
-          'WhatsApp message did not reach ${failedNames.join(', ')}. Call them directly.',
+          'Message did not reach ${failedNames.join(', ')}. Call them now.',
           if (notAgreed.isNotEmpty) notAgreed,
         ].join(' ');
       }
@@ -703,7 +698,7 @@ class _SosScreenState extends State<SosScreen>
           ScaffoldMessenger.of(context).hideCurrentSnackBar();
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Alert sent. Your guardians have been notified.', style: TextStyle(fontWeight: FontWeight.w700)),
+              content: Text('Alert sent to your guardians.', style: TextStyle(fontWeight: FontWeight.w700)),
               backgroundColor: Color(0xFF059669),
               behavior: SnackBarBehavior.floating,
               duration: Duration(seconds: 4),
@@ -736,8 +731,8 @@ class _SosScreenState extends State<SosScreen>
     final icon = _sosDeliveryPending ? Icons.wifi_off_rounded : Icons.sms_failed_rounded;
     final message = _sosDeliveryPending
         ? (_sosRetryAttempt == 0
-            ? 'No internet connection. We will keep trying automatically. Call for help now.'
-            : 'Still trying to send (attempt $_sosRetryAttempt). Call for help now.')
+            ? 'No internet. Your alert is not sent yet. We keep trying. Call 112 now.'
+            : 'Still not sent (try $_sosRetryAttempt). Call 112 now.')
         : (_whatsappProblem ?? '');
 
     return Container(
