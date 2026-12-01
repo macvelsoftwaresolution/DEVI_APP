@@ -277,6 +277,8 @@ class AppState extends ChangeNotifier {
         await _secureStorage.delete(key: key);
         await prefs.remove(key);
       }
+      // The next start asks for name + guardian again (quick setup)
+      await OnboardingService.clearSetupDone();
     } catch (e) {
       debugPrint('Error clearing local data after account deletion: $e');
     }

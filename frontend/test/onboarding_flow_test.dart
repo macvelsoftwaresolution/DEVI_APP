@@ -216,6 +216,17 @@ void main() {
     expect(await OnboardingFlow.firstScreen(isLoggedIn: true), isA<TermsScreen>());
   });
 
+  test('after Delete my data / Delete account, quick setup (name + guardian) is asked again', () async {
+    SharedPreferences.setMockInitialValues({'devi_guest_id': 'GUEST_${'A' * 32}'});
+    await OnboardingService.acceptTerms();
+    await OnboardingService.markSetupDone();
+
+    await AppState.instance.clearAfterAccountDeleted();
+
+    expect(await OnboardingService.isSetupDone(), isFalse);
+    expect(await OnboardingFlow.firstScreen(isLoggedIn: false), isA<QuickSetupScreen>());
+  });
+
   test('the old bundled consent (terms only) is asked again; each version and 18+ count', () async {
     // v4 users accepted with one "Agree & Continue": no privacy version, no 18+ record
     SharedPreferences.setMockInitialValues({'devi_terms_version': TermsContent.version});

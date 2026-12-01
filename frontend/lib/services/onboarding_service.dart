@@ -101,6 +101,13 @@ class OnboardingService {
     await prefs.setBool(_keySetupDone, true);
   }
 
+  /// Data or account deleted: the next start is a new user again, so quick setup (name + guardian)
+  /// is shown again. Without this a new guest reaches SOS with no guardian.
+  static Future<void> clearSetupDone() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_keySetupDone);
+  }
+
   /// Guest tapped "Later" on the sign in prompt after an SOS: ask once more on the next app open
   static Future<void> setSignInReminder() async {
     final prefs = await SharedPreferences.getInstance();

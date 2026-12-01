@@ -4,7 +4,8 @@ import { MapPin, Navigation, Clock, ShieldCheck, ShieldAlert } from 'lucide-reac
 import { apiUrl } from '../config/api';
 
 // Guardian link from the WhatsApp alert (/track/:alertId?k=<view key>).
-// Shows where the SOS was pressed (no live tracking); the link expires 24h after the alert is resolved.
+// Shows where the SOS was pressed (no live tracking), also after "I'm safe" (in case someone else
+// pressed it on a stolen phone); the link expires 24h after the alert is resolved.
 // Status from the API: ACTIVE, SAFE (the user pressed "I'm safe") or CLOSED (shown like an alert, never as safe).
 
 // While the alert is active the page checks again, so "I'm safe" reaches the guardian without a refresh
@@ -172,16 +173,17 @@ export default function TrackPage() {
           </>
         )}
 
-        {state === 'ok' && isSafe && (
-          <Message
-            icon={<ShieldCheck size={44} color="var(--green)" />}
-            title="Marked SAFE"
-            text={`They pressed "I'm safe" in the DEVI app${alert.safeAt ? ` at ${formatTime(alert.safeAt)}` : ''}. If you are not sure they are safe, call them directly.`}
-          />
-        )}
-
-        {state === 'ok' && alert && !isSafe && (
+        {state === 'ok' && alert && (
           <>
+            {isSafe ? (
+              <div style={{ marginBottom: '18px' }}>
+                <Message
+                  icon={<ShieldCheck size={44} color="var(--green)" />}
+                  title="Marked SAFE"
+                  text={`They pressed "I'm safe" in the DEVI app${alert.safeAt ? ` at ${formatTime(alert.safeAt)}` : ''}. If you are not sure they are safe, call them directly.`}
+                />
+              </div>
+            ) : (
             <div style={{ textAlign: 'center', marginBottom: '18px' }}>
               <span
                 style={{
@@ -201,6 +203,7 @@ export default function TrackPage() {
                 SOS location
               </h1>
             </div>
+            )}
 
             <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', marginBottom: '10px' }}>
               <MapPin size={18} color="var(--red)" style={{ flexShrink: 0, marginTop: '2px' }} />
@@ -222,7 +225,9 @@ export default function TrackPage() {
                 marginBottom: '16px',
               }}
             >
-              This is where the SOS was pressed. It is not a live location: they may have moved since then.
+              {isSafe
+                ? 'This is where the SOS was pressed, before they marked safe. It is not a live location.'
+                : 'This is where the SOS was pressed. It is not a live location: they may have moved since then.'}
             </p>
 
             {mapsUrl ? (
