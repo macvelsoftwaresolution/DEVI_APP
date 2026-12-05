@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "130584563316",
+    "project_id": "deviwomensafetyapp",
+    "storage_bucket": "deviwomensafetyapp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:130584563316:android:99cdfe2d823575518f4b21",
+        "android_client_info": {
+          "package_name": "com.macvelsoftware.devi"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBD_Ih0Ksjxa8kHkknpVV4b9sSNxQXi96k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
+

@@ -6,6 +6,7 @@ import 'screens/profile_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/sos_screen.dart';
 import 'screens/splash_screen.dart';
+import 'services/analytics_service.dart';
 import 'services/sos_background.dart';
 import 'theme/app_theme.dart';
 
@@ -13,6 +14,8 @@ void main() {
   WidgetsFlutterBinding.ensureInitialized();
   // Background sending of an SOS that did not get through (L9). Not awaited: start-up stays fast.
   SosBackground.init();
+  // Firebase Analytics (OFF by default until Privacy Policy + Data Safety are updated). Not awaited.
+  AnalyticsService.init();
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
