@@ -23,7 +23,7 @@ Everything below describes what the DEVI app and server actually do today, as ch
 
 1. **Retention periods.** Every period in Part 2, section 7 is marked [LAWYER]. The current system settings are given next to each so you can see what happens today.
 2. **Guardians before they accept.** A guardian receives an invitation on WhatsApp and can accept, decline or stop. Until they answer, a real SOS still reaches them (so that a user is never left with nobody). A guardian who declines, stops, or does not answer in 7 days gets no SOS. Please confirm this is acceptable, and on what legal basis we process the guardian's number before they answer.
-3. **Guardian invitations are switched off in production right now** (server setting). While they are off, new guardians get no invitation and stay "waiting", and still receive SOS alerts. Part 3 assumes invitations are switched on. Please advise whether DEVI may go live with them off.
+3. **Guardian invitations** go to every guardian a user adds. Part 3 describes the flow.
 4. **Guests.** Guest SOS works without any sign-in. Guest guardians must have Indian (+91) numbers. A guest is identified only by a random ID stored on their phone.
 5. **Where data is stored.** Database: Supabase, Mumbai region. Application server: Hostinger, India (as noted in your 26 Nov report). Meta (WhatsApp), Google Maps and the call providers (Plivo, Twilio) may process data outside India. OpenStreetMap Nominatim and BigDataCloud are no longer used: place names now come from Google only.
 5a. **Retention (your report, Issue 6).** Your report recommends security logs for 1 year, and keeping delivery evidence (WhatsApp message IDs, call logs, "press 1" confirmations) for 2 years because of the consumer complaint period. The table in Part 2, section 7 is left for you to fill in with the final periods.
@@ -33,6 +33,7 @@ Everything below describes what the DEVI app and server actually do today, as ch
 6. **Grievance Officer.** DPDP requires a named contact. [Name, designation, email, phone.]
 7. **Deleting data also withdraws consent.** Delete my data (guest) and Delete account (registered) now also withdraw consent. The consent record and a record of the deletion are kept as proof. Withdrawing consent alone does not delete data.
 8. **Phone call permission.** The app asks for phone call permission. It is used only when the user taps a "Call" button inside DEVI (for example "Call Ravi" when an alert could not be sent). DEVI no longer places any call automatically from the user's phone. The old Privacy Policy says it does; this draft removes that.
+8a. **App usage analytics (Firebase Analytics).** DEVI uses Firebase Analytics. Covered in Part 2 below. Please confirm whether agreeing to the Privacy Policy is enough, or whether users need a separate on/off choice for analytics.
 9. **Camera and microphone.** Evidence recording (video and audio) exists in the code but is switched off and the permissions are removed from the app. If it is switched on later (planned "Phase 2"), the Terms, the Privacy Policy and the consent screen must change, and users must agree again.
 10. **Governing law and courts.** [Confirm: laws of India, courts at ___.]
 11. **Company details.** Macvel Software Solutions Private Limited, State Bank Colony, Ragland Nursery and Primary School, Satchiyapuram, Sivakasi, Tamil Nadu 626124, India. Email admin@macvelsoftware.com. [Confirm CIN and registered office if different.]
@@ -144,7 +145,7 @@ This Privacy Policy explains what personal data DEVI collects, why, who it is sh
 - Your SOS goes only to the guardians you add. There is no control room, and we do not send it to the police.
 - DEVI does not use your camera or microphone.
 - Your contact list never leaves your phone.
-- We do not sell your data, show ads, or use analytics or advertising trackers.
+- We do not sell your data or show ads, and we use no advertising trackers. We use Google Firebase Analytics to understand how the app is used; it never receives your SOS location, your guardians or your contact details.
 
 ### 1. Data we collect
 
@@ -162,6 +163,7 @@ This Privacy Policy explains what personal data DEVI collects, why, who it is sh
 | Consent records: which Terms and Privacy Policy versions you accepted or withdrew, and when | When you agree or withdraw | Proof of your consent, as the law requires |
 | Sign-in codes (stored in a protected form) | When you request a code | To check the code you enter |
 | Technical data: IP address, time of requests, app version, phone type (Android) | When the app talks to our server | Security, preventing misuse, fixing problems |
+| App usage data (Firebase Analytics): a random app instance ID, phone model, Android version, app version, language, approximate country/region/city worked out from the IP address, and usage events (first open, sessions, time spent, app updates and removal) | While you use the app | To count users, understand how the app is used, and find problems on particular phones or versions. Never includes your SOS location, name, number, address or guardians |
 
 **About your guardians:**
 
@@ -220,6 +222,7 @@ We do not use your data for advertising or profiling, and we do not sell it.
 | Meta (WhatsApp Business Platform) | Sends SOS messages, guardian invitations, "I am safe" messages and sign-in codes | Mobile numbers, names, message contents |
 | Plivo and/or Twilio | Automated SOS calls | Guardian numbers, your name and location in the call |
 | Google Maps Platform | Shows the location on a map, and turns coordinates into a place name | Location coordinates |
+| Google Firebase Analytics | App usage analytics | App usage data listed in section 1. No advertising ID; ad personalisation and Google signals off |
 
 Some providers may process data outside India. [LAWYER: cross-border transfer wording.]
 
@@ -254,6 +257,7 @@ No system is completely secure. If a personal data breach affects you, we will i
 | Deletion records (who asked, when) | [LAWYER] | Kept |
 | Admin access logs | [LAWYER] | 365 days (never under 180) |
 | Server technical logs | [LAWYER] | [confirm] |
+| App usage analytics (held by Google) | [LAWYER] | Google setting: 2 or 14 months [confirm] |
 | Backups | [LAWYER] | [confirm] |
 
 Records needed for a police investigation or legal case ("legal hold") are kept only while needed, then deleted.
@@ -283,7 +287,7 @@ Under the Digital Personal Data Protection Act, 2023 and its Rules, you can:
 
 Contact us (section 12). We will reply within [LAWYER: period].
 
-**Guardians** can stop at any time: open the link in the invitation and tap "Stop being a guardian", or reply STOP to DEVI's WhatsApp message. They can also contact us to use the rights above.
+**Guardians** can stop at any time: reply STOP to DEVI's WhatsApp message, or, after accepting, open the link in the invitation and tap "Stop being a guardian". They can also contact us to use the rights above.
 
 ### 10. Children
 
@@ -352,7 +356,7 @@ Two changes from the live page: it now says guardians also get a message when th
 > Your name and mobile number as {user name} saved them (encrypted), your answer here and its time, and whether messages and calls reached you. Until you answer, a real SOS from {user name} may still reach you.
 >
 > **You can stop at any time**
-> Open this link again and tap "Stop being a guardian", or reply STOP to DEVI's WhatsApp message.
+> Don't want any more requests? Reply STOP to DEVI's WhatsApp message. After you accept, you can also stop on this page.
 >
 > This request expires on {date}.
 >
@@ -360,7 +364,6 @@ Two changes from the live page: it now says guardians also get a message when th
 >
 > [Accept, I will be a guardian]
 > [Decline]
-> [Never ask me again for this person]
 
 **After Accept:**
 
@@ -374,7 +377,7 @@ Two changes from the live page: it now says guardians also get a message when th
 > **You declined**
 > You will not be their guardian. They may ask you again later; you can always decline.
 
-**After "Never ask me again" or "Stop being a guardian":**
+**After "Stop being a guardian" (or a STOP reply on WhatsApp):**
 
 Confirmation first:
 > Stop for good? You will get no alerts from this person, and they cannot add you again.
@@ -401,7 +404,7 @@ Then:
 > No one at DEVI watches SOS alerts. In danger, call 112 (emergency) or 181 (women's helpline) yourself, as well as pressing SOS.
 >
 > - Only when you press SOS, your name and your location at that moment go to your guardians by WhatsApp and an automated call.
-> - No tracking. DEVI does not use your camera or microphone.
+> - No location tracking. DEVI does not use your camera or microphone.
 > - Add only people who have agreed to be your guardians.
 > - We never sell your data. The full Terms of Use and Privacy Policy are linked below.
 >
@@ -419,7 +422,7 @@ Then:
 > - Phone calls are made only when you tap a Call button in DEVI.
 > - Contacts are read only to help you pick a guardian. They stay on your phone and are never uploaded.
 >
-> Nothing is collected when SOS is not active.
+> Your location is not read when SOS is not active.
 > [Not now] [Continue]
 
 ### 4C. SOS WhatsApp message to guardians (template `devi_agent_welcome`)

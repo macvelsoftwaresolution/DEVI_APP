@@ -34,7 +34,7 @@ class TermsContent {
   static const List<String> keyPoints = [
     'Only when you press SOS, your name and your location at that moment go to your guardians '
         'by WhatsApp and an automated call.',
-    'No tracking. DEVI does not use your camera or microphone.',
+    'No location tracking. DEVI does not use your camera or microphone.',
     'Add only people who have agreed to be your guardians.',
     'We never sell your data. The full Terms of Use and Privacy Policy are linked below.',
   ];

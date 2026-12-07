@@ -287,7 +287,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 2),
                 const Text(
-                  'Upload your photo so you can be recognized in an alert',
+                  'Optional. Your photo stays on this phone only',
                   style: TextStyle(
                     fontSize: 11,
                     color: AppColors.textMuted,
@@ -1087,7 +1087,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             SizedBox(width: 5),
                             Flexible(
                               child: Text(
-                                'Helps you be recognized in an alert',
+                                'Stays on this phone only',
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w500,

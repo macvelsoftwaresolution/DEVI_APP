@@ -53,7 +53,7 @@
   }
 
   function setBusy(busy) {
-    ['accept-btn', 'decline-btn', 'stop-btn', 'stop-active-btn'].forEach(function (id) { $(id).disabled = busy; });
+    ['accept-btn', 'decline-btn', 'stop-active-btn'].forEach(function (id) { $(id).disabled = busy; });
   }
 
   function respond(action) {
@@ -82,7 +82,6 @@
 
   $('accept-btn').addEventListener('click', function () { respond('accept'); });
   $('decline-btn').addEventListener('click', function () { respond('decline'); });
-  $('stop-btn').addEventListener('click', confirmStop);
   $('stop-active-btn').addEventListener('click', confirmStop);
 
   if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) {

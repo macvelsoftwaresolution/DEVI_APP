@@ -30,7 +30,7 @@ Future<bool> showPermissionDisclosureDialog(BuildContext context) async {
             PermissionDisclosurePoints(),
             SizedBox(height: 6),
             Text(
-              'Nothing is collected when SOS is not active.',
+              'Your location is not read when SOS is not active.',
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textDark, height: 1.4),
             ),
           ],
