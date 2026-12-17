@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:devi/config/features.dart';
 import 'package:devi/legal/terms_content.dart';
 import 'package:devi/screens/login_screen.dart';
 import 'package:devi/screens/onboarding/onboarding_flow.dart';
@@ -395,6 +396,14 @@ void main() {
     expect(find.text('UPDATED TERMS'), findsOneWidget);
     await tickAllConsents(tester);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('first-run consent screen shows no "STEP 1 OF 2" label while guest mode is off', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: TermsScreen(isLoggedIn: false)));
+    await tester.pumpAndSettle();
+    expect(find.text('Terms & Privacy'), findsOneWidget);
+    expect(find.text('STEP 1 OF 2'), kGuestModeEnabled ? findsOneWidget : findsNothing);
+    expect(find.text('UPDATED TERMS'), findsNothing);
   });
 
   testWidgets('the Terms and Privacy links open the public pages and do not tick the boxes', (tester) async {

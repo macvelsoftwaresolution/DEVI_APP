@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../config/features.dart';
 import '../../legal/terms_content.dart';
 import '../../services/consent_service.dart';
 import '../../services/onboarding_service.dart';
@@ -65,7 +66,9 @@ class _TermsScreenState extends State<TermsScreen> {
   @override
   Widget build(BuildContext context) {
     return OnboardingScaffold(
-      step: widget.isLoggedIn ? 'UPDATED TERMS' : 'STEP 1 OF 2',
+      // With guest mode off there is no step 2 (quick setup): the Sign In screen comes next,
+      // so "STEP 1 OF 2" would be wrong. The label is hidden then.
+      step: widget.isLoggedIn ? 'UPDATED TERMS' : (kGuestModeEnabled ? 'STEP 1 OF 2' : null),
       title: 'Terms & Privacy',
       subtitle: 'Please read how DEVI keeps you safe and what it shares in an emergency.',
       // Only Continue stays fixed; the notice and the three checkboxes scroll together

@@ -48,7 +48,8 @@ class OnboardingFlow {
 
 /// Shared page frame for the onboarding screens
 class OnboardingScaffold extends StatelessWidget {
-  final String step;
+  /// Small label above the title; null hides it (and its gap)
+  final String? step;
   final String title;
   final String? subtitle;
   final Widget child;
@@ -56,7 +57,7 @@ class OnboardingScaffold extends StatelessWidget {
 
   const OnboardingScaffold({
     super.key,
-    required this.step,
+    this.step,
     required this.title,
     this.subtitle,
     required this.child,
@@ -76,16 +77,18 @@ class OnboardingScaffold extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    step,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.6,
-                      color: Color(0xFFE53E5B),
+                  if (step != null) ...[
+                    Text(
+                      step!,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.6,
+                        color: Color(0xFFE53E5B),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 6),
+                    const SizedBox(height: 6),
+                  ],
                   Text(
                     title,
                     style: const TextStyle(
