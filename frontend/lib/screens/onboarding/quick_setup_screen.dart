@@ -237,6 +237,8 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
       guardian: GuardianModel(name: guardianName, phone: guardianPhone!),
     );
     await OnboardingService.markSetupDone();
+    // A new guest is not asked to sign in right away: the periodic reminder starts from now
+    await OnboardingService.markSignInAsked();
     // Straight to the SOS screen as a guest: no sign in stands between the user and Instant SOS
     AppState.instance.setGuestMode(true);
     if (!mounted) return;

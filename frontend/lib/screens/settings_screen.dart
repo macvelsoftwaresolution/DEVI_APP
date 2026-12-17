@@ -63,7 +63,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       case 'accepted':
         return ('Accepted', const Color(0xFF15803D));
       case 'waiting':
-        return ('Waiting for reply', const Color(0xFFB45309));
+        // A pending guardian still gets the SOS (Terms 5.4): say so, or users fear they are unprotected
+        return ('Waiting for reply. Still gets your SOS.', const Color(0xFFB45309));
       case 'declined':
         return ('Declined. Gets no SOS.', AppColors.emergencyRed);
       case 'stopped':

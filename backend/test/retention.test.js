@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createRetention, retentionDays, sosDays, guestDays, auditDays } from '../src/services/retention.service.js';
+import { createRetention, retentionDays, sosDays, guestDays, auditDays, consentDays } from '../src/services/retention.service.js';
 import { defaultChecks } from '../src/services/health.service.js';
 
 // S5: old data is deleted once a day, in batches, by db/retention.sql.
@@ -119,4 +119,62 @@ test('health: retention warns when it is missing, failing or late, never fails',
   const fresh = await healthOf(status({ at, ok: true }, 365), at + 60_000);
   assert.equal(fresh.status, 'ok');
   assert.match(fresh.detail, /SOS kept 365 days/);
+});
+
+// Privacy Policy 12.1(f): consent and deletion records go 3 years after the withdrawal or deletion
+test('consent records: 1095 days by default, never sooner, 0 turns it off', () => {
+  assert.equal(consentDays({}), 1095);
+  assert.equal(consentDays({ RETENTION_CONSENT_DAYS: '2000' }), 2000);
+  assert.equal(consentDays({ RETENTION_CONSENT_DAYS: '30' }), 1095);
+  assert.equal(consentDays({ RETENTION_CONSENT_DAYS: '0' }), 0);
+  assert.equal(consentDays({ RETENTION_CONSENT_DAYS: 'x' }), 1095);
+});
+
+const consentRouted = (answers) => {
+  const calls = [];
+  return {
+    calls,
+    rpc: async (name, args) => {
+      calls.push({ name, args });
+      if (name === 'run_consent_retention') return answers.length ? answers.shift() : { data: { consent: 0, deletionLog: 0 }, error: null };
+      if (name === 'run_audit_retention') return { data: { adminAudit: 0 }, error: null };
+      return { data: { queueArchive: 0, whatsappStatuses: 0, otpCodes: 0, sendPlans: 0, sos: 0 }, error: null };
+    },
+  };
+};
+
+test('consent records are deleted in batches with the consent days', async () => {
+  const db = consentRouted([{ data: { consent: 5000, deletionLog: 2 }, error: null }, { data: { consent: 4, deletionLog: 0 }, error: null }]);
+  const r = createRetention({ db, env: {} });
+  assert.equal((await r.run()).ok, true);
+  const calls = db.calls.filter((c) => c.name === 'run_consent_retention');
+  assert.equal(calls.length, 3);
+  assert.deepEqual(calls[0].args, { p_days: 1095, p_batch: 5000 });
+  assert.deepEqual(r.status().last.consent, { ok: true, consent: 5004, deletionLog: 2 });
+  assert.equal(r.status().days.consent_days, 1095);
+});
+
+test('consent retention off at 0: the function is not called', async () => {
+  const db = consentRouted([]);
+  const r = createRetention({ db, env: { RETENTION_CONSENT_DAYS: '0' } });
+  await r.run();
+  assert.equal(db.calls.filter((c) => c.name === 'run_consent_retention').length, 0);
+  assert.deepEqual(r.status().last.consent, { ok: true, off: true });
+});
+
+test('consent function not run yet: the rest still counts as ok, health warns', async () => {
+  const db = consentRouted([{ data: null, error: { code: 'PGRST202', message: 'Could not find the function' } }]);
+  const r = createRetention({ db, env: {} });
+  assert.equal((await r.run()).ok, true);
+  assert.equal(r.status().last.consent.missing, true);
+  const h = await healthOf(r);
+  assert.equal(h.status, 'warn');
+  assert.match(h.detail, /run_consent_retention missing/);
+});
+
+test('health shows the real SOS period (RETENTION_SOS_DAYS)', async () => {
+  const r = createRetention({ db: consentRouted([]), env: { RETENTION_SOS_DAYS: '730' } });
+  r.runSos = async () => ({ ok: true });
+  await r.run();
+  assert.match((await healthOf(r)).detail, /SOS kept 730 days/);
 });

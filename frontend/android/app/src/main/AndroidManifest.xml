@@ -74,11 +74,11 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
-        <!-- Firebase Analytics is OFF by default until Privacy Policy and Play Store Data Safety are updated.
-             Set firebase_analytics_collection_enabled to true before building the release that turns it on. -->
+        <!-- Firebase Analytics is ON (Privacy Policy covers it). Play Store Data Safety must declare
+             analytics before this build is published. Advertising ID stays off (below). -->
         <meta-data
             android:name="firebase_analytics_collection_enabled"
-            android:value="false" />
+            android:value="true" />
         <meta-data
             android:name="google_analytics_adid_collection_enabled"
             android:value="false" />

@@ -16,6 +16,7 @@ class OnboardingService {
   static const String _keySetupDone = 'devi_quick_setup_done';
   static const String _keyDisclosureAccepted = 'devi_permission_disclosure_accepted';
   static const String _keySignInReminder = 'devi_sign_in_reminder';
+  static const String _keySignInLastAsked = 'devi_sign_in_last_asked';
 
   /// True only when the CURRENT Terms and Privacy Policy versions were both accepted and the
   /// user confirmed they are 18 or older. A new version of either is shown again.
@@ -130,5 +131,32 @@ class OnboardingService {
   static Future<void> clearSignInReminder() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_keySignInReminder);
+  }
+
+  /// How often a guest is asked again to sign in / sign up, on app open (never during an SOS)
+  static const Duration signInReminderInterval = Duration(days: 7);
+
+  /// True when a guest was never asked to sign in, or was last asked [signInReminderInterval] ago
+  static Future<bool> isPeriodicSignInReminderDue({DateTime? now}) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final last = DateTime.tryParse(prefs.getString(_keySignInLastAsked) ?? '');
+      if (last == null) return true;
+      return (now ?? DateTime.now()).toUtc().difference(last) >= signInReminderInterval;
+    } catch (e) {
+      debugPrint('Onboarding: could not read periodic sign in reminder: $e');
+      return false;
+    }
+  }
+
+  /// The sign in sheet was shown (after an SOS or as the periodic reminder): the next periodic
+  /// ask is [signInReminderInterval] from now
+  static Future<void> markSignInAsked({DateTime? now}) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_keySignInLastAsked, (now ?? DateTime.now()).toUtc().toIso8601String());
+    } catch (e) {
+      debugPrint('Onboarding: could not save periodic sign in reminder: $e');
+    }
   }
 }

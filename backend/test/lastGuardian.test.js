@@ -28,7 +28,7 @@ test('saving no guardians is refused for a signed-in user; one guardian is saved
 
     const empty = await put([]);
     assert.equal(empty.status, 400);
-    assert.match((await empty.json()).message, /at least one guardian/);
+    assert.match((await empty.json()).message, /Add another guardian first/);
     assert.equal(saved.length, 0);
 
     assert.equal((await put([{ name: 'Amma', phone: '+919876543211' }])).status, 200);

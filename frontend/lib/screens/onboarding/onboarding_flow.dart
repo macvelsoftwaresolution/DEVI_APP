@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../config/features.dart';
 import '../../services/app_state.dart';
 import '../../services/onboarding_service.dart';
 import '../login_screen.dart';
@@ -21,6 +22,11 @@ class OnboardingFlow {
 
   static Future<Widget> afterTerms({required bool isLoggedIn}) async {
     if (isLoggedIn) return const SosScreen();
+    if (!kGuestModeEnabled) {
+      // Guest mode off for new installs: sign in / sign up. A guest from an older version
+      // keeps their session and goes to SOS, so the update never stands between them and SOS.
+      return AppState.instance.isGuest ? const SosScreen() : const LoginScreen();
+    }
     if (!await OnboardingService.isSetupDone()) return const QuickSetupScreen();
     // Guest session from an earlier launch (cleared on sign out, which shows sign in instead)
     if (AppState.instance.isGuest) return const SosScreen();

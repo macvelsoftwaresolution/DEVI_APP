@@ -10,7 +10,8 @@
 --
 -- Append-only: rows cannot be changed or deleted (trigger below). The one change allowed is
 -- user_id becoming null when the account is deleted (ON DELETE SET NULL), so account deletion
--- still works. How long rows are kept is a legal decision (retention schedule, Phase D).
+-- still works. Rows are deleted 3 years after the withdrawal or deletion, only by
+-- run_consent_retention (db/consent-retention.sql), which the trigger lets through.
 --
 -- Run once in Supabase Dashboard → SQL Editor (production and development), BEFORE deploying the
 -- backend that uses it. Safe to run more than once. Until it is run, POST /api/consent answers 503
@@ -53,6 +54,9 @@ begin
      and new.user_id is null
      and (to_jsonb(new) - 'user_id') = (to_jsonb(old) - 'user_id') then
     return new; -- account deleted: only the link to the users row is cleared
+  end if;
+  if tg_op = 'DELETE' and current_setting('devi.consent_retention', true) = 'on' then
+    return old; -- retention: 3 years after the withdrawal or deletion (db/consent-retention.sql)
   end if;
   raise exception 'consent_log is append-only (% not allowed)', tg_op;
 end;

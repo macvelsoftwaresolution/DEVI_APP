@@ -100,7 +100,9 @@ class _TermsScreenState extends State<TermsScreen> {
                     _KeyPoint(icon: _keyPointIcons[i % _keyPointIcons.length], text: TermsContent.keyPoints[i]),
                   const SizedBox(height: 6),
                   Text(
-                    '${TermsContent.company} · Last updated ${TermsContent.lastUpdated}'
+                    // No date here: the effective and last-update dates are on the Terms and Privacy
+                    // pages, which can be updated without an app release
+                    '${TermsContent.company}'
                     '${TermsContent.contactEmail.isNotEmpty ? ' · ${TermsContent.contactEmail}' : ''}',
                     style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
                   ),

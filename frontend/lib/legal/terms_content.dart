@@ -1,24 +1,26 @@
 /// Terms of Use & Privacy notice shown on first launch.
 ///
-/// DRAFT: this text must be reviewed by the company's legal advisor before release.
-/// When the text changes in a way users must re-accept, bump [version]: every user
-/// sees the terms screen again on their next launch.
+/// The binding texts are the legal advisor's final Terms of Service and Privacy Policy
+/// (docs/Devi Safety App - Terms of Service.docx, docs/Devi Safety App - Privacy Policy 2026.docx),
+/// published word for word at [termsUrl] and [privacyUrl]. When either changes in a way users must
+/// re-accept, bump [version] / [privacyVersion] here AND TERMS_VERSION / PRIVACY_VERSION in
+/// backend/src/config/legal.js: every user sees the consent screen again on their next launch.
 class TermsContent {
   TermsContent._();
 
   // v3: evidence recording (camera + microphone) removed until Phase 2
   // v4: no one at DEVI watches alerts; guardians are the ones who help; call 112 in danger
   // v5: separate consent (legal review, 26 Nov 2026): Terms, Privacy Policy and 18+ are three
-  //     checkboxes; the single "Agree & Continue" consent of v4 is asked again
-  static const String version = 'v5-draft';
+  //     checkboxes; the single "Agree & Continue" consent of v4 is asked again. Final text: the
+  //     legal advisor's Terms of Service (effective 6 December 2026, last update 15 December 2026)
+  static const String version = 'v5';
 
   /// Privacy Policy version, accepted with its own checkbox. Bump it when the policy at
   /// [privacyUrl] changes in a way users must re-accept (independent of the Terms [version]).
-  static const String privacyVersion = 'v5-draft';
-  static const String lastUpdated = 'November 2026';
+  static const String privacyVersion = 'v5';
   static const String company = 'Macvel Software Solutions Private Limited';
 
-  static const String contactEmail = 'admin@macvelsoftware.com';
+  static const String contactEmail = 'macvelsoftwaresolution@gmail.com';
 
   // Public pages on the web portal (web/public/terms, web/public/privacy, web/public/delete-account)
   static const String termsUrl = 'https://devi.macvelsoftware.com/terms/';
@@ -39,8 +41,9 @@ class TermsContent {
     'We never sell your data. The full Terms of Use and Privacy Policy are linked below.',
   ];
 
-  /// Full terms text. Shown in full on the public page [termsUrl] (web/public/terms); the consent
-  /// screen shows only [safetyTitle], [safetyBody] and [keyPoints].
+  /// Short plain-words version of the terms, kept for reference (not shown in the app). The binding
+  /// text is the final Terms of Service at [termsUrl]; the consent screen shows only [safetyTitle],
+  /// [safetyBody] and [keyPoints].
   static const List<TermsSection> sections = [
     TermsSection(
       'What DEVI does',

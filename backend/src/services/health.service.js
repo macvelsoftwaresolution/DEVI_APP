@@ -158,11 +158,14 @@ export const defaultChecks = ({ db = supabase, notify = sosNotify, offline = sos
   // A failing clean-up never stops an SOS, so it only warns
   async retention() {
     const { last, days } = retain.status();
-    const sos = days.p_sos_days ? `SOS kept ${days.p_sos_days} days` : 'SOS kept forever';
+    // sos_days: RETENTION_SOS_DAYS (the backend deletes SOS history; p_sos_days is always 0 now)
+    const sosKept = days.sos_days || days.p_sos_days;
+    const sos = sosKept ? `SOS kept ${sosKept} days` : 'SOS kept forever';
     if (!last) return ok(`not run yet since start (${sos})`);
     if (!last.ok) return warn(last.missing ? 'run_retention missing: run db/retention.sql' : `last run failed: ${last.error}`);
     if (now() - last.at > 26 * 60 * 60 * 1000) return warn('has not run for over a day');
     if (last.audit && !last.audit.ok) return warn(last.audit.missing ? 'run_audit_retention missing: run db/retention.sql' : `audit log clean-up failed: ${last.audit.error}`);
+    if (last.consent && !last.consent.ok) return warn(last.consent.missing ? 'run_consent_retention missing: run db/consent-retention.sql' : `consent records clean-up failed: ${last.consent.error}`);
     return ok(`last run ${Math.round((now() - last.at) / 60000)} min ago (${sos})`);
   },
 });

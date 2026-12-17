@@ -16,6 +16,9 @@ import { accountDeletion, removeEvidence } from './accountDeletion.service.js';
  *                                  are deleted like a guest's own "Delete my data" (Phase D)
  *   RETENTION_AUDIT_DAYS           admin audit log              default 365, never under 180
  *                                  (privacy policy: security logs kept at least 180 days, then deleted)
+ *   RETENTION_CONSENT_DAYS         consent and deletion records default 1095, never under 1095
+ *                                  (privacy policy 12.1(f): 3 years after the withdrawal or
+ *                                  deletion; db/consent-retention.sql). 0 = never deleted.
  *
  * WhatsApp statuses of SOS messages are delivery evidence: db/phase-d.sql keeps them as long as
  * their SOS, whatever RETENTION_WHATSAPP_STATUS_DAYS says.
@@ -57,6 +60,14 @@ const MAX_GUESTS_PER_RUN = 500;
 // Not 0 = forever: the privacy policy promises the audit log is deleted after 180+ days
 export const auditDays = (env = process.env) => Math.max(days(env, 'RETENTION_AUDIT_DAYS', 365) || 365, 180);
 
+// Privacy Policy 12.1(f): consent and deletion records are kept 3 years after the withdrawal or
+// deletion. Never sooner (they are our proof); 0 turns it off, for example during a legal matter.
+export const CONSENT_MIN_DAYS = 1095;
+export const consentDays = (env = process.env) => {
+  const d = days(env, 'RETENTION_CONSENT_DAYS', CONSENT_MIN_DAYS);
+  return d === 0 ? 0 : Math.max(d, CONSENT_MIN_DAYS);
+};
+
 const missingFn = (e) => ['PGRST202', '42883'].includes(e?.code);
 
 const KINDS = ['queueArchive', 'whatsappStatuses', 'otpCodes', 'sendPlans', 'sos'];
@@ -85,6 +96,7 @@ export const createRetention = ({ db = supabase, env = process.env, now = Date.n
         const sum = KINDS.reduce((s, k) => s + totals[k], 0);
         if (sum) console.log(`🧹 [RETENTION] Removed: ${KINDS.map((k) => `${k} ${totals[k]}`).join(', ')}`);
         last.audit = await service.runAudit();
+        last.consent = await service.runConsent();
         last.sosHistory = await service.runSos();
         last.guests = await service.runGuests();
         return { ok: true, totals, rounds: rounds + 1 };
@@ -113,6 +125,35 @@ export const createRetention = ({ db = supabase, env = process.env, now = Date.n
       } catch (e) {
         const missing = missingFn(e);
         console[missing ? 'warn' : 'error'](`${missing ? '⚠️' : '🚨'} [RETENTION] ${missing ? 'run_audit_retention missing: audit log is not trimmed. Run db/retention.sql.' : `Audit clean-up failed: ${e.message}`}`);
+        return { ok: false, missing, error: e.message };
+      }
+    },
+
+    /**
+     * Consent records and deletion records 3 years after the withdrawal or deletion
+     * (db/consent-retention.sql). Consent records of a person who still has an account are never
+     * deleted. A missing db function only warns, never stops the rest. Off at 0.
+     */
+    async runConsent() {
+      const d = consentDays(env);
+      if (!d) return { ok: true, off: true };
+      const args = { p_days: d, p_batch: BATCH };
+      const removed = { consent: 0, deletionLog: 0 };
+      try {
+        for (let r = 0; r < MAX_ROUNDS; r += 1) {
+          const { data, error } = await db.rpc('run_consent_retention', args);
+          if (error) throw Object.assign(new Error(error.message), { code: error.code });
+          const c = Number(data?.consent) || 0;
+          const l = Number(data?.deletionLog) || 0;
+          removed.consent += c;
+          removed.deletionLog += l;
+          if (!c && !l) break;
+        }
+        if (removed.consent || removed.deletionLog) console.log(`🧹 [RETENTION] Removed: consent records ${removed.consent}, deletion records ${removed.deletionLog}`);
+        return { ok: true, ...removed };
+      } catch (e) {
+        const missing = missingFn(e);
+        console[missing ? 'warn' : 'error'](`${missing ? '⚠️' : '🚨'} [RETENTION] ${missing ? 'run_consent_retention missing: consent and deletion records are not deleted. Run db/consent-retention.sql.' : `Consent records clean-up failed: ${e.message}`}`);
         return { ok: false, missing, error: e.message };
       }
     },
@@ -197,7 +238,7 @@ export const createRetention = ({ db = supabase, env = process.env, now = Date.n
 
     // For the health check
     status() {
-      return { last, days: { ...retentionDays(env), p_audit_days: auditDays(env), sos_days: sosDays(env), guest_days: guestDays(env) } };
+      return { last, days: { ...retentionDays(env), p_audit_days: auditDays(env), consent_days: consentDays(env), sos_days: sosDays(env), guest_days: guestDays(env) } };
     },
 
     start() {

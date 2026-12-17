@@ -81,10 +81,16 @@ class _SosScreenState extends State<SosScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _restoreSavedSos();
       await _ensureLocationOn();
-      // A guest who tapped "Later" after their last SOS is asked once more, never during an SOS
-      if (mounted && _appState.isGuest && !_isEmergencyActive &&
-          await OnboardingService.takeSignInReminder() && mounted) {
-        await showSignInPromptSheet(context, isReminder: true);
+      // A guest who tapped "Later" after their last SOS is asked once more; otherwise a guest
+      // is asked to sign in / sign up every 7 days on app open. Never during an SOS.
+      if (mounted && _appState.isGuest && !_isEmergencyActive) {
+        if (await OnboardingService.takeSignInReminder()) {
+          if (mounted) await showSignInPromptSheet(context, isReminder: true);
+        } else if (await OnboardingService.isPeriodicSignInReminderDue()) {
+          if (mounted && _appState.isGuest && !_isEmergencyActive) {
+            await showSignInPromptSheet(context, isPeriodic: true);
+          }
+        }
       }
     });
   }

@@ -9,6 +9,7 @@ import 'package:devi/screens/sos_screen.dart';
 import 'package:devi/services/app_state.dart';
 import 'package:devi/services/consent_service.dart';
 import 'package:devi/services/onboarding_service.dart';
+import 'package:devi/widgets/devi_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -39,7 +40,7 @@ void main() {
         .setMockMethodCallHandler(const MethodChannel('com.devi.app/sms'), (call) async => true);
   });
 
-  testWidgets('first run: terms → quick setup → SOS as a guest', (tester) async {
+  testWidgets('first run (guest mode off): terms → sign in / sign up, no Guest User button', (tester) async {
     tester.view.physicalSize = const Size(1440, 3200);
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
@@ -90,7 +91,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(await OnboardingService.hasAcceptedPermissionDisclosure(), isTrue);
 
-    // Step 2: quick setup — validation, then save
+    // Step 2: guest mode is off for new installs: sign in / sign up, no quick setup, no Instant SOS
+    expect(find.byType(QuickSetupScreen), findsNothing);
+    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(find.byType(GuestUserButton), findsNothing);
+    expect(find.text('OR'), findsNothing);
+    expect(find.text('Sign Up'), findsOneWidget);
+    expect(AppState.instance.isGuest, isFalse);
+    expect(await OnboardingService.hasAcceptedCurrentTerms(), isTrue);
+    expect(await OnboardingFlow.firstScreen(isLoggedIn: false), isA<LoginScreen>());
+  });
+
+  testWidgets('quick setup screen (kept for when guest mode is on): validation → SOS as a guest', (tester) async {
+    tester.view.physicalSize = const Size(1440, 3200);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    await OnboardingService.acceptTerms();
+    await tester.pumpWidget(const MaterialApp(home: QuickSetupScreen()));
+
     expect(find.byType(QuickSetupScreen), findsOneWidget);
     await tester.tap(find.text('Save & Continue'));
     await tester.pump();
@@ -127,7 +145,7 @@ void main() {
     expect(prefs.getString('devi_guest_guardians'), isNull);
     expect(AppState.instance.setupGuardians.single.phone, '+919876543210');
 
-    // Next launch goes straight to the SOS screen as a guest
+    // An existing guest is not affected by guest mode being off: next launch goes straight to SOS
     expect(await OnboardingFlow.firstScreen(isLoggedIn: false), isA<SosScreen>());
 
     // After sign out the guest session is gone: sign in is shown instead
@@ -141,7 +159,7 @@ void main() {
 
   testWidgets('"Already have an account?" opens sign in without Instant SOS', (tester) async {
     await OnboardingService.acceptTerms();
-    expect(await OnboardingFlow.firstScreen(isLoggedIn: false), isA<QuickSetupScreen>());
+    expect(await OnboardingFlow.firstScreen(isLoggedIn: false), isA<LoginScreen>());
 
     tester.view.physicalSize = const Size(1440, 3200);
     tester.view.devicePixelRatio = 2.75;
@@ -157,7 +175,7 @@ void main() {
     expect(await OnboardingService.isSetupDone(), isFalse);
   });
 
-  testWidgets('no permission is asked before Continue on the disclosure; Continue asks them, then quick setup', (tester) async {
+  testWidgets('no permission is asked before Continue on the disclosure; Continue asks them, then sign in', (tester) async {
     var permissionCalls = 0;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(const MethodChannel('com.devi.app/sms'), (call) async {
@@ -182,10 +200,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(permissionCalls, greaterThan(0), reason: 'the tap that accepts the disclosure asks for the permissions');
     expect(await OnboardingService.hasAcceptedPermissionDisclosure(), isTrue);
-    expect(find.byType(QuickSetupScreen), findsOneWidget);
+    expect(find.byType(LoginScreen), findsOneWidget);
   });
 
-  testWidgets('"Not now" on the disclosure asks no permission and still goes to quick setup', (tester) async {
+  testWidgets('"Not now" on the disclosure asks no permission and still goes to sign in', (tester) async {
     var permissionCalls = 0;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(const MethodChannel('com.devi.app/sms'), (call) async {
@@ -206,7 +224,7 @@ void main() {
     expect(permissionCalls, 0);
     expect(await OnboardingService.hasAcceptedPermissionDisclosure(), isFalse);
     expect(await OnboardingService.hasAcceptedCurrentTerms(), isTrue);
-    expect(find.byType(QuickSetupScreen), findsOneWidget);
+    expect(find.byType(LoginScreen), findsOneWidget);
   });
 
   test('logged-in users skip quick setup; a new terms version is asked again', () async {
@@ -216,7 +234,7 @@ void main() {
     expect(await OnboardingFlow.firstScreen(isLoggedIn: true), isA<TermsScreen>());
   });
 
-  test('after Delete my data / Delete account, quick setup (name + guardian) is asked again', () async {
+  test('after Delete my data / Delete account, sign in / sign up is shown (guest mode off)', () async {
     SharedPreferences.setMockInitialValues({'devi_guest_id': 'GUEST_${'A' * 32}'});
     await OnboardingService.acceptTerms();
     await OnboardingService.markSetupDone();
@@ -224,10 +242,10 @@ void main() {
     await AppState.instance.clearAfterAccountDeleted();
 
     expect(await OnboardingService.isSetupDone(), isFalse);
-    expect(await OnboardingFlow.firstScreen(isLoggedIn: false), isA<QuickSetupScreen>());
+    expect(await OnboardingFlow.firstScreen(isLoggedIn: false), isA<LoginScreen>());
   });
 
-  test('Delete my data / Delete account also clears consent: step 1 (consent), then step 2', () async {
+  test('Delete my data / Delete account also clears consent: step 1 (consent), then sign in', () async {
     SharedPreferences.setMockInitialValues({'devi_guest_id': 'GUEST_${'A' * 32}'});
     await OnboardingService.acceptTerms();
     await OnboardingService.markSetupDone();
@@ -240,7 +258,7 @@ void main() {
     expect(await OnboardingFlow.firstScreen(isLoggedIn: false), isA<TermsScreen>());
 
     await OnboardingService.acceptTerms();
-    expect(await OnboardingFlow.firstScreen(isLoggedIn: false), isA<QuickSetupScreen>());
+    expect(await OnboardingFlow.firstScreen(isLoggedIn: false), isA<LoginScreen>());
   });
 
   test('the old bundled consent (terms only) is asked again; each version and 18+ count', () async {
@@ -413,6 +431,55 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('devi_setup_name'), isNull, reason: 'plain copy removed');
     expect(prefs.getString('devi_guest_guardians'), isNull, reason: 'plain copy removed');
+  });
+
+  test('guest from an older version keeps Instant SOS after the update (guest mode off)', () async {
+    // Older version: quick setup done, guest session saved on the phone
+    SharedPreferences.setMockInitialValues({'devi_guest_id': 'GUEST_0123456789ABCDEF0123456789ABCDEF'});
+    await OnboardingService.acceptTerms();
+    await OnboardingService.markSetupDone();
+    await AppState.instance.checkAutoLogin();
+    expect(AppState.instance.isGuest, isTrue);
+    expect(await OnboardingFlow.firstScreen(isLoggedIn: false), isA<SosScreen>());
+
+    // Even a very old guest who never did quick setup is not sent to sign in
+    await OnboardingService.clearSetupDone();
+    expect(await OnboardingFlow.firstScreen(isLoggedIn: false), isA<SosScreen>());
+  });
+
+  test('periodic sign in reminder: due when never asked, then every 7 days', () async {
+    final start = DateTime.utc(2026, 12, 17, 10);
+    expect(await OnboardingService.isPeriodicSignInReminderDue(now: start), isTrue, reason: 'never asked');
+
+    await OnboardingService.markSignInAsked(now: start);
+    expect(await OnboardingService.isPeriodicSignInReminderDue(now: start), isFalse);
+    expect(await OnboardingService.isPeriodicSignInReminderDue(now: start.add(const Duration(days: 6, hours: 23))), isFalse);
+    expect(await OnboardingService.isPeriodicSignInReminderDue(now: start.add(const Duration(days: 7))), isTrue);
+
+    // Shown again: the next one is 7 days after that
+    await OnboardingService.markSignInAsked(now: start.add(const Duration(days: 8)));
+    expect(await OnboardingService.isPeriodicSignInReminderDue(now: start.add(const Duration(days: 10))), isFalse);
+    expect(await OnboardingService.isPeriodicSignInReminderDue(now: start.add(const Duration(days: 15))), isTrue);
+  });
+
+  testWidgets('a new guest from quick setup is not asked to sign in right away', (tester) async {
+    tester.view.physicalSize = const Size(1440, 3200);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    await OnboardingService.acceptTerms();
+    await tester.pumpWidget(const MaterialApp(home: QuickSetupScreen()));
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), 'Priya');
+    await tester.enterText(fields.at(1), '9876543210');
+    await tester.enterText(fields.at(2), 'Amma');
+    await tester.tap(find.text('Save & Continue'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byType(SosScreen), findsOneWidget);
+    expect(await OnboardingService.isPeriodicSignInReminderDue(), isFalse);
+    expect(find.text('Create your DEVI account'), findsNothing);
+    await tester.pump(const Duration(seconds: 21));
   });
 
   test('sign in reminder after "Later" is asked only once', () async {

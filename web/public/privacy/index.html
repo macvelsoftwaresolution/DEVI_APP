@@ -4,16 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DEVI Privacy Policy</title>
-<meta name="description" content="How the DEVI women safety app collects, uses and shares your data during an SOS.">
+<meta name="description" content="How the DEVI Safety app collects, uses, shares and deletes personal data of users and guardians.">
 <!--
-  Public privacy policy (Play Console → App content → Privacy policy URL: https://devi.macvelsoftware.com/privacy/).
-  Text from the legal review (November 2026). Keep in sync with the in-app terms: frontend/lib/legal/terms_content.dart
-  /delete-account/ links to #delete; keep that id on section 7.
+  Public Privacy Policy (Play Console → App content → Privacy policy URL: https://devi.macvelsoftware.com/privacy/).
+  Version v5. Text word for word from the final Word file "docs/Devi Safety App - Privacy Policy 2026.docx"
+  (generated from it: only layout, clause numbers and links are added). When the Word file changes,
+  update this page and bump TermsContent.privacyVersion (frontend/lib/legal/terms_content.dart) and
+  PRIVACY_VERSION (backend/src/config/legal.js) together.
+  /delete-account/ links to #delete: keep that id on "Deleting your data".
 -->
 <style>
   :root {
     --bg: #fbf7f0; --surface: #ffffff; --fg: #16192e; --muted: #5b5f6e; --line: #ece4d6;
-    --accent: #1b1e34; --accent-soft: #fbf3e0; --gold-ink: #8a5a00; --todo: #fff3bf;
+    --accent: #1b1e34; --accent-soft: #fbf3e0; --gold-ink: #8a5a00;
     color-scheme: light;
   }
   * { box-sizing: border-box; }
@@ -25,36 +28,43 @@
   header { max-width: 760px; margin: 0 auto; padding: 32px 0 20px; border-bottom: 1px solid var(--line); }
   .brand { color: var(--gold-ink); font-weight: 700; letter-spacing: .08em; font-size: 13px; text-transform: uppercase; }
   h1 { font-size: clamp(28px, 7vw, 40px); line-height: 1.15; margin: 6px 0 8px; }
-  h2 { font-size: clamp(19px, 4.6vw, 22px); line-height: 1.3; margin: 40px 0 10px; scroll-margin-top: 16px; }
-  h3 { font-size: 17px; margin: 24px 0 6px; }
-  h4 { font-size: 15px; margin: 16px 0 4px; }
-  p, li { max-width: 68ch; }
-  p { margin: 0 0 12px; }
-  ul, ol { padding-left: 22px; margin: 0 0 12px; }
-  li { margin: 6px 0; }
+  h2 { font-size: clamp(17px, 4.2vw, 20px); line-height: 1.35; letter-spacing: .02em; margin: 40px 0 12px; }
+  section, .clause, .anchor { scroll-margin-top: 16px; }
+  p { margin: 0 0 12px; overflow-wrap: anywhere; }
   a { color: var(--accent); overflow-wrap: anywhere; }
   .meta { color: var(--muted); font-size: 14px; }
-  .summary { background: var(--accent-soft); border-radius: 12px; padding: 16px 20px; margin: 20px 0; }
-  .summary ul { margin: 8px 0 0; }
+  .summary { background: var(--accent-soft); border-radius: 12px; padding: 16px 20px; margin: 24px 0 8px; }
+  .summary-title { font-weight: 700; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; color: var(--gold-ink); }
+
+  /* Clauses: number in its own column so wrapped lines line up */
+  .clause { margin: 0 0 14px; padding-left: 3.2em; position: relative; }
+  .clause > p:first-child .num { position: absolute; left: 0; font-weight: 700; color: var(--gold-ink); }
+  .subhead { font-weight: 700; margin: 12px 0 6px; }
+  ol.alpha { list-style: none; padding: 0; margin: 0 0 12px; }
+  ol.alpha li { display: grid; grid-template-columns: 2.2em minmax(0, 1fr); margin: 6px 0; }
+  ol.alpha li p { margin: 6px 0 0; }
+  ol.alpha .mark { color: var(--muted); }
 
   /* Contents: a box above the text; a sticky column beside it on wide screens */
   .toc details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
   .toc summary { cursor: pointer; font-weight: 700; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
-  .toc ol { margin: 10px 0 2px; padding-left: 22px; font-size: 15px; }
-  .toc li { margin: 4px 0; }
+  .toc-list { margin: 10px 0 2px; padding-left: 0; list-style: none; font-size: 14px; }
+  .toc-list li { margin: 4px 0; }
   .toc a { color: var(--fg); text-decoration: none; }
   .toc a:hover { color: var(--gold-ink); text-decoration: underline; }
   .toc { max-width: 760px; margin: 24px auto 0; }
   @media (min-width: 1080px) {
-    .layout { display: grid; grid-template-columns: 240px minmax(0, 760px); grid-template-areas: "toc head" "toc main";
+    .layout { display: grid; grid-template-columns: 260px minmax(0, 760px); grid-template-areas: "toc head" "toc main";
               column-gap: 48px; justify-content: center; }
     header { grid-area: head; margin: 0; }
-    main { grid-area: main; }
+    main { grid-area: main; margin: 0; }
     .toc { grid-area: toc; position: sticky; top: 24px; align-self: start; margin: 40px 0 0;
            max-height: calc(100vh - 48px); overflow-y: auto; }
     .toc details { border: 0; background: none; padding: 0; }
-    .toc ol { font-size: 14px; }
-    main { margin: 0; }
+  }
+  @media (max-width: 640px) {
+    .clause { padding-left: 0; }
+    .clause > p:first-child .num { position: static; margin-right: 4px; }
   }
 
   /* Tables: rows on wide screens, one card per row on phones */
@@ -64,6 +74,7 @@
   th { font-size: 13px; color: var(--muted); font-weight: 600; background: var(--bg); }
   tr:last-child td { border-bottom: 0; }
   td:first-child { font-weight: 600; }
+  td a[href^="mailto:"] { white-space: nowrap; }
   @media (max-width: 640px) {
     thead { display: none; }
     table, tbody, tr, td { display: block; width: 100%; }
@@ -73,19 +84,15 @@
     td + td { margin-top: 8px; }
     td::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 600;
                  letter-spacing: .03em; text-transform: uppercase; color: var(--muted); }
-    td:first-child { font-size: 16px; }
-    td:first-child::before { display: none; }
   }
 
-  mark.todo { background: var(--todo); color: inherit; padding: 0 4px; border-radius: 4px; }
   footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
-
   .to-top { position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); width: 44px; height: 44px;
             display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: #fff;
             text-decoration: none; font-size: 20px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
   @media (min-width: 1080px) { .to-top { display: none; } }
   @media print {
-    .toc, .to-top { display: none; }
+    .toc, .to-top, .topbar { display: none; }
     .layout { display: block; max-width: none; }
     body { background: #fff; color: #000; }
   }
@@ -105,299 +112,321 @@
   <header>
     <div class="brand">DEVI Safety · Women safety app</div>
     <h1>Privacy Policy</h1>
-    <p class="meta">Last updated: November 2026 · Applies to the DEVI Android application and associated DEVI web services.</p>
+    <p class="meta">Effective date: 6TH DECEMBER 2026 · Last update: 15TH DECEMBER 2026<br>Operator: MACVEL SOFTWARE SOLUTIONS PVT.LTD, SIVAKASI, TAMIL NADU, INDIA</p>
   </header>
   <nav class="toc" aria-label="Contents">
     <details open>
       <summary>Contents</summary>
-      <ol><li><a href="#collect">Information We Collect</a></li><li><a href="#use">How We Use Your Information</a></li><li><a href="#sharing">Who Can Access Your Information</a></li><li><a href="#consent">User Consent and Permissions</a></li><li><a href="#security">How We Protect Your Information</a></li><li><a href="#retention">How Long We Keep Your Information</a></li><li><a href="#delete">Account and Data Deletion</a></li><li><a href="#rights">Your Privacy Rights</a></li><li><a href="#children">Children’s Privacy</a></li><li><a href="#disclaimer">Emergency Service Disclaimer</a></li><li><a href="#contact">Contact Information and Grievance Redressal</a></li><li><a href="#changes">Changes to This Privacy Policy</a></li></ol>
+      <ol class="toc-list">
+        <li><a href="#summary">Summary (for users and guardians)</a></li>
+        <li><a href="#part-0">BINDING AGREEMENT AND ACCEPTANCE</a></li>
+        <li><a href="#clause-1">1. DEFINITIONS AND RELATIONSHIP WITH THE TERMS</a></li>
+        <li><a href="#clause-2">2. WHO WE ARE AND THE LAW THAT APPLIES</a></li>
+        <li><a href="#clause-3">3. WHOSE DATA WE HOLD</a></li>
+        <li><a href="#clause-4">4. WHAT WE COLLECT</a></li>
+        <li><a href="#clause-5">5. WHY WE USE DATA AND ON WHAT BASIS</a></li>
+        <li><a href="#clause-6">6. GUARDIAN DATA BEFORE THE GUARDIAN ANSWERS</a></li>
+        <li><a href="#clause-7">7. PROFILE PHOTO</a></li>
+        <li><a href="#clause-8">8. LOCATION</a></li>
+        <li><a href="#clause-9">9. WHO RECEIVES DATA</a></li>
+        <li><a href="#clause-10">10. TRANSFER OUTSIDE INDIA</a></li>
+        <li><a href="#clause-11">11. ANALYTICS (GOOGLE FIREBASE)</a></li>
+        <li><a href="#clause-12">12. HOW LONG WE KEEP DATA</a></li>
+        <li><a href="#clause-13">13. DELETING YOUR DATA</a></li>
+        <li><a href="#clause-14">14. YOUR RIGHTS</a></li>
+        <li><a href="#clause-15">15. SECURITY</a></li>
+        <li><a href="#clause-16">16. DATA BREACH</a></li>
+        <li><a href="#clause-17">17. GRIEVANCE OFFICER</a></li>
+        <li><a href="#clause-18">18. CHILDREN AND MISUSE</a></li>
+        <li><a href="#clause-19">19. CHANGES TO THIS POLICY</a></li>
+        <li><a href="#clause-20">20. GOVERNING LAW AND JURISDICTION</a></li>
+        <li><a href="#clause-21">21. CONTACT</a></li>
+      </ol>
     </details>
   </nav>
 <main>
-
-  <p>DEVI is a personal safety application developed and operated by <strong>Macvel Software Solutions Private Limited</strong> (“we”, “us” or “our”).</p>
-  <p>DEVI helps users notify their trusted guardians during emergencies. When you press the SOS button, DEVI captures your current location and sends an emergency alert to the guardians you have registered.</p>
-  <p>This Privacy Policy explains what personal information we collect, how we use it, who we share it with, how we protect it and how you can exercise control over your information.</p>
-  <p>We are committed to protecting your privacy and handling your personal information responsibly.</p>
-
-  <div class="summary">
-    <strong>At a glance</strong>
-    <ul>
-      <li>Your location is accessed <strong>only when you trigger an SOS alert</strong>.</li>
-      <li>DEVI does <strong>not</strong> continuously track your location or access it in the background.</li>
-      <li>DEVI does <strong>not</strong> use your camera or microphone and does not record video or audio.</li>
-      <li>SOS alerts are sent <strong>exclusively to the guardians you have registered</strong>.</li>
-      <li>DEVI does not operate a control room, and no SOS alerts are sent to any control room.</li>
-      <li>We do <strong>not</strong> sell your personal information or use it for advertising.</li>
-      <li>We do <strong>not</strong> use advertising trackers or analytics tools.</li>
-    </ul>
+  <div class="summary" id="summary">
+    <p class="summary-title">Summary (for users and guardians)</p>
+    <p>DEVI Safety is a personal safety app. To send an alert, it needs very little: your name, the mobile numbers of the people you trust, and your location at the single moment you press SOS. We collect nothing more than that to make the alert work.</p>
+    <p>We do not track you in the background. We do not record audio, video or photos. We do not read your contact list. If you add a profile photo, it stays on your phone and is never uploaded. We do not sell data and we show no ads.</p>
+    <p>A Guardian does not need the App. A Guardian is asked on WhatsApp to accept or decline, and can stop for good at any time. You can delete your data from inside the App, and the App will confirm on the screen when it is done.</p>
+    <p>If something goes wrong with your data, write to our Grievance Officer. We will answer within fifteen (15) days.</p>
+    <p>This summary is only for easy reading. The full Policy below applies. It is part of the Terms of Service and Conditions of Use of the App (the “Terms”), and the two must be read together.</p>
   </div>
 
-  <h2 id="collect">1. Information We Collect</h2>
-  <p>We collect only the information necessary to provide DEVI’s safety and emergency notification services.</p>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Information</th><th>When We Collect It</th><th>Why We Collect It</th></tr></thead>
-      <tbody>
-        <tr><td data-label="Information">Name and mobile number</td><td data-label="When We Collect It">During registration or first-time setup</td><td data-label="Why We Collect It">To identify you and include your details in emergency alerts</td></tr>
-        <tr><td data-label="Information">Sign-in verification codes (OTP)</td><td data-label="When We Collect It">During registration, sign-in or account deletion</td><td data-label="Why We Collect It">To verify your identity</td></tr>
-        <tr><td data-label="Information">Address (optional)</td><td data-label="When We Collect It">When you add it to your profile</td><td data-label="Why We Collect It">To provide additional information that may help responders</td></tr>
-        <tr><td data-label="Information">Guardian names and mobile numbers</td><td data-label="When We Collect It">When you add guardians</td><td data-label="Why We Collect It">To send SOS notifications and automated emergency calls</td></tr>
-        <tr><td data-label="Information">Precise GPS location, accuracy and timestamp</td><td data-label="When We Collect It">When you trigger SOS</td><td data-label="Why We Collect It">To share your emergency location with your guardians</td></tr>
-        <tr><td data-label="Information">SOS history</td><td data-label="When We Collect It">When you trigger SOS</td><td data-label="Why We Collect It">To allow you to review previous emergency alerts</td></tr>
-        <tr><td data-label="Information">Guest ID</td><td data-label="When We Collect It">When you use Instant SOS without creating an account</td><td data-label="Why We Collect It">To associate guest SOS alerts and guardian information without requiring a registered account</td></tr>
-        <tr><td data-label="Information">Technical information, such as IP address and request timestamps</td><td data-label="When We Collect It">When the application communicates with our servers</td><td data-label="Why We Collect It">To maintain security, prevent misuse and troubleshoot technical issues</td></tr>
-      </tbody>
-    </table>
-  </div>
+<section id="part-0">
+<h2>BINDING AGREEMENT AND ACCEPTANCE</h2>
+<p><strong>Acceptance by the User:</strong> A User accepts this Policy by ticking the Privacy Policy checkbox on the consent screen and pressing Continue. The server records the version accepted and the exact time.</p>
+<p><strong>Acceptance by the Guardian:</strong> A Guardian accepts this Policy, together with the Terms, by tapping “Accept, I will be a guardian” on the Guardian Page.</p>
+<p><strong>If You Do Not Agree:</strong> Please do not install or use the App, and do not accept any Guardian request. A person who has been named as a Guardian but has not yet accepted is not bound by this Policy until the person accepts, but <a href="#clause-6">Clause 6</a> explains how that person’s data is handled in the meantime.</p>
+</section>
 
-  <h3>Information Stored Locally on Your Device</h3>
-  <p>Certain information may be stored locally on your phone, including:</p>
-  <ul>
-    <li>First-time application setup information.</li>
-    <li>Guest guardian details.</li>
-    <li>The date and time you accepted the Terms and Conditions and Privacy Policy.</li>
-  </ul>
-  <p>This information is stored on your device and is not necessarily transmitted to our servers.</p>
+<section id="clause-1">
+<h2>1. DEFINITIONS AND RELATIONSHIP WITH THE TERMS</h2>
+<div class="clause" id="clause-1-1"><p><span class="num">1.1</span> <strong>Same Meanings:</strong> Words such as “App”, “DEVI”, “Company”, “User”, “Guest User”, “Registered User”, “Guardian”, “Guardian Request”, “Guardian Page” and “SOS Alert” have the same meaning as in the Terms.</p>
+</div>
+<div class="clause" id="clause-1-2"><p><span class="num">1.2</span> <strong>“Personal Data”:</strong> “Personal Data” means any data about an individual who can be identified by or in relation to that data, such as a name, a mobile number, an address or a location.</p>
+</div>
+<div class="clause" id="clause-1-3"><p><span class="num">1.3</span> <strong>“Processing”:</strong> “Processing” means any operation on Personal Data, including collecting, storing, using, sharing and deleting it.</p>
+</div>
+<div class="clause" id="clause-1-4"><p><span class="num">1.4</span> <strong>Order of Priority:</strong> If this Policy and the Terms differ on how Personal Data is handled, this Policy applies for that point.</p>
+</div>
+</section>
 
-  <h3>SOS Notifications and Automated Voice Calls</h3>
-  <p>When you trigger SOS, our server processes your emergency alert and initiates the following communication with your registered guardians:</p>
-  <ol>
-    <li>A WhatsApp message containing your name, alert time and a Google Maps link showing the location where you triggered SOS.</li>
-    <li>An automated voice call to each guardian. The call communicates your name and the location of the emergency and asks the guardian to press 1 to confirm receipt.</li>
-  </ol>
-  <p>We retain the guardian’s confirmation status (whether the guardian pressed 1). We do not record or store the voice call.</p>
-  <p>If our server cannot be reached, DEVI attempts to call your first registered guardian directly using your phone’s SIM-based calling facility, subject to device and network availability.</p>
-  <p>This fallback call is initiated from your device. We do not record or receive the audio of this call.</p>
-  <p>DEVI does not send SOS calls or notifications to a control room or any internal emergency response centre.</p>
-  <div class="summary">
-    <strong>Important:</strong> DEVI can notify only the guardians you have added. If you have not configured any guardians, DEVI cannot send an SOS notification to a guardian. In an emergency, contact the appropriate emergency services directly.
-  </div>
+<section id="clause-2">
+<h2>2. WHO WE ARE AND THE LAW THAT APPLIES</h2>
+<div class="clause" id="clause-2-1"><p><span class="num">2.1</span> <strong>The Company:</strong> Macvel Software Solutions Private Limited, Sivakasi, Tamil Nadu, India, decides why and how Personal Data is processed in the App. For the purposes of the Digital Personal Data Protection Act, 2023 and the Rules made under it (together, the “DPDP Law”), the Company is the Data Fiduciary.</p>
+</div>
+<div class="clause" id="clause-2-2"><p><span class="num">2.2</span> <strong>Applicable Law:</strong> The Company shall comply with the DPDP Law and the Information Technology Act, 2000 and the Rules under it, as each is in force from time to time.</p>
+</div>
+<div class="clause" id="clause-2-3"><p><span class="num">2.3</span> <strong>Service Providers:</strong> The providers named in <a href="#clause-9">Clause 9</a> process data on the Company’s behalf under written terms. The Company remains responsible for that data.</p>
+</div>
+</section>
 
-  <h3>Permissions Requested by the Application</h3>
-  <h4>Location Permission</h4>
-  <p>DEVI requests location permission to obtain your current GPS location when you trigger an SOS alert. Your location is not continuously tracked, and DEVI does not access it in the background.</p>
-  <h4>Phone Call Permission</h4>
-  <p>This permission enables DEVI to initiate a call to your first registered guardian using your phone’s SIM when our server cannot be reached during an SOS event.</p>
-  <h4>Contacts Permission (Optional)</h4>
-  <p>DEVI may request access to your contacts to help you select guardians from your phone’s contact list.</p>
-  <p>Your contact list is accessed locally on your device. Only the guardian information you select is transmitted to our server.</p>
-  <p>You can deny this permission and manually enter a guardian’s name and mobile number instead.</p>
+<section id="clause-3">
+<h2>3. WHOSE DATA WE HOLD</h2>
+<p>Three kinds of people have data in DEVI: (a) the User, who installs the App and agrees to the Terms; (b) the Guardian, who is added by the User and may not use the App at all; and (c) a visitor to <a href="https://devi.macvelsoftware.com/">devi.macvelsoftware.com</a>, whose technical data is recorded as set out in <a href="#clause-4-3">Clause 4.3</a>.</p>
+</section>
 
-  <h2 id="use">2. How We Use Your Information</h2>
-  <p>We use your personal information for the following purposes:</p>
-  <ul>
-    <li>To create and manage your DEVI account.</li>
-    <li>To authenticate your identity through mobile number verification.</li>
-    <li>To register and manage your trusted guardians.</li>
-    <li>To capture and share your location when you trigger SOS.</li>
-    <li>To send emergency WhatsApp messages to your guardians.</li>
-    <li>To initiate automated voice calls to your guardians.</li>
-    <li>To maintain your SOS history.</li>
-    <li>To provide guest access through Instant SOS.</li>
-    <li>To protect the application against unauthorised access, misuse and security threats.</li>
-    <li>To respond to legal obligations and lawful requests from authorities.</li>
-  </ul>
-  <p>We do not use your personal information for targeted advertising, behavioural profiling or selling to third parties.</p>
+<section id="clause-4">
+<h2>4. WHAT WE COLLECT</h2>
+<div class="clause" id="clause-4-1"><p><span class="num">4.1</span> <strong>About the User:</strong></p>
+<ol class="alpha">
+<li><span class="mark">(a)</span><div><strong>Name:</strong> We collect the User’s name at setup or in the profile, so that Guardians know who needs help. It is kept on the server in encrypted form and also on the phone.</div></li>
+<li><span class="mark">(b)</span><div><strong>Mobile Number:</strong> We collect the User’s mobile number only when the User chooses to register. We use it to identify the account and to send sign-in codes. On the server it is kept hashed and encrypted.</div></li>
+<li><span class="mark">(c)</span><div><strong>Address:</strong> The address is optional and is added only in the profile. It is there to help Guardians find the User, and it is kept on the server in encrypted form.</div></li>
+<li><span class="mark">(d)</span><div><strong>Profile Photo:</strong> The profile photo is optional. It is shown inside the App only and is kept on the phone only. It is never uploaded.</div></li>
+<li><span class="mark">(e)</span><div><strong>Guest ID:</strong> A Guest User is identified only by a random guest ID. We use it to link guest Guardians and alerts without an account, and it is kept on the phone and on the server.</div></li>
+<li><span class="mark">(f)</span><div><strong>Location:</strong> We collect the GPS location, its accuracy and the time only when SOS is pressed, so that Guardians can see where the User was. It is kept on the server with the SOS record.</div></li>
+<li><span class="mark">(g)</span><div><strong>Place Name:</strong> Right after an SOS, the location is turned into a readable place name for the Guardians. The place name is kept on the server in encrypted form.</div></li>
+<li><span class="mark">(h)</span><div><strong>SOS History:</strong> For each SOS we record the press time, the location, who was alerted, and the delivery and call results. We use this to send the alert, to show the User the history, and to look into problems. It is kept on the server.</div></li>
+<li><span class="mark">(i)</span><div><strong>Consent Records:</strong> On the consent screen and in Settings, we record which versions the User accepted or withdrew and when. This is our proof of consent. It is kept on the server and cannot be edited.</div></li>
+<li><span class="mark">(j)</span><div><strong>Deletion Records:</strong> When a User deletes data, we record that deletion was asked for and done. This is our proof of deletion, and it is kept on the server.</div></li>
+<li><span class="mark">(k)</span><div><strong>Sign-In Codes:</strong> When a Registered User asks for a code, we keep it only to check the code entered. It is stored on the server in hashed form.</div></li>
+</ol>
+</div>
+<div class="clause" id="clause-4-2"><p><span class="num">4.2</span> <strong>About the Guardian:</strong></p>
+<ol class="alpha">
+<li><span class="mark">(a)</span><div><strong>Name and Mobile Number:</strong> When the User adds a Guardian, we receive the Guardian’s name and mobile number exactly as the User typed or picked them. We use them to send the invitation and the SOS Alerts.</div></li>
+<li><span class="mark">(b)</span><div><strong>The Guardian’s Answer:</strong> When the Guardian answers, we record whether the answer is accepted, declined or stopped, and the time. We do this so that an SOS goes only to Guardians who have not said no.</div></li>
+<li><span class="mark">(c)</span><div><strong>Blocklist Entry:</strong> When a Guardian stops for good, we keep a blocklist entry. It makes sure that the same User cannot add that Guardian again.</div></li>
+<li><span class="mark">(d)</span><div><strong>Call Result:</strong> During an SOS, we record whether the Guardian pressed 1 on the call. This tells us and the User whether the alert was received.</div></li>
+<li><span class="mark">(e)</span><div><strong>WhatsApp Delivery Status:</strong> After each message, we record whether it was sent, delivered, read or failed, along with any error code. This tells us whether the message arrived. We do not store the text of the message.</div></li>
+</ol>
+</div>
+<div class="clause" id="clause-4-3"><p><span class="num">4.3</span> <strong>Technical Data:</strong> For each request to the server we record the IP address, request times, app version and device type, for security, abuse limits and fixing faults. Phone numbers are masked in these server logs.</p>
+</div>
+<div class="clause" id="clause-4-4"><p><span class="num">4.4</span> <strong>Kept Only on the Phone:</strong> An unsent SOS, until it is sent; the profile photo; and, where a Guardian is picked from contacts, that one name and number.</p>
+</div>
+<div class="clause" id="clause-4-5"><p><span class="num">4.5</span> <strong>What We Do Not Collect:</strong> background location; camera, microphone or any recording; SMS; call logs; any upload of the contact list; the advertising ID; and payment data. The App is free and has no in-app purchases.</p>
+</div>
+</section>
 
-  <h2 id="sharing">3. Who Can Access Your Information</h2>
-  <p>Your information may be accessed or shared with the following parties, strictly for the purposes described in this policy.</p>
+<section id="clause-5">
+<h2>5. WHY WE USE DATA AND ON WHAT BASIS</h2>
+<div class="clause" id="clause-5-1"><p><span class="num">5.1</span> <strong>Purposes:</strong> We use Personal Data only to: (a) send SOS Alerts and Guardian Requests; (b) show the User who was alerted and whether the alert got through; (c) keep proof of consent and of deletion; (d) keep the App secure and fix faults; (e) answer a request, complaint or legal notice; and (f) count users and find problems on particular phones or app versions, as set out in <a href="#clause-11">Clause 11</a>.</p>
+</div>
+<div class="clause" id="clause-5-2"><p><span class="num">5.2</span> <strong>Consent of the User:</strong> We process the User’s Personal Data on the User’s consent, given on the consent screen. The User may withdraw consent in Settings at any time. SOS then stops working on that phone until the User agrees again. Withdrawal does not delete data and does not affect what was done before it.</p>
+</div>
+<div class="clause" id="clause-5-3"><p><span class="num">5.3</span> <strong>Consent of the Guardian:</strong> We process the Guardian’s Personal Data on the Guardian’s consent, given by tapping “Accept, I will be a guardian”. The Guardian may withdraw it at any time under <a href="#clause-14-3">Clause 14.3</a>.</p>
+</div>
+<div class="clause" id="clause-5-4"><p><span class="num">5.4</span> <strong>No Other Use:</strong> We shall not use Personal Data for advertising, marketing, profiling, or any purpose that is not listed in this Policy.</p>
+</div>
+</section>
 
-  <h3>A. Your Registered Guardians</h3>
-  <p>Your registered guardians receive:</p>
-  <ul>
-    <li>Your name.</li>
-    <li>The time of the SOS alert.</li>
-    <li>A Google Maps link indicating your emergency location.</li>
-    <li>An automated voice call communicating your name and emergency location.</li>
-  </ul>
-  <p>Guardians do not receive continuous or live location updates.</p>
-  <p>Guardians are responsible for handling the information they receive appropriately. DEVI cannot control how recipients store, forward or otherwise use messages after delivery.</p>
+<section id="clause-6">
+<h2>6. GUARDIAN DATA BEFORE THE GUARDIAN ANSWERS</h2>
+<div class="clause" id="clause-6-1"><p><span class="num">6.1</span> <strong>Why This Happens:</strong> When a User adds a Guardian, the User gives us the Guardian’s name and mobile number. A real SOS cannot wait for a reply to an invitation. Therefore, until the Guardian declines, stops, or the request expires, a real SOS still reaches that Guardian by WhatsApp message and automated call, as stated in the Terms.</p>
+</div>
+<div class="clause" id="clause-6-2"><p><span class="num">6.2</span> <strong>What We Do in That Period:</strong> Before the Guardian answers, we use the Guardian’s name and mobile number only to: (a) send the invitation and one reminder after two (2) days; and (b) deliver a real SOS Alert. We do not send anything else. We rely on the User’s instruction and on the immediate safety purpose, to the extent the DPDP Law allows processing without consent for such purposes.</p>
+</div>
+<div class="clause" id="clause-6-3"><p><span class="num">6.3</span> <strong>When It Stops:</strong> An unanswered invitation expires after seven (7) days. After the Guardian declines, stops, or lets the request expire, no SOS Alert from that User is sent to the Guardian. If the Guardian declines, stops or lets it expire, the Guardian’s details are handled as set out in <a href="#clause-12">Clause 12</a>.</p>
+</div>
+</section>
 
-  <h3>B. Emergency Services and Law Enforcement</h3>
-  <p>We may share relevant information with police, emergency services or other authorised government authorities:</p>
-  <ul>
-    <li>When you or your guardians request emergency assistance and sharing is necessary to facilitate that assistance.</li>
-    <li>When disclosure is required by applicable law, court orders or lawful government requests.</li>
-  </ul>
-  <p>We do not automatically forward SOS alerts to police or emergency services.</p>
+<section id="clause-7">
+<h2>7. PROFILE PHOTO</h2>
+<div class="clause" id="clause-7-1"><p><span class="num">7.1</span> Adding a profile photo is optional.</p>
+</div>
+<div class="clause" id="clause-7-2"><p><span class="num">7.2</span> THE PROFILE PHOTO IS SAVED ONLY IN THE PHONE’S OWN MEMORY. IT IS NEVER UPLOADED TO THE DEVI SERVER, THE DATABASE, OR ANY THIRD PARTY, AND IT IS NEVER SHOWN TO GUARDIANS.</p>
+</div>
+<div class="clause" id="clause-7-3"><p><span class="num">7.3</span> The App uses Android’s own camera or gallery picker, so DEVI itself gets no camera access.</p>
+</div>
+<div class="clause" id="clause-7-4"><p><span class="num">7.4</span> Because we hold no copy, if the User uninstalls the App, clears its data, or changes the phone, the photo is lost and we cannot recover it.</p>
+</div>
+</section>
 
-  <h3>C. Third-Party Service Providers</h3>
-  <p>We use selected third-party service providers to operate DEVI’s services.</p>
-  <p>These providers process information only as necessary to perform the services they provide to us.</p>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Service Provider</th><th>Purpose</th></tr></thead>
-      <tbody>
-        <tr><td data-label="Service Provider">Supabase</td><td data-label="Purpose">Database services for accounts, guardians and SOS records</td></tr>
-        <tr><td data-label="Service Provider">Meta – WhatsApp Business Platform</td><td data-label="Purpose">Delivery of SOS WhatsApp notifications and sign-in verification codes</td></tr>
-        <tr><td data-label="Service Provider">Plivo and/or Twilio</td><td data-label="Purpose">Automated SOS voice calls to registered guardians</td></tr>
-        <tr><td data-label="Service Provider">Google Maps Platform</td><td data-label="Purpose">Displaying emergency locations through map links and location services</td></tr>
-        <tr><td data-label="Service Provider">BigDataCloud</td><td data-label="Purpose">Converting GPS coordinates into readable addresses</td></tr>
-        <tr><td data-label="Service Provider">OpenStreetMap – Nominatim</td><td data-label="Purpose">Converting GPS coordinates into readable addresses, where used</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p>Guardian mobile numbers and relevant SOS information may be shared with communication providers when necessary to deliver emergency messages and calls.</p>
-  <p>Some service providers may process or store information on servers located outside India. Where applicable, we take appropriate measures to ensure that such processing complies with applicable data protection laws.</p>
-  <p>We do not sell, rent or share personal information for advertising purposes.</p>
+<section id="clause-8">
+<h2>8. LOCATION</h2>
+<div class="clause" id="clause-8-1"><p><span class="num">8.1</span> <strong>Read Once:</strong> The App reads the GPS position, accuracy and time once, only when SOS is pressed. There is no background tracking and no live location.</p>
+</div>
+<div class="clause" id="clause-8-2"><p><span class="num">8.2</span> <strong>Where It Goes:</strong> The location is sent to our server with the SOS record. It is turned into a place name by Google Maps Platform and shown to Guardians on a map page opened through a link with a long random code.</p>
+</div>
+<div class="clause" id="clause-8-3"><p><span class="num">8.3</span> <strong>How Long the Link Works:</strong> The location page keeps showing the SOS location for twenty-four (24) hours after the alert ends, or forty-eight (48) hours if the alert is never ended, and then stops showing it.</p>
+</div>
+<div class="clause" id="clause-8-4"><p><span class="num">8.4</span> <strong>Accuracy:</strong> The location is a single point and may be off by tens of metres or more, especially indoors.</p>
+</div>
+</section>
 
-  <h2 id="consent">4. User Consent and Permissions</h2>
-  <p>When you register for DEVI, we provide access to this Privacy Policy and explain how your information will be used.</p>
-  <p>You provide consent through an affirmative action, such as accepting the Privacy Policy and Terms and Conditions during registration.</p>
-  <p>Location access is requested when you initiate an SOS alert. The application uses your location for emergency notification purposes.</p>
-  <p>Optional permissions, such as Contacts, can be denied without preventing you from manually adding guardians.</p>
-  <p>You may withdraw consent or request the deletion of your personal information by contacting us, subject to applicable legal requirements.</p>
-  <p>Please note that withdrawing permission for essential SOS functionality may prevent certain safety features from operating.</p>
+<section id="clause-9">
+<h2>9. WHO RECEIVES DATA</h2>
+<div class="clause" id="clause-9-1"><p><span class="num">9.1</span> <strong>Guardians:</strong> During an SOS each Guardian receives the User’s name, the press time and a link to the location page by WhatsApp, and an automated call with the User’s name and approximate place. When the User taps “I am safe”, Guardians get a WhatsApp message saying so. The call is made by a computer-generated voice and is not recorded. Messages already delivered stay on the Guardian’s phone and cannot be deleted by us.</p>
+</div>
+<div class="clause" id="clause-9-2"><p><span class="num">9.2</span> <strong>Service Providers:</strong></p>
+<ol class="alpha">
+<li><span class="mark">(a)</span><div><strong>Supabase:</strong> Supabase runs our database. All server data is stored there, and the sensitive fields are encrypted by us before they are stored. The servers are in Mumbai, India.</div></li>
+<li><span class="mark">(b)</span><div><strong>Hostinger:</strong> Hostinger runs our application server and our websites, so all data passing through the server goes through it. The server is located in Mumbai, India. Hostinger keeps weekly backups of the server in Malaysia.</div></li>
+<li><span class="mark">(c)</span><div><strong>Meta (WhatsApp Business Platform):</strong> Meta carries our SOS messages, Guardian invitations and reminders, “I am safe” messages and sign-in codes. For this it receives mobile numbers, names and message contents. Meta may process this data outside India.</div></li>
+<li><span class="mark">(d)</span><div><strong>Plivo or Another Call Provider:</strong> Plivo, or another automated call provider that we use from time to time, places the automated SOS calls. It receives the Guardian’s number, the User’s name and the place name that is spoken in the call, and it tells us whether 1 was pressed. It may process this data outside India.</div></li>
+<li><span class="mark">(e)</span><div><strong>Google Maps Platform:</strong> Google Maps Platform draws the map on the location page and turns the coordinates into a place name. For this it receives the location coordinates. It may process them outside India.</div></li>
+<li><span class="mark">(f)</span><div><strong>Google Firebase:</strong> Google Firebase provides the usage analytics described in <a href="#clause-11">Clause 11</a>. It may process that data outside India.</div></li>
+<li><span class="mark">(g)</span><div><strong>Google Play:</strong> Google Play distributes the App and its updates. It handles the data it receives under Google’s own terms, which are outside our control.</div></li>
+</ol>
+</div>
+<div class="clause" id="clause-9-3"><p><span class="num">9.3</span> <strong>No Sale, No Ads:</strong> We do not sell Personal Data, rent it, or show advertisements.</p>
+</div>
+<div class="clause" id="clause-9-4"><p><span class="num">9.4</span> <strong>Authorities:</strong> We do not send alerts to the police or any control room. We share Personal Data with police or other authorities only when the law requires it, such as under a court order or a lawful request. Records may be put on legal hold so that they are not deleted while a case needs them.</p>
+</div>
+<div class="clause" id="clause-9-5"><p><span class="num">9.5</span> <strong>Business Change:</strong> If the Company merges with or transfers the App to another business, Personal Data may pass to that business, which shall be bound by this Policy, and Users will be informed through the App.</p>
+</div>
+<div class="clause" id="clause-9-6"><p><span class="num">9.6</span> <strong>Providers’ Own Policies:</strong> The providers are independent companies. Their own privacy policies also apply to what they do with data once it reaches them, and we do not control them.</p>
+</div>
+</section>
 
-  <h2 id="security">5. How We Protect Your Information</h2>
-  <p>We implement reasonable technical and organisational security measures to protect your personal information against unauthorised access, disclosure, alteration or destruction.</p>
-  <p>Our security measures include:</p>
-  <ul>
-    <li>HTTPS encryption for communication between the application, website and backend servers.</li>
-    <li>AES-256-GCM encryption for designated sensitive information stored in our database, including names, addresses, guardian details and alert addresses.</li>
-    <li>Authentication and authorisation mechanisms to restrict access to application services.</li>
-    <li>Appropriate access restrictions for administrative functions.</li>
-    <li>Security monitoring and measures to prevent unauthorised access and misuse.</li>
-  </ul>
-  <p>Access to personal information is limited to authorised personnel who require it for legitimate operational purposes.</p>
-  <p>No electronic storage or transmission system is completely secure. If we become aware of a personal data breach affecting your information, we will take appropriate steps and provide notifications as required by applicable law.</p>
+<section id="clause-10">
+<h2>10. TRANSFER OUTSIDE INDIA</h2>
+<div class="clause" id="clause-10-1"><p><span class="num">10.1</span> Some providers, namely Hostinger (for server backups), Meta, Plivo, Google Maps and Google Firebase, may process data outside India. We transfer data only as far as the DPDP Law allows, and only to carry out the SOS, analytics or server backups described in this Policy.</p>
+</div>
+<div class="clause" id="clause-10-2"><p><span class="num">10.2</span> By accepting this Policy, the User and every Guardian who accepts acknowledge and agree to such transfer, to the extent the law permits.</p>
+</div>
+</section>
 
-  <h2 id="retention">6. How Long We Keep Your Information</h2>
-  <p>We retain personal information only for as long as necessary to provide DEVI services, meet legal obligations and protect the security of the application.</p>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Information</th><th>Retention Period</th></tr></thead>
-      <tbody>
-        <tr><td data-label="Information">Account information</td><td data-label="Retention Period">Until you delete your DEVI account, subject to legal retention requirements</td></tr>
-        <tr><td data-label="Information">Guardian information</td><td data-label="Retention Period">Until you remove the guardian or delete your account, subject to applicable legal requirements</td></tr>
-        <tr><td data-label="Information">SOS history</td><td data-label="Retention Period">Until you delete your account or request deletion of the relevant records, subject to legal retention requirements</td></tr>
-        <tr><td data-label="Information">Sign-in verification records</td><td data-label="Retention Period">Automatically deleted within 7 days</td></tr>
-        <tr><td data-label="Information">SOS delivery records</td><td data-label="Retention Period">Automatically deleted within 30 days</td></tr>
-        <tr><td data-label="Information">Technical security logs</td><td data-label="Retention Period">Retained for at least 180 days, or longer where required by law, and then deleted</td></tr>
-        <tr><td data-label="Information">Encrypted backups</td><td data-label="Retention Period">Overwritten within 7 days</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p>If certain records must be retained due to an ongoing investigation, legal proceedings or a lawful request, we retain only the information necessary for that purpose and delete it when the retention requirement ends.</p>
-  <p>Information stored locally on your phone may be removed when you uninstall the application. However, information already transmitted to our servers or third-party service providers is not automatically deleted when you uninstall DEVI.</p>
+<section id="clause-11">
+<h2>11. ANALYTICS (GOOGLE FIREBASE)</h2>
+<div class="clause" id="clause-11-1"><p><span class="num">11.1</span> <strong>Purpose:</strong> The Company uses Google Firebase Analytics only to understand how many people use the DEVI app and to find problems on particular phones or app versions.</p>
+</div>
+<div class="clause" id="clause-11-2"><p><span class="num">11.2</span> <strong>What Is Collected:</strong> (a) a random app ID; (b) phone model and Android version; (c) app version and phone language; (d) approximate country, state and city, worked out by Google from the IP address; and (e) basic usage, namely when the app is first opened, app sessions, time spent in the app, app updates and uninstalls.</p>
+</div>
+<div class="clause" id="clause-11-3"><p><span class="num">11.3</span> <strong>What Is Not Collected:</strong> (a) SOS location or any GPS location; (b) the User’s name, mobile number or address; (c) the Guardians’ names or numbers, or phone contacts; (d) message contents; and (e) the advertising ID, which is switched off, as the Company shows no ads. Ad personalisation and Google signals are also off.</p>
+</div>
+<div class="clause" id="clause-11-4"><p><span class="num">11.4</span> <strong>Storage:</strong> Google holds this data and may process it outside India. Google keeps event data for two (2) months, as set by the Company.</p>
+</div>
+<div class="clause" id="clause-11-5"><p><span class="num">11.5</span> <strong>Consent:</strong> Acceptance of this Policy on the consent screen includes acceptance of this usage analytics.</p>
+</div>
+</section>
 
-  <h2 id="delete">7. Account and Data Deletion</h2>
-  <p>You have the right to request deletion of your DEVI account and associated personal information, subject to applicable legal retention requirements.</p>
+<section id="clause-12">
+<h2>12. HOW LONG WE KEEP DATA</h2>
+<div class="clause" id="clause-12-1"><p><span class="num">12.1</span> <strong>Table of Periods:</strong> We keep Personal Data only as long as it is needed for the purpose it was collected for, or as the law requires, as follows:</p>
+<ol class="alpha">
+<li><span class="mark">(a)</span><div><strong>Account Data:</strong> The account, profile and Guardian details stay until the User deletes them.</div></li>
+<li><span class="mark">(b)</span><div><strong>SOS Records:</strong> SOS history, meaning the location, times and delivery results, stays until the User deletes it, and in any case for not more than two (2) years from the date of the SOS. WhatsApp delivery statuses linked to an SOS are kept for the same period as that SOS.</div></li>
+<li><span class="mark">(c)</span><div><strong>Guest Data:</strong> Guest data is deleted twelve (12) months after the Guest User’s last activity in the App.</div></li>
+<li><span class="mark">(d)</span><div><strong>Short-Lived Technical Data:</strong> Other WhatsApp delivery statuses are kept for thirty (30) days. Sign-in codes are kept for seven (7) days. SOS sending plans are kept for seven (7) days. Finished retry jobs are kept for thirty (30) days. An unanswered Guardian invitation is kept for seven (7) days, after which it expires.</div></li>
+<li><span class="mark">(e)</span><div><strong>Location Page:</strong> The location page shows the SOS location until twenty-four (24) hours after the alert ends, or forty-eight (48) hours after the SOS if the alert is never ended.</div></li>
+<li><span class="mark">(f)</span><div><strong>Logs and Records:</strong> The admin audit log and security logs are kept for one (1) year. Consent and deletion records are kept for three (3) years after the withdrawal or deletion, because we may need them as proof. Records on legal hold are kept until the hold is removed.</div></li>
+<li><span class="mark">(g)</span><div><strong>Backups:</strong> Backups are kept until their cycle ends, and not later than ninety (90) days after deletion.</div></li>
+</ol>
+</div>
+<div class="clause" id="clause-12-2"><p><span class="num">12.2</span> <strong>Guardian Data:</strong> A Guardian who declines, stops, or lets a request expire has the name and number deleted with the User’s Guardian list when the User deletes it, and in any case when the invitation record reaches the period in the table above. For a Guardian who stops for good, we keep only a blocklist entry, so that the Guardian’s choice is respected and the same User cannot add the Guardian again. For a Guardian who declines or lets a request expire, we keep only a scrambled form of the mobile number and the number of invitations sent, so that the limit of five (5) invitations works. These are deleted when the User deletes the account.</p>
+</div>
+<div class="clause" id="clause-12-3"><p><span class="num">12.3</span> <strong>Changing the Periods:</strong> The periods are server settings. If we change them, we shall update this Policy first.</p>
+</div>
+</section>
 
-  <h3>A. Delete Your Account Through the Application</h3>
-  <p>You can delete your account directly through DEVI:</p>
-  <ol>
-    <li>Open the DEVI application.</li>
-    <li>Navigate to Settings.</li>
-    <li>Select Delete Account.</li>
-    <li>Enter the verification code sent to your registered mobile number through WhatsApp.</li>
-    <li>Confirm your deletion request.</li>
-  </ol>
-  <p>You can also do this on the web, without the app, at <a href="/delete-account/">devi.macvelsoftware.com/delete-account</a>.</p>
-  <p>After successful verification, your account deletion will be processed.</p>
-  <p>If an SOS alert is currently being processed, DEVI may temporarily delay deletion of the active emergency record to avoid interrupting the delivery of emergency notifications.</p>
-  <p>The remaining account data will be deleted as soon as reasonably possible, subject to applicable legal retention requirements.</p>
+<section id="clause-13">
+<span id="delete" class="anchor"></span>
+<h2>13. DELETING YOUR DATA</h2>
+<div class="clause" id="clause-13-1"><p><span class="num">13.1</span> <strong>Guest Users:</strong> Go to Settings → Delete my data and confirm. The data is deleted at once from the phone and from the server.</p>
+</div>
+<div class="clause" id="clause-13-2"><p><span class="num">13.2</span> <strong>Registered Users:</strong> Go to Settings → Delete account and confirm with a code sent on WhatsApp. You can also do this on the web at <a href="https://devi.macvelsoftware.com/delete-account">devi.macvelsoftware.com/delete-account</a>.</p>
+</div>
+<div class="clause" id="clause-13-3"><p><span class="num">13.3</span> <strong>What Is Deleted:</strong> Deletion removes the profile, the Guardians, the SOS history and all other details held about the User, and withdraws consent. When it is complete, the App shows a confirmation on the screen. If an SOS is still being sent, deletion waits until it finishes.</p>
+</div>
+<div class="clause" id="clause-13-4"><p><span class="num">13.4</span> <strong>What May Remain:</strong> Only the following may remain: (a) the record of consent; (b) a record that deletion was requested and carried out; (c) records on legal hold; and (d) backups and logs, until their own period in <a href="#clause-12">Clause 12</a> ends. None of these lets us keep the profile, the Guardians or the SOS history.</p>
+</div>
+<div class="clause" id="clause-13-5"><p><span class="num">13.5</span> <strong>Uninstalling:</strong> Uninstalling the App does not delete data on the server. Please use the deletion option first.</p>
+</div>
+</section>
 
-  <h3>B. Request Deletion Through Email</h3>
-  <p>You can also request deletion by emailing us at <a href="mailto:admin@macvelsoftware.com">admin@macvelsoftware.com</a>.</p>
-  <p><strong>Subject:</strong> Delete My DEVI Account</p>
-  <p>Use this option if:</p>
-  <ul>
-    <li>You no longer have access to your registered WhatsApp number.</li>
-    <li>You used Instant SOS without creating a registered account.</li>
-    <li>You want to delete only specific information, such as your SOS history.</li>
-  </ul>
-  <p>For guest accounts, provide the mobile number of one of the guardians you registered so that we can attempt to identify the associated records.</p>
-  <p>We may request additional information to verify your identity and prevent unauthorised deletion requests.</p>
-  <p>We aim to complete verified deletion requests within 30 days, unless a longer period is permitted or required by applicable law. We will inform you if additional time is required.</p>
+<section id="clause-14">
+<h2>14. YOUR RIGHTS</h2>
+<div class="clause" id="clause-14-1"><p><span class="num">14.1</span> <strong>Rights:</strong> Under the DPDP Law, you may: (a) ask for a summary of the Personal Data we hold about you and how it is processed; (b) ask us to correct, complete or update it; (c) ask us to erase it; (d) make a complaint to us; and (e) nominate another person to exercise these rights if you die or become unable to act.</p>
+</div>
+<div class="clause" id="clause-14-2"><p><span class="num">14.2</span> <strong>How to Ask:</strong> Users can correct their details and delete their data in Settings. Anyone else, and any request that Settings cannot handle, should be sent by email to the Grievance Officer under <a href="#clause-17">Clause 17</a>. We shall reply within fifteen (15) days of receiving the request. We may ask for reasonable proof of who you are, to avoid giving data to the wrong person.</p>
+</div>
+<div class="clause" id="clause-14-3"><p><span class="num">14.3</span> <strong>Guardians:</strong> A Guardian may reply STOP on WhatsApp at any time, or tap “Stop being a guardian” on the Guardian Page after accepting. A Guardian who has only declined can be invited again by the User, at most five (5) times.</p>
+</div>
+<div class="clause" id="clause-14-4"><p><span class="num">14.4</span> <strong>Limits:</strong> We may refuse a request where the law requires us to keep the data, such as under legal hold, or where it would affect another person’s rights.</p>
+</div>
+</section>
 
-  <h3>C. Information Deleted</h3>
-  <p>Subject to applicable legal retention requirements, the following information will be deleted:</p>
-  <ul>
-    <li>Your profile information, including name, mobile number and address.</li>
-    <li>Your registered guardians’ names and mobile numbers.</li>
-    <li>Your SOS history, including alert times, locations and associated addresses.</li>
-    <li>Other personal information associated with your account.</li>
-  </ul>
+<section id="clause-15">
+<h2>15. SECURITY</h2>
+<div class="clause" id="clause-15-1"><p><span class="num">15.1</span> <strong>Measures:</strong> We use: (a) HTTPS for all traffic between the App, the websites and the server; (b) AES-256-GCM encryption for names, addresses, Guardian details and place names in the database; (c) keyed hashes for phone numbers used for lookup; (d) hashed, expiring and rate-limited sign-in codes; (e) masked phone numbers in server logs; (f) a login for the admin dashboard, with every view of alert data written to an audit log; (g) long random codes on location links, which stop working after the time limit; and (h) a unique key for each SOS, so that a retry cannot send it twice.</p>
+</div>
+<div class="clause" id="clause-15-2"><p><span class="num">15.2</span> <strong>Admin Access:</strong> Nobody at the Company watches live alerts. Staff look at alert data and accounts only to fix a problem or answer a request.</p>
+</div>
+<div class="clause" id="clause-15-3"><p><span class="num">15.3</span> <strong>No Absolute Promise:</strong> No system is completely secure. We shall take reasonable safeguards, but we cannot promise that data can never be accessed without permission.</p>
+</div>
+</section>
 
-  <h3>D. Information That May Be Retained</h3>
-  <p>Certain information may be retained for limited periods where necessary:</p>
-  <ul>
-    <li>Records required for an ongoing police investigation or legal proceeding.</li>
-    <li>Information that must be retained under applicable law.</li>
-    <li>Encrypted backup copies, until the applicable backup retention period expires.</li>
-    <li>Technical security logs, until their applicable retention period expires.</li>
-  </ul>
-  <p>WhatsApp messages already delivered to your guardians remain on their devices. DEVI cannot remotely delete messages that have already been delivered.</p>
+<section id="clause-16">
+<h2>16. DATA BREACH</h2>
+<div class="clause" id="clause-16-1"><p><span class="num">16.1</span> <strong>Our Steps:</strong> If a breach of Personal Data happens, the Company shall without delay contain it, find out what was affected, and tell the Data Protection Board of India and each affected person in the manner and within the time the law requires.</p>
+</div>
+<div class="clause" id="clause-16-2"><p><span class="num">16.2</span> <strong>What We Shall Tell You:</strong> The notice shall explain what happened, what data was affected, the likely consequences, what we have done, and what you can do to protect yourself.</p>
+</div>
+<div class="clause" id="clause-16-3"><p><span class="num">16.3</span> <strong>Reporting a Breach to Us:</strong> Anyone who believes that Personal Data has been misused or exposed may report it by email to the Grievance Officer. We shall reply within fifteen (15) days of receiving the report, or sooner where the law requires.</p>
+</div>
+</section>
 
-  <h3>E. Managing Guardians</h3>
-  <p>You can add, remove or update your registered guardians at any time through the Settings section of the application.</p>
-  <p>You do not need to contact us to make these changes.</p>
+<section id="clause-17">
+<h2>17. GRIEVANCE OFFICER</h2>
+<div class="clause" id="clause-17-1"><p><span class="num">17.1</span> <strong>Details:</strong> Lawrance R., Chief Executive Officer, Macvel Software Solutions Private Limited. Email: <a href="mailto:macvelsoftwaresolution@gmail.com">macvelsoftwaresolution@gmail.com</a>. Phone: 9443583356. Address: State Bank Colony, Ragland Nursery and Primary School, Satchiyapuram, Sivakasi, Tamil Nadu 626124.</p>
+</div>
+<div class="clause" id="clause-17-2"><p><span class="num">17.2</span> <strong>Response Period:</strong> Every complaint, request or breach report sent to the grievance email shall be answered within fifteen (15) days of receipt.</p>
+</div>
+<div class="clause" id="clause-17-3"><p><span class="num">17.3</span> <strong>What to Write:</strong> Please give your name, the mobile number linked to your account (if any) and a clear description of the problem. Please do not send passwords or sign-in codes by email.</p>
+</div>
+<div class="clause" id="clause-17-4"><p><span class="num">17.4</span> <strong>Other Remedies:</strong> If you are not satisfied with our reply, you may approach the Data Protection Board of India or any other authority or court permitted by law.</p>
+</div>
+</section>
 
-  <h2 id="rights">8. Your Privacy Rights</h2>
-  <p>Subject to applicable Indian data protection laws, you may exercise the following rights:</p>
-  <ul>
-    <li><strong>Right to Access:</strong> Request information about the personal data we process.</li>
-    <li><strong>Right to Correction:</strong> Request correction of inaccurate or incomplete personal information.</li>
-    <li><strong>Right to Erasure:</strong> Request deletion of personal information, subject to applicable retention requirements.</li>
-    <li><strong>Right to Withdraw Consent:</strong> Withdraw consent for processing where consent is the applicable legal basis.</li>
-    <li><strong>Right to Grievance Redressal:</strong> Raise concerns or complaints about how your personal information is handled.</li>
-  </ul>
-  <p>To exercise these rights, contact us using the details provided in <a href="#contact">Section 11</a>.</p>
-  <p>We will verify your identity where necessary before processing your request.</p>
-  <p>We handle personal information in accordance with applicable Indian data protection and privacy laws, including the Digital Personal Data Protection Act, 2023 and the Digital Personal Data Protection Rules, 2025, to the extent applicable and in force.</p>
+<section id="clause-18">
+<h2>18. CHILDREN AND MISUSE</h2>
+<div class="clause" id="clause-18-1"><p><span class="num">18.1</span> <strong>Adults Only:</strong> The App is only for adults aged eighteen (18) and above. The age check is a self-declaration. If we learn that a minor is using the App, we may stop the access and delete the data.</p>
+</div>
+<div class="clause" id="clause-18-2"><p><span class="num">18.2</span> <strong>Adding Someone Without Asking:</strong> A User may add as a Guardian only a person who knows about it. If someone is added without their knowledge, they can decline or stop for good, and their details are then handled under <a href="#clause-12">Clause 12</a>.</p>
+</div>
+</section>
 
-  <h2 id="children">9. Children’s Privacy</h2>
-  <p>DEVI is intended for individuals aged 18 years and above.</p>
-  <p>We do not knowingly collect personal information from children under the age of 18.</p>
-  <p>If we become aware that a child has provided personal information without the legally required authorisation, we will take appropriate steps to address the situation, including deletion where required by applicable law.</p>
-  <p>If you believe a child has used DEVI, please contact us.</p>
+<section id="clause-19">
+<h2>19. CHANGES TO THIS POLICY</h2>
+<div class="clause" id="clause-19-1"><p><span class="num">19.1</span> We may update this Policy from time to time. The new version shall carry a new effective date.</p>
+</div>
+<div class="clause" id="clause-19-2"><p><span class="num">19.2</span> Where a change is material, the App shall ask the User to accept the new version, and the server shall record the version and time. Guardians shall be informed through WhatsApp or the Guardian Page where the change affects them.</p>
+</div>
+</section>
 
-  <h2 id="disclaimer">10. Emergency Service Disclaimer</h2>
-  <p>DEVI is designed to help users notify their trusted guardians during emergencies.</p>
-  <p>DEVI does not replace police, ambulance or other official emergency services.</p>
-  <p>The successful delivery of SOS notifications depends on several factors, including:</p>
-  <ul>
-    <li>Mobile network availability.</li>
-    <li>Internet connectivity.</li>
-    <li>Availability and functioning of your device.</li>
-    <li>WhatsApp service availability.</li>
-    <li>Third-party communication provider availability.</li>
-    <li>GPS signal availability and accuracy.</li>
-  </ul>
-  <p>Notifications and calls may be delayed or may fail due to technical or network-related issues.</p>
-  <p>Users should directly contact the appropriate emergency services when immediate assistance is required.</p>
-  <p><strong>Emergency Numbers in India:</strong></p>
-  <ul>
-    <li>Police and Emergency Response: 112</li>
-    <li>Women Helpline: 181</li>
-  </ul>
+<section id="clause-20">
+<h2>20. GOVERNING LAW AND JURISDICTION</h2>
+<div class="clause" id="clause-20-1"><p><span class="num">20.1</span> This Policy is governed by the laws of India.</p>
+</div>
+<div class="clause" id="clause-20-2"><p><span class="num">20.2</span> Before approaching any court, you shall first write to the Grievance Officer under <a href="#clause-17">Clause 17</a> and allow the Company a reasonable opportunity to resolve the matter.</p>
+</div>
+<div class="clause" id="clause-20-3"><p><span class="num">20.3</span> Subject to <a href="#clause-20-2">Clause 20.2</a>, the courts at Sivakasi, Tamil Nadu, shall have exclusive jurisdiction over any dispute arising from this Policy.</p>
+</div>
+</section>
 
-  <h2 id="contact">11. Contact Information and Grievance Redressal</h2>
-  <p>If you have questions about this Privacy Policy, want to exercise your privacy rights or wish to submit a grievance, contact us using the details below.</p>
-  <p>
-    <strong>Company:</strong> Macvel Software Solutions Private Limited<br>
-    <strong>Product:</strong> DEVI – Women Safety<br>
-    <strong>Email:</strong> <a href="mailto:admin@macvelsoftware.com">admin@macvelsoftware.com</a><br>
-    <strong>Company Address:</strong> State Bank Colony, Ragland Nursery and Primary School, Satchiyapuram, Sivakasi, Tamil Nadu 626124, India
-  </p>
-  <p>We will acknowledge and address privacy-related grievances within the applicable timeframes prescribed by law.</p>
-
-  <h2 id="changes">12. Changes to This Privacy Policy</h2>
-  <p>We may update this Privacy Policy from time to time to reflect changes in our application features, services, legal requirements or data processing practices.</p>
-  <p>Whenever we make material changes:</p>
-  <ul>
-    <li>We will update the revision date at the top of this document.</li>
-    <li>We will publish the revised policy on our official website.</li>
-    <li>We will notify users through the application where appropriate.</li>
-    <li>Where required, we will obtain fresh consent before implementing changes that require it.</li>
-  </ul>
-  <p>We encourage users to review this Privacy Policy periodically.</p>
+<section id="clause-21">
+<h2>21. CONTACT</h2>
+<p>For general questions about this Policy, write to <a href="mailto:macvelsoftwaresolution@gmail.com">macvelsoftwaresolution@gmail.com</a>. For complaints, requests and breach reports, write to the Grievance Officer under <a href="#clause-17">Clause 17</a>.</p>
+</section>
 
   <footer>
     <strong>DEVI – Women Safety</strong> · Developed and operated by Macvel Software Solutions Private Limited<br>
-    Website: <a href="https://macvelsoftware.com">macvelsoftware.com</a> · Privacy and Grievance Contact: <a href="mailto:admin@macvelsoftware.com">admin@macvelsoftware.com</a><br>
+    <a href="/terms/">Terms of Service</a> · <a href="/delete-account/">Delete account</a> · Contact: <a href="mailto:macvelsoftwaresolution@gmail.com">macvelsoftwaresolution@gmail.com</a><br>
     © 2026 Macvel Software Solutions Private Limited. All rights reserved.
   </footer>
 </main>

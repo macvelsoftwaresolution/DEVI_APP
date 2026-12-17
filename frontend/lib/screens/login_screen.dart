@@ -1,8 +1,10 @@
 import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../config/features.dart';
 import '../services/api_service.dart';
 import '../services/app_state.dart';
+import '../services/onboarding_service.dart';
 import '../theme/app_colors.dart';
 import '../utils/phone_utils.dart';
 import '../widgets/country_prefix.dart';
@@ -156,8 +158,11 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  void _continueAsGuest() {
+  Future<void> _continueAsGuest() async {
+    // A new guest is not asked to sign in right away: the periodic reminder starts from now
+    await OnboardingService.markSignInAsked();
     AppState.instance.setGuestMode(true);
+    if (!mounted) return;
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(builder: (context) => const SosScreen()),
     );
@@ -404,7 +409,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ],
                         ),
 
-                        if (widget.allowInstantSos) ...[
+                        if (kGuestModeEnabled && widget.allowInstantSos) ...[
                         const SizedBox(height: 22),
 
                         // "OR" divider

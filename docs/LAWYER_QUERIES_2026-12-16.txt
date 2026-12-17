@@ -1,0 +1,209 @@
+DEVI SAFETY APP - FINAL TERMS OF SERVICE AND PRIVACY POLICY
+Changes made after your final drafts, and five points for your review
+Macvel Software Solutions Private Limited - 17 December 2026
+
+Thank you for the final drafts (Terms of Service and Privacy Policy, effective 6 December 2026).
+We have checked them against how the app and the server work today. We made a few changes in the
+Word files. Part A lists every change, clause by clause, with the old text and the new text, so
+you can check each one against your original. Part B has five points that need your view before
+we publish.
+
+Nothing else in either document has been changed.
+
+
+===============================================================================================
+PART A - EVERY CHANGE WE MADE
+===============================================================================================
+
+PRIVACY POLICY
+--------------
+
+A1. Clause 4.4 - Kept Only on the Phone
+    Old: "Guest Guardians and the setup name (encrypted on the phone); the date and version of the
+         Terms and Privacy Policy accepted; an unsent SOS, until it is sent; the profile photo;
+         and, where a Guardian is picked from contacts, that one name and number."
+    New: "An unsent SOS, until it is sent; the profile photo; and, where a Guardian is picked from
+         contacts, that one name and number."
+    Why: The first two items are not kept only on the phone. They are also kept on the server,
+         as the Policy itself says elsewhere:
+         - The guest's setup name and the guest's Guardians are sent to the server, so that
+           Guardians can be invited and alerted. Clauses 4.1(a), 4.1(e) and 4.2(a) cover this.
+         - Each acceptance of the Terms and Privacy Policy, by a guest or a registered user, is
+           recorded on the server as proof of consent. Clause 4.1(i) covers this.
+         The phone keeps its own copy as well, but "Kept Only on the Phone" was not correct for
+         these two items, so we removed them from this clause.
+
+A2. Clause 9.2(b) - Hostinger
+    Old: "... so all data passing through the server goes through it. It is located in India."
+    New: "... so all data passing through the server goes through it. The server is located in
+         Mumbai, India. Hostinger keeps weekly backups of the server in Malaysia."
+    Why: The server is in Mumbai, but Hostinger stores its backups in Malaysia. See Point B3.
+
+A3. Clause 10.1 - Transfer Outside India
+    Old: "Some providers, namely Meta, Plivo, Google Maps and Google Firebase, may process data
+         outside India. We transfer data only as far as the DPDP Law allows, and only to carry out
+         the SOS or analytics described in this Policy."
+    New: "Some providers, namely Hostinger (for server backups), Meta, Plivo, Google Maps and
+         Google Firebase, may process data outside India. We transfer data only as far as the
+         DPDP Law allows, and only to carry out the SOS, analytics or server backups described in
+         this Policy."
+    Why: Same reason as A2. See Point B3.
+
+A4. Clause 11.4 - Storage (Firebase)
+    Old: "Google keeps event data for either two (2) months or fourteen (14) months, depending on
+         the setting chosen by the Company."
+    New: "Google keeps event data for two (2) months, as set by the Company."
+    Why: Our Firebase setting is two (2) months.
+
+A5. Clause 12.1(e) - Location Page
+    Old: "The location page shows the SOS location until twenty-four (24) hours after the alert
+         ends, and for forty-eight (48) hours at most."
+    New: "The location page shows the SOS location until twenty-four (24) hours after the alert
+         ends, or forty-eight (48) hours after the SOS if the alert is never ended."
+    Why: The old line could be read as "never more than 48 hours from the SOS". The page works as
+         Clause 8.3 says, so we made 12.1(e) the same as 8.3.
+
+A6. Clause 12.2 - new sentences at the end
+    Added: "For a Guardian who declines or lets a request expire, we keep only a scrambled form of
+           the mobile number and the number of invitations sent, so that the limit of five (5)
+           invitations works. These are deleted when the User deletes the account."
+    Why: See Point B2.
+
+A7. Clause 21 - Contact
+    Old: "For general questions about this Policy, write to admin@macvelsoftware.com."
+    New: "For general questions about this Policy, write to macvelsoftwaresolution@gmail.com."
+    Why: One email address everywhere, the same as the Grievance Officer in Clause 17.1.
+
+    Note on Clause 4.2: in your PDF the list goes a, b, c, d, f (there is no "e"). The Word file
+    numbers it a to e, so "WhatsApp Delivery Status" will be 4.2(e) in the published version. The
+    text is the same, and no clause refers to 4.2(f).
+
+
+TERMS OF SERVICE
+----------------
+
+A8. Clause 1.5 - If You Do Not Agree
+    Old: "Clause 4.4 explains why a real SOS may still reach such a person in the meantime."
+    New: "Clause 5.4 explains why a real SOS may still reach such a person in the meantime."
+    Why: Clause 4.4 is "Accuracy of Information". The pending Guardian is covered in Clause 5.4.
+
+A9. Clause 2.1 - "App"
+    Old: "... means the DEVI Safety application its server, and the websites ..."
+    New: "... means the DEVI Safety application, its server, and the websites ..."
+    Why: A comma was missing.
+
+A10. Clause 10.1 - Service Providers
+    Old: "Hostinger (application server and websites, India)"
+    New: "Hostinger (application server and websites, Mumbai, India; server backups in Malaysia)"
+    Why: Same reason as A2. See Point B3.
+
+A11. Clause 14.2 - first line
+    Old: "Subject to Claude 14.1 and to the maximum extent permitted by law, ..."
+    New: "Subject to Clause 14.1 and to the maximum extent permitted by law, ..."
+    Why: Typing mistake.
+
+A12. Clause 14.2(d)
+    Old: "... (including Meta WhatsApp Business Platform, Plivo IVR, Hostinger, Supabase, Google
+         Maps Platform, or OpenStreetMap); or"
+    New: "... (including Meta WhatsApp Business Platform, Plivo IVR, Hostinger, Supabase, or
+         Google Maps Platform); or"
+    Why: The app no longer uses OpenStreetMap. It is not in Clause 10.1 either.
+
+A13. Clause 21.1 - Notice table
+    Old: Company and Grievance Officer email "admin@macvelsoftware.com"
+    New: Company and Grievance Officer email "macvelsoftwaresolution@gmail.com"
+    Why: One email address everywhere, the same as Clause 12.2.
+
+A14. Clause 5.8 - Delivered Messages
+    Old: "... and cannot be deleted by the CompanY."
+    New: "... and cannot be deleted by the Company."
+    Why: Typing mistake.
+
+
+===============================================================================================
+PART B - POINTS FOR YOUR REVIEW
+===============================================================================================
+
+B1. SURVIVAL CLAUSE (Terms Clause 16.3) - not changed, your view needed
+
+Clause 16.3 says Clauses 3, 8.5, 13, 14, 15 and 19 continue after the Terms end.
+
+Clause 8.5 is about withdrawing consent alone. Clause 8.4 (records that may remain after
+deletion) seems the one that should continue after the Terms end.
+
+Question: Did you mean Clause 8.4 instead of 8.5, or should both be included?
+
+
+B2. GUARDIANS WHO DECLINE OR DO NOT ANSWER (Privacy Policy Clause 12.2, change A6)
+
+To enforce the limit of five (5) invitations, the app keeps a scrambled (hashed) form of the
+number and an invitation count for a Guardian who declines or lets a request expire. The name and
+readable number are still deleted. Your draft did not mention this, so we added the sentences in
+A6.
+
+Question: Is this wording fine, or do you suggest changes?
+
+
+B3. HOSTINGER BACKUPS ARE STORED OUTSIDE INDIA (changes A2, A3 and A10)
+
+Our application server runs with Hostinger in Mumbai, India. Hostinger takes a weekly backup of
+the whole server and keeps the last two, so each backup is kept for about fourteen (14) days.
+These backups are stored in Malaysia.
+
+A backup holds what is on the server: the server settings and the server logs (IP addresses,
+request times and masked phone numbers). The SOS history, Guardian details and other app data are
+in the Supabase database in Mumbai, not on this server.
+
+Your drafts said only that Hostinger is located in India, and the Transfer Outside India clause
+did not name Hostinger. So we made changes A2, A3 and A10.
+
+Question: Is this wording fine, or do you suggest changes?
+
+
+B4. EFFECTIVE DATE
+
+Both documents say "Effective Date: 6th December 2026". They are not yet published. They will go
+live with the next app update, and we have made the changes above after that date.
+
+Question: Should we keep 6 December 2026, or change the effective date to the date we publish?
+
+
+B5. GUEST MODE FOR NEW USERS (Terms Clause 4.2 "User Modes", Privacy Policy Clause 4.1(b) "Mobile Number")
+    - not changed, your view needed
+
+With the app update that publishes these documents, new users can no longer use the app as a
+Guest User. After the consent screen, a new user must register with their mobile number and a
+WhatsApp verification code before using the app.
+
+Users who already use the app as a Guest User are not affected. They keep using the SOS feature
+without registering, and the app asks them from time to time to register. So the other guest
+clauses (Guest User definition, guest Guardians, Guest ID, guest data retention, Delete my data)
+are still correct and we have not changed them.
+
+Three lines no longer match for new users:
+
+  Terms, Clause 4.2(a) - Guest Mode
+    Now:       "Guest Mode: Users may utilise the SOS feature without registering an account."
+    Suggested: "Guest Mode: Guest Mode is available only to Users who already use the App as a
+               Guest User. Such Users may utilise the SOS feature without registering an
+               account."
+
+  Terms, Clause 4.2(b) - Registered Mode
+    Now:       "Registered Mode: Users may optionally register using their mobile number and a
+               6-digit verification code transmitted via WhatsApp. Registered Users retain their
+               alert history and profile information against their account."
+    Suggested: "Registered Mode: All other Users must register using their mobile number and a
+               6-digit verification code transmitted via WhatsApp before using the App.
+               Registered Users retain their alert history and profile information against their
+               account."
+
+  Privacy Policy, Clause 4.1(b) - Mobile Number
+    Now:       "We collect the User's mobile number only when the User chooses to register."
+    Suggested: "We collect the User's mobile number when the User registers."
+               (the rest of the paragraph is unchanged)
+
+Question: Is the suggested wording fine, or do you suggest changes? We may open Guest Mode to new
+users again later; if so, we will come back to you before changing these lines again.
+
+
+Thank you.

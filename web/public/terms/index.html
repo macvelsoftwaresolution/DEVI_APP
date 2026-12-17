@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DEVI Terms of Use</title>
-<meta name="description" content="The terms for using the DEVI women safety app: what DEVI does, what it does not do, and your choices.">
+<title>DEVI Terms of Service</title>
+<meta name="description" content="The Terms of Service of the DEVI Safety app: what DEVI does and does not do, guardians, SOS, your data and your rights.">
 <!--
-  Public Terms of Use, linked from the app's consent screen ("Read the Terms of Use":
+  Public Terms of Service, linked from the app's consent screen ("Read the Terms of Use":
   TermsContent.termsUrl = https://devi.macvelsoftware.com/terms/).
-  DRAFT (v5-draft): sections 1-8 are the in-app terms, frontend/lib/legal/terms_content.dart (9 and 10
-  are web only). Keep the two in sync. The legal advisor's final wording replaces both; bump
-  TermsContent.version when it does.
+  Version v5. Text word for word from the final Word file "docs/Devi Safety App - Terms of Service.docx"
+  (generated from it: only layout, clause numbers and links are added). When the Word file changes,
+  update this page and bump TermsContent.version (frontend/lib/legal/terms_content.dart) and
+  TERMS_VERSION (backend/src/config/legal.js) together.
 -->
 <style>
   :root {
@@ -22,23 +23,81 @@
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   body { margin: 0; background: var(--bg); color: var(--fg);
          font: 16px/1.7 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
-  .layout { max-width: 760px; margin: 0 auto; padding: 0 16px; }
-  header { padding: 32px 0 20px; border-bottom: 1px solid var(--line); }
-  main { padding: 8px 0 72px; min-width: 0; }
+  .layout { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+  main { max-width: 760px; margin: 0 auto; padding: 8px 0 72px; min-width: 0; }
+  header { max-width: 760px; margin: 0 auto; padding: 32px 0 20px; border-bottom: 1px solid var(--line); }
   .brand { color: var(--gold-ink); font-weight: 700; letter-spacing: .08em; font-size: 13px; text-transform: uppercase; }
   h1 { font-size: clamp(28px, 7vw, 40px); line-height: 1.15; margin: 6px 0 8px; }
-  h2 { font-size: clamp(19px, 4.6vw, 22px); line-height: 1.3; margin: 36px 0 10px; scroll-margin-top: 16px; }
-  p, li { max-width: 68ch; }
-  p { margin: 0 0 12px; }
-  ul { padding-left: 22px; margin: 0 0 12px; }
-  li { margin: 6px 0; }
+  h2 { font-size: clamp(17px, 4.2vw, 20px); line-height: 1.35; letter-spacing: .02em; margin: 40px 0 12px; }
+  section, .clause, .anchor { scroll-margin-top: 16px; }
+  p { margin: 0 0 12px; overflow-wrap: anywhere; }
   a { color: var(--accent); overflow-wrap: anywhere; }
   .meta { color: var(--muted); font-size: 14px; }
-  .summary { background: var(--accent-soft); border-radius: 12px; padding: 16px 20px; margin: 20px 0; }
-  footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
-  @media print { body { background: #fff; color: #000; } .topbar { display: none; } }
+  .summary { background: var(--accent-soft); border-radius: 12px; padding: 16px 20px; margin: 24px 0 8px; }
+  .summary-title { font-weight: 700; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; color: var(--gold-ink); }
 
-  /* Brand bar, same as the landing page (/) and /privacy/ */
+  /* Clauses: number in its own column so wrapped lines line up */
+  .clause { margin: 0 0 14px; padding-left: 3.2em; position: relative; }
+  .clause > p:first-child .num { position: absolute; left: 0; font-weight: 700; color: var(--gold-ink); }
+  .subhead { font-weight: 700; margin: 12px 0 6px; }
+  ol.alpha { list-style: none; padding: 0; margin: 0 0 12px; }
+  ol.alpha li { display: grid; grid-template-columns: 2.2em minmax(0, 1fr); margin: 6px 0; }
+  ol.alpha li p { margin: 6px 0 0; }
+  ol.alpha .mark { color: var(--muted); }
+
+  /* Contents: a box above the text; a sticky column beside it on wide screens */
+  .toc details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+  .toc summary { cursor: pointer; font-weight: 700; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .toc-list { margin: 10px 0 2px; padding-left: 0; list-style: none; font-size: 14px; }
+  .toc-list li { margin: 4px 0; }
+  .toc a { color: var(--fg); text-decoration: none; }
+  .toc a:hover { color: var(--gold-ink); text-decoration: underline; }
+  .toc { max-width: 760px; margin: 24px auto 0; }
+  @media (min-width: 1080px) {
+    .layout { display: grid; grid-template-columns: 260px minmax(0, 760px); grid-template-areas: "toc head" "toc main";
+              column-gap: 48px; justify-content: center; }
+    header { grid-area: head; margin: 0; }
+    main { grid-area: main; margin: 0; }
+    .toc { grid-area: toc; position: sticky; top: 24px; align-self: start; margin: 40px 0 0;
+           max-height: calc(100vh - 48px); overflow-y: auto; }
+    .toc details { border: 0; background: none; padding: 0; }
+  }
+  @media (max-width: 640px) {
+    .clause { padding-left: 0; }
+    .clause > p:first-child .num { position: static; margin-right: 4px; }
+  }
+
+  /* Tables: rows on wide screens, one card per row on phones */
+  .table-wrap { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; margin: 12px 0 16px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  th { font-size: 13px; color: var(--muted); font-weight: 600; background: var(--bg); }
+  tr:last-child td { border-bottom: 0; }
+  td:first-child { font-weight: 600; }
+  td a[href^="mailto:"] { white-space: nowrap; }
+  @media (max-width: 640px) {
+    thead { display: none; }
+    table, tbody, tr, td { display: block; width: 100%; }
+    tr { padding: 12px 16px; border-bottom: 1px solid var(--line); }
+    tr:last-child { border-bottom: 0; }
+    td { padding: 2px 0; border: 0; }
+    td + td { margin-top: 8px; }
+    td::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 600;
+                 letter-spacing: .03em; text-transform: uppercase; color: var(--muted); }
+  }
+
+  footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  .to-top { position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); width: 44px; height: 44px;
+            display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: #fff;
+            text-decoration: none; font-size: 20px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+  @media (min-width: 1080px) { .to-top { display: none; } }
+  @media print {
+    .toc, .to-top, .topbar { display: none; }
+    .layout { display: block; max-width: none; }
+    body { background: #fff; color: #000; }
+  }
+
+  /* Brand bar, same as the landing page (/) */
   .topbar { background: #0b1020; color: #fff; }
   .topbar a { display: flex; align-items: center; gap: 10px; max-width: 1120px; margin: 0 auto; padding: 12px 16px;
               text-decoration: none; color: #fff; }
@@ -49,64 +108,427 @@
 </head>
 <body>
 <div class="topbar"><a href="/" aria-label="DEVI Safety home"><img src="/landing/devi-logo.webp" alt="" width="34" height="34"><b>DEVI</b><span>Safety</span></a></div>
-<div class="layout">
+<div class="layout" id="top">
   <header>
     <div class="brand">DEVI Safety · Women safety app</div>
-    <h1>Terms of Use</h1>
-    <p class="meta">Last updated: November 2026 · Applies to the DEVI Android application and associated DEVI web services.</p>
+    <h1>Terms of Service</h1>
+    <p class="meta">Effective date: 6TH DECEMBER 2026 · Last update: 15TH DECEMBER 2026<br>Operator: MACVEL SOFTWARE SOLUTIONS PVT.LTD, SIVAKASI, TAMIL NADU, INDIA</p>
   </header>
+  <nav class="toc" aria-label="Contents">
+    <details open>
+      <summary>Contents</summary>
+      <ol class="toc-list">
+        <li><a href="#summary">Summary (for users and guardians)</a></li>
+        <li><a href="#clause-1">1. BINDING AGREEMENT AND ACCEPTANCE</a></li>
+        <li><a href="#clause-2">2. DEFINITIONS</a></li>
+        <li><a href="#clause-3">3. NATURE OF THE SERVICE AND CRITICAL DISCLAIMERS</a></li>
+        <li><a href="#clause-4">4. ELIGIBILITY, USER REGISTRATION, AND ACCOUNT MODES</a></li>
+        <li><a href="#clause-5">5. GUARDIAN INVITATION AND MANAGEMENT WORKFLOW</a></li>
+        <li><a href="#clause-6">6. HOW THE SOS FEATURE WORKS</a></li>
+        <li><a href="#clause-7">7. PERMISSIONS, PROFILE PHOTO, AND DATA KEPT ON THE PHONE</a></li>
+        <li><a href="#clause-8">8. DELETION OF DATA AND WITHDRAWAL OF CONSENT</a></li>
+        <li><a href="#clause-9">9. USER CONDUCT AND PROHIBITED USE</a></li>
+        <li><a href="#clause-10">10. THIRD-PARTY SERVICES AND TRANSFER OUTSIDE INDIA</a></li>
+        <li><a href="#clause-11">11. PRIVACY, DISCLOSURE, AND ANALYTICS</a></li>
+        <li><a href="#clause-12">12. DATA BREACH REPORTING AND GRIEVANCE REDRESSAL</a></li>
+        <li><a href="#clause-13">13. DISCLAIMER OF WARRANTIES</a></li>
+        <li><a href="#clause-14">14. LIMITATION OF LIABILITY</a></li>
+        <li><a href="#clause-15">15. INDEMNITY</a></li>
+        <li><a href="#clause-16">16. SUSPENSION AND TERMINATION</a></li>
+        <li><a href="#clause-17">17. AMENDMENT</a></li>
+        <li><a href="#clause-18">18. ASSIGNMENT</a></li>
+        <li><a href="#clause-19">19. GOVERNING LAW AND JURISDICTION</a></li>
+        <li><a href="#clause-20">20. ENTIRE AGREEMENT AND SEVERABILITY</a></li>
+        <li><a href="#clause-21">21. NOTICE</a></li>
+        <li><a href="#clause-22">22. ELECTRONIC ACCEPTANCE</a></li>
+      </ol>
+    </details>
+  </nav>
 <main>
-
-  <p>DEVI is a personal safety application developed and operated by <strong>Macvel Software Solutions Private Limited</strong>. By using DEVI you agree to these Terms of Use. How we handle your personal data is explained separately in our <a href="/privacy/">Privacy Policy</a>.</p>
-
-  <div class="summary">
-    <strong>In an emergency, call 112 (emergency) or 181 (women’s helpline) yourself, as well as pressing SOS.</strong>
-    DEVI is not an emergency service.
+  <div class="summary" id="summary">
+    <p class="summary-title">Summary (for users and guardians)</p>
+    <p><strong>DEVI SAFETY APP</strong> is a free personal safety app for Android. It lets a person alert up to three (3) trusted people, called Guardians, by WhatsApp message and automated phone call when the SOS button is pressed.</p>
+    <p>DEVI is not an emergency service. Nobody at the Company watches the alerts, and nothing is sent to the police. In an emergency, please call 112 or 181 yourself.</p>
+    <p>The App is for adults aged 18 and above who live in India. Minors must not use it.</p>
+    <p>DEVI reads your location only once, at the moment you press SOS. It does not track you in the background. If you add a profile photo, it stays on your phone and is never uploaded anywhere.</p>
+    <p>A Guardian does not need to install the App. The Guardian gets a WhatsApp request to accept or decline, and by accepting, the Guardian agrees to these Terms and the Privacy Policy. If a Guardian has not answered yet, a real SOS will still reach that Guardian until the Guardian declines, stops, or the request expires.</p>
+    <p>The software, design and content of this App belong to <strong>Macvel Software Solutions Private Limited</strong> or its licensors. They are provided only for your own personal safety use and not for any commercial purpose.</p>
+    <p>This summary is only for easy reading. The full Terms follow and apply to every User and every Guardian. By using the App, or by accepting a Guardian request, you agree to them. If you do not agree, please do not install or use the App, and do not accept any Guardian request.</p>
   </div>
 
-  <h2 id="what">1. What DEVI does</h2>
-  <p>DEVI helps you ask for help in an emergency. When you press SOS, DEVI sends a WhatsApp message with your location at that moment to the guardians you add, and calls them. Your guardians are the people who help you.</p>
+<section id="clause-1">
+<h2>1. BINDING AGREEMENT AND ACCEPTANCE</h2>
+<div class="clause" id="clause-1-1"><p><span class="num">1.1</span> <strong>Binding Agreement:</strong> These Terms are a legally binding agreement between Macvel Software Solutions Private Limited (the “Company”) and every person who uses the App or accepts a Guardian request. They are to be read together with the Privacy Policy.</p>
+</div>
+<div class="clause" id="clause-1-2"><p><span class="num">1.2</span> <strong>How These Terms Are Accepted:</strong></p>
+<ol class="alpha">
+<li><span class="mark">(a)</span><div>A User accepts by ticking all three (3) checkboxes on the consent screen (Terms of Service, Privacy Policy and 18 or older) and pressing Continue; and</div></li>
+<li><span class="mark">(b)</span><div>A Guardian accepts by tapping “Accept, I will be a guardian” on the Guardian Page.</div></li>
+</ol>
+</div>
+<div class="clause" id="clause-1-3"><p><span class="num">1.3</span> <strong>Record of Acceptance:</strong> The server records the version accepted and the exact time of acceptance. No handwritten signature is required. To the extent permitted by the Information Technology Act, 2000, an electronic acceptance has the same effect as a signed agreement.</p>
+</div>
+<div class="clause" id="clause-1-4"><p><span class="num">1.4</span> <strong>Capacity:</strong> By accepting, you confirm that you are at least eighteen (18) years of age, that you are competent to enter into a contract under the Indian Contract Act, 1872, and that you have read and understood these Terms in English.</p>
+</div>
+<div class="clause" id="clause-1-5"><p><span class="num">1.5</span> <strong>If You Do Not Agree:</strong> If you do not agree with any part of these Terms, do not install or use the App and do not accept any Guardian request. A person who has been named as a Guardian but has not yet accepted is not bound by these Terms until the person accepts. <a href="#clause-5-4">Clause 5.4</a> explains why a real SOS may still reach such a person in the meantime.</p>
+</div>
+</section>
 
-  <h2 id="not-emergency">2. DEVI is not an emergency service</h2>
-  <p>No one at DEVI watches SOS alerts or answers them, day or night. DEVI does not send police or an ambulance. DEVI depends on your phone, battery, GPS, mobile network, internet and WhatsApp, and an alert can be delayed or fail to reach someone.</p>
-  <p>In danger, call 112 (emergency) or 181 (women’s helpline) yourself, as well as pressing SOS.</p>
+<section id="clause-2">
+<h2>2. DEFINITIONS</h2>
+<div class="clause" id="clause-2-1"><p><span class="num">2.1</span> <strong>“App”:</strong> “App”, “DEVI” or “Service” means the DEVI Safety application, its server, and the websites at <strong><a href="https://devi.macvelsoftware.com/">devi.macvelsoftware.com</a></strong>, including the Guardian Page.</p>
+</div>
+<div class="clause" id="clause-2-2"><p><span class="num">2.2</span> <strong>“User”:</strong> “User” means an individual aged eighteen (18) years or above who uses the App, either as a Guest User or as a Registered User.</p>
+</div>
+<div class="clause" id="clause-2-3"><p><span class="num">2.3</span> <strong>“Guest User”:</strong> “Guest User” means a User who uses the SOS feature without registering and who is identified only by a random guest ID stored on the device.</p>
+</div>
+<div class="clause" id="clause-2-4"><p><span class="num">2.4</span> <strong>“Registered User”:</strong> “Registered User” means a User who has registered using a mobile number and a 6-digit verification code sent through WhatsApp.</p>
+</div>
+<div class="clause" id="clause-2-5"><p><span class="num">2.5</span> <strong>“Guardian”:</strong> “Guardian” means a person designated by a User to receive SOS Alerts, whether or not that person has yet answered the Guardian Request.</p>
+</div>
+<div class="clause" id="clause-2-6"><p><span class="num">2.6</span> <strong>“Guardian Request”:</strong> “Guardian Request” means the WhatsApp invitation sent to a person whom a User has designated as a Guardian.</p>
+</div>
+<div class="clause" id="clause-2-7"><p><span class="num">2.7</span> <strong>“Guardian Page”:</strong> “Guardian Page” means the web page at <a href="https://devi.macvelsoftware.com/">devi.macvelsoftware.com</a>, on which a Guardian accepts, declines or stops.</p>
+</div>
+<div class="clause" id="clause-2-8"><p><span class="num">2.8</span> <strong>“SOS Alert”:</strong> “SOS Alert” means the WhatsApp message and automated phone call sent to Guardians when a User presses SOS.</p>
+</div>
+<div class="clause" id="clause-2-9"><p><span class="num">2.9</span> <strong>“Privacy Policy”:</strong> “Privacy Policy” means the DEVI Privacy Policy, as updated from time to time, which forms part of these Terms.</p>
+</div>
+<div class="clause" id="clause-2-10"><p><span class="num">2.10</span> <strong>“Service Providers”:</strong> “Service Providers” means the third parties listed in <a href="#clause-10">Clause 10</a> that help the Company to run the Service.</p>
+</div>
+<div class="clause" id="clause-2-11"><p><span class="num">2.11</span> <strong>“Grievance Officer”:</strong> “Grievance Officer” means the person named in <a href="#clause-12-2">Clause 12.2</a>.</p>
+</div>
+<div class="clause" id="clause-2-12"><p><span class="num">2.12</span> <strong>“Company”:</strong> “Company” means Macvel Software Solutions Private Limited, having its place of business at Sivakasi, Tamil Nadu, India, which owns and operates the App.</p>
+</div>
+<div class="clause" id="clause-2-13"><p><span class="num">2.13</span> <strong>“Party”:</strong> “Party” means the Company, a User or a Guardian, and “Parties” means any or all of them, as the context requires.</p>
+</div>
+</section>
 
-  <h2 id="collect">3. What we collect and why</h2>
-  <ul>
-    <li>Your name and mobile number, to identify you in an alert.</li>
-    <li>Your guardians’ names and mobile numbers, to alert them.</li>
-    <li>Your location, read once when you press SOS, so your guardians know where you were. DEVI does not track your location after that.</li>
-    <li>DEVI does not use your camera or microphone and does not record video or audio.</li>
-  </ul>
-  <p>The full details are in the <a href="/privacy/">Privacy Policy</a>.</p>
+<section id="clause-3">
+<h2>3. NATURE OF THE SERVICE AND CRITICAL DISCLAIMERS</h2>
+<div class="clause" id="clause-3-1"><p><span class="num">3.1</span> <strong>Scope of Service:</strong> DEVI Safety is an Android-based personal safety software application designed to allow a User to alert up to three (3) pre-designated trusted individuals (“Guardians”) via automated WhatsApp messages and automated phone calls upon pressing an SOS panic button. The App is free. It carries no advertisements and no in-app purchases. It is available on Android only.</p>
+</div>
+<div class="clause" id="clause-3-2"><p><span class="num">3.2</span> <strong>Not an Emergency Service:</strong> DEVI IS NOT A LAW ENFORCEMENT AGENCY, MUNICIPAL EMERGENCY SERVICE, MEDICAL RESCUE PROVIDER, OR PUBLIC SAFETY ANSWERING POINT (SUCH AS DIAL 112 OR 181). DEVI DOES NOT DISPATCH POLICE, AMBULANCES, FIRE FIGHTERS, OR ANY EMERGENCY RESPONDERS, NOR DOES IT FORWARD SOS ALERTS TO CONTROL ROOMS, GOVERNMENT AGENCIES, OR LAW ENFORCEMENT AUTHORITIES. In an emergency, the User should call 112 or 181 directly.</p>
+</div>
+<div class="clause" id="clause-3-3"><p><span class="num">3.3</span> <strong>No Active Monitoring:</strong> DEVI staff, administrators, and automated systems do not actively monitor live SOS alerts, track user locations in real time, or review incoming distress signals. There is no control room. The administrative dashboard is used exclusively for technical troubleshooting, user-requested support, and answering statutory inquiries, and every view of alert data in it is recorded in an audit log. You acknowledge that when you press SOS, you are relying solely on your chosen Guardians, not upon Macvel Software Solutions Private Limited.</p>
+</div>
+<div class="clause" id="clause-3-4"><p><span class="num">3.4</span> <strong>Inherent Operational Dependencies:</strong> The functioning of the App depends entirely upon third-party infrastructure, cellular network availability, hardware performance, GPS satellite accuracy, internet connectivity, battery charge, and third-party platforms (Meta/WhatsApp, Plivo or any other automated call provider used by the Company from time to time, Supabase, Hostinger, Google Maps, and Google Firebase). Macvel Software Solutions Private Limited disclaims all liability for failures, delivery delays, carrier disruptions, or network packet drops attributable to third-party providers.</p>
+</div>
+<div class="clause" id="clause-3-5"><p><span class="num">3.5</span> <strong>No Guarantee of Delivery:</strong> Delivery of any SOS Alert can never be guaranteed. DEVI reports only whether a WhatsApp message was delivered and whether a Guardian pressed 1 on the automated call. A Guardian may miss the message or the call.</p>
+</div>
+</section>
 
-  <h2 id="who">4. Who can see your SOS data</h2>
-  <p>Your guardians (a WhatsApp message with a map link to your SOS location), and authorised DEVI staff when they look into a problem or a request from you. Every such access is logged. We do not sell your data. Police may receive it only when you or your guardians ask for help, or when the law requires it.</p>
+<section id="clause-4">
+<h2>4. ELIGIBILITY, USER REGISTRATION, AND ACCOUNT MODES</h2>
+<div class="clause" id="clause-4-1"><p><span class="num">4.1</span> <strong>Age Restriction:</strong> The App is intended exclusively for adults aged 18 and older residing in India. By checking the mandatory age confirmation box and using the App, you represent and warrant that you are at least 18 years of age. The age check is a self-declaration. Minors are strictly prohibited from using the Service.</p>
+</div>
+<div class="clause" id="clause-4-2"><p><span class="num">4.2</span> <strong>User Modes:</strong></p>
+<ol class="alpha">
+<li><span class="mark">(a)</span><div><strong>Guest Mode:</strong> Users may utilise the SOS feature without registering an account.<p>Guest Guardians must possess valid Indian (+91) mobile numbers; and</p></div></li>
+<li><span class="mark">(b)</span><div><strong>Registered Mode:</strong> Users may optionally register using their mobile number and a 6-digit verification code transmitted via WhatsApp. Registered Users retain their alert history and profile information against their account.</div></li>
+</ol>
+</div>
+<div class="clause" id="clause-4-3"><p><span class="num">4.3</span> <strong>Mandatory Consents:</strong> Prior to using the App, every User must explicitly consent to these Terms of Service and the Privacy Policy, and confirm their age, via three separate checkboxes. The Continue button works only when all three are ticked.</p>
+<p>The server immutably records the version accepted and the exact timestamp of consent.</p>
+</div>
+<div class="clause" id="clause-4-4"><p><span class="num">4.4</span> <strong>Accuracy of Information:</strong> The User shall provide their own correct name and correct mobile numbers for the Guardians and shall keep them up to date. The Company is not responsible for an alert reaching a wrong or outdated number because the information entered was incorrect.</p>
+</div>
+<div class="clause" id="clause-4-5"><p><span class="num">4.5</span> <strong>Language:</strong> These Terms, the Privacy Policy and the consent screen are provided in English only.</p>
+</div>
+</section>
 
-  <h2 id="guardians">5. Your guardians</h2>
-  <p>Add only people who have agreed to be your emergency contacts. They will receive WhatsApp messages from DEVI with your name and location during an SOS.</p>
+<section id="clause-5">
+<h2>5. GUARDIAN INVITATION AND MANAGEMENT WORKFLOW</h2>
+<div class="clause" id="clause-5-1"><p><span class="num">5.1</span> <strong>Designation of Guardians:</strong> Users may designate between one (1) and three (3) Guardians by providing their names and mobile numbers (typed manually or selected from the device contact list). The contact list itself is never uploaded to the server; only the selected Guardian data is transmitted.</p>
+</div>
+<div class="clause" id="clause-5-2"><p><span class="num">5.2</span> <strong>Guardian Consent and Invitation Process:</strong></p>
+<ol class="alpha">
+<li><span class="mark">(a)</span><div>Upon designation, the server sends a Meta-approved WhatsApp invitation containing a “Review request” button.</div></li>
+<li><span class="mark">(b)</span><div>The button opens the Guardian Page (<a href="https://devi.macvelsoftware.com/guardian">devi.macvelsoftware.com/guardian</a>), which explains what the Guardian will receive and offers two choices: “Accept, I will be a guardian” or “Decline”.</div></li>
+<li><span class="mark">(c)</span><div>Unanswered invitations receive a single automated reminder after two (2) days and permanently expire after seven (7) days.</div></li>
+<li><span class="mark">(d)</span><div>The Guardian is not required to install the App at any stage.</div></li>
+</ol>
+</div>
+<div class="clause" id="clause-5-3"><p><span class="num">5.3</span> <strong>Guardian Acceptance:</strong></p>
+<ol class="alpha">
+<li><span class="mark">(a)</span><div>By tapping “Accept, I will be a guardian”, the Guardian confirms that the Guardian has read, understood and agreed to these Terms of Service and the Privacy Policy, and the Guardian shall from that moment be bound by them as a Party.</div></li>
+<li><span class="mark">(b)</span><div>Such acceptance is also the Guardian’s consent for the Company to process the Guardian’s name, mobile number and response, as described in the Privacy Policy.</div></li>
+</ol>
+</div>
+<div class="clause" id="clause-5-4"><p><span class="num">5.4</span> <strong>SOS Before the Guardian Answers:</strong></p>
+<ol class="alpha">
+<li><span class="mark">(a)</span><div>A User’s safety cannot wait for the reply to an invitation. Therefore, until a Guardian explicitly declines, stops, or the invitation expires, live SOS alerts will reach that Guardian by WhatsApp message and automated phone call, even if the Guardian has not accepted, to ensure immediate safety coverage.</div></li>
+<li><span class="mark">(b)</span><div>This clause applies only to a real SOS. A Guardian who has not answered receives no other message except the invitation and the single reminder.</div></li>
+<li><span class="mark">(c)</span><div>Once a Guardian declines, stops, or lets the invitation expire, that Guardian shall receive no SOS Alert from that User. The User can see the status of each Guardian in Settings as Accepted, Waiting, Declined or Stopped.</div></li>
+</ol>
+</div>
+<div class="clause" id="clause-5-5"><p><span class="num">5.5</span> <strong>Opt-Out and Revocation:</strong></p>
+<ol class="alpha">
+<li><span class="mark">(a)</span><div>Guardians may opt out at any time by replying “STOP” directly on the WhatsApp message.</div></li>
+<li><span class="mark">(b)</span><div>After accepting, a Guardian may also tap “Stop being a guardian” on the Guardian Page, after one confirmation step.</div></li>
+<li><span class="mark">(c)</span><div>A Guardian who has stopped shall receive no further alerts from that User, and that User cannot add the same Guardian again. A Guardian who has only declined may be invited again by the User, at most five (5) times.</div></li>
+</ol>
+</div>
+<div class="clause" id="clause-5-6"><p><span class="num">5.6</span> <strong>What a Guardian May Receive:</strong> A Guardian may receive only the following:</p>
+<ol class="alpha">
+<li><span class="mark">(a)</span><div>the invitation, and one reminder if unanswered after two (2) days;</div></li>
+<li><span class="mark">(b)</span><div>during a real SOS, a WhatsApp message with the User’s name, the time of the press, and a link to a page showing the location;</div></li>
+<li><span class="mark">(c)</span><div>during a real SOS, an automated call in a computer-generated voice giving the User’s name and approximate place and asking the Guardian to press 1, which is not recorded; and</div></li>
+<li><span class="mark">(d)</span><div>a WhatsApp message if the User taps “I am safe”.</div></li>
+</ol>
+</div>
+<div class="clause" id="clause-5-7"><p><span class="num">5.7</span> <strong>User’s Responsibility Towards Guardians:</strong> The User shall designate as a Guardian only a person who knows of and is willing to receive such alerts. The Company is not responsible where a User adds a person without informing them. The invitation process exists so that such a person can decline or stop for good.</p>
+</div>
+<div class="clause" id="clause-5-8"><p><span class="num">5.8</span> <strong>Delivered Messages:</strong> Messages already delivered to a Guardian’s phone remain on that phone and cannot be deleted by the Company.</p>
+</div>
+</section>
 
-  <h2 id="false-alarms">6. False alarms</h2>
-  <p>A 5-second countdown lets you cancel an accidental SOS. Please do not trigger SOS for testing on real contacts without telling them first.</p>
+<section id="clause-6">
+<h2>6. HOW THE SOS FEATURE WORKS</h2>
+<div class="clause" id="clause-6-1"><p><span class="num">6.1</span> <strong>Countdown:</strong> When the User presses SOS, a five (5) second countdown allows the User to cancel.</p>
+</div>
+<div class="clause" id="clause-6-2"><p><span class="num">6.2</span> <strong>Location:</strong> The App reads GPS position, accuracy and time once, only when SOS is pressed. There is no background tracking and no live location. The location is a single point at the moment of the press and may be inaccurate by tens of metres or more, especially indoors.</p>
+</div>
+<div class="clause" id="clause-6-3"><p><span class="num">6.3</span> <strong>Calls and Redials:</strong> If a Guardian does not press 1 (busy, no answer, voicemail), the call is tried again up to three (3) redials.</p>
+</div>
+<div class="clause" id="clause-6-4"><p><span class="num">6.4</span> <strong>Delivery Report:</strong> The App shows the User who was alerted and whether the messages and calls got through. If nobody could be reached, the App advises the User to call 112 or a trusted person, with a Call button.</p>
+</div>
+<div class="clause" id="clause-6-5"><p><span class="num">6.5</span> <strong>No Internet:</strong> If there is no internet at the moment of SOS, the alert is saved on the phone and sent automatically once internet returns, even if the App is closed. The Guardian’s message will then show the real press time and that it was sent late.</p>
+</div>
+<div class="clause" id="clause-6-6"><p><span class="num">6.6</span> <strong>Ending the Alert:</strong> When the User taps “I am safe”, calls stop and Guardians receive a WhatsApp message to that effect. The location page continues to show the SOS location for twenty-four (24) hours after the alert ends, or forty-eight (48) hours if the alert is never ended, and then stops showing it.</p>
+</div>
+<div class="clause" id="clause-6-7"><p><span class="num">6.7</span> <strong>What the App Does Not Do:</strong> The App does not record video, audio or photos during an SOS, has no camera or microphone permission, does not contact police or control rooms, and has no in-app chat.</p>
+</div>
+</section>
 
-  <h2 id="age">7. Age</h2>
-  <p>DEVI is for people aged 18 or older. When you start using the app, you confirm that you are 18 or older.</p>
+<section id="clause-7">
+<h2>7. PERMISSIONS, PROFILE PHOTO, AND DATA KEPT ON THE PHONE</h2>
+<div class="clause" id="clause-7-1"><p><span class="num">7.1</span> <strong>Permissions:</strong> Before each Android permission prompt, the App shows a notice explaining the permission, with “Not now” and “Continue”.</p>
+<ol class="alpha">
+<li><span class="mark">(a)</span><div>Location (precise and approximate): needed for SOS, read once when SOS is pressed and never in the background;</div></li>
+<li><span class="mark">(b)</span><div>Phone calls: optional, used only when the User taps a Call button inside the App, and the App never places a call from the User’s phone on its own; and</div></li>
+<li><span class="mark">(c)</span><div>Contacts: optional, used only to pick a Guardian.</div></li>
+</ol>
+</div>
+<div class="clause" id="clause-7-2"><p><span class="num">7.2</span> <strong>Profile Photo:</strong></p>
+<ol class="alpha">
+<li><span class="mark">(a)</span><div>Adding a profile photo is optional.</div></li>
+<li><span class="mark">(b)</span><div>THE PROFILE PHOTO IS SAVED ONLY IN THE PHONE’S OWN MEMORY. IT IS NEVER UPLOADED TO THE DEVI SERVER, THE DATABASE, OR ANY THIRD PARTY, AND IT IS NOT SHOWN TO GUARDIANS.</div></li>
+<li><span class="mark">(c)</span><div>The App uses Android’s own camera or gallery picker for this purpose, so DEVI itself gets no camera access.</div></li>
+<li><span class="mark">(d)</span><div>Because the Company holds no copy, if the User uninstalls the App, clears its data, or changes the phone, the photo is lost and the Company cannot recover it.</div></li>
+</ol>
+</div>
+<div class="clause" id="clause-7-3"><p><span class="num">7.3</span> <strong>Other Data Kept Only on the Phone:</strong> Guest Guardians and the setup name (encrypted on the phone), the date and version of the Terms and Privacy Policy accepted, an unsent SOS until it is sent, and, where a Guardian is picked from contacts, that one name and number.</p>
+</div>
+<div class="clause" id="clause-7-4"><p><span class="num">7.4</span> <strong>Privacy Policy:</strong> The data collected, its purpose, where it is kept, and for how long are set out in the Privacy Policy.</p>
+</div>
+</section>
 
-  <h2 id="choices">8. Your choices</h2>
-  <p>You can change or remove your guardians at any time in Settings. You can ask us to delete your account and SOS history (<a href="/delete-account/">delete your account</a>). You can withdraw your consent at any time in the app (Settings → Withdraw consent); SOS then stops working until you agree again. SOS features need location access to work.</p>
+<section id="clause-8">
+<h2>8. DELETION OF DATA AND WITHDRAWAL OF CONSENT</h2>
+<div class="clause" id="clause-8-1"><p><span class="num">8.1</span> <strong>Guest Users:</strong> Settings → Delete my data, with a confirmation. The data is deleted at once from the phone and from the server.</p>
+</div>
+<div class="clause" id="clause-8-2"><p><span class="num">8.2</span> <strong>Registered Users:</strong> Settings → Delete account, confirmed with a WhatsApp code, or on the web at <a href="https://devi.macvelsoftware.com/delete-account">devi.macvelsoftware.com/delete-account</a>.</p>
+</div>
+<div class="clause" id="clause-8-3"><p><span class="num">8.3</span> <strong>Effect of Deletion:</strong> Deletion removes the profile, the Guardians, the SOS history and all other details held about the User, and withdraws consent. When the deletion is complete, the App shows a confirmation on the screen. If an SOS is still being sent, deletion waits until it finishes.</p>
+</div>
+<div class="clause" id="clause-8-4"><p><span class="num">8.4</span> <strong>Records That May Remain:</strong> Only the following may remain after deletion:</p>
+<ol class="alpha">
+<li><span class="mark">(a)</span><div>The record of consent;</div></li>
+<li><span class="mark">(b)</span><div>A record that deletion was requested and carried out;</div></li>
+<li><span class="mark">(c)</span><div>Record placed on legal hold because the law or a pending case requires them; and</div></li>
+<li><span class="mark">(d)</span><div>Backups and logs, until their own retention period ends.</div></li>
+</ol>
+</div>
+<div class="clause" id="clause-8-5"><p><span class="num">8.5</span> <strong>Withdrawal of Consent Alone:</strong> Withdrawing consent in Settings stops SOS from working on that phone until the User agrees again. It does not delete data.</p>
+</div>
+<div class="clause" id="clause-8-6"><p><span class="num">8.6</span> <strong>Uninstalling:</strong> Uninstalling the App does not delete data on the server.</p>
+</div>
+</section>
 
-  <h2 id="changes">9. Changes to these Terms</h2>
-  <p>When these Terms change in a way that matters, the app shows them again and asks you to accept them before you continue.</p>
+<section id="clause-9">
+<h2>9. USER CONDUCT AND PROHIBITED USE</h2>
+<div class="clause" id="clause-9-1"><p><span class="num">9.1</span> <strong>Proper Use:</strong> The User shall use the App only for the User’s own personal safety and in good faith.</p>
+</div>
+<div class="clause" id="clause-9-2"><p><span class="num">9.2</span> <strong>Prohibited Acts:</strong> The User shall not:</p>
+<ol class="alpha">
+<li><span class="mark">(a)</span><div>Press SOS as a prank, or to frighten, harass or mislead any person;</div></li>
+<li><span class="mark">(b)</span><div>Add a person as a Guardian to harass or disturb that person;</div></li>
+<li><span class="mark">(c)</span><div>Give false or borrowed details as the User’s own;</div></li>
+<li><span class="mark">(d)</span><div>Tamper with, copy, reverse engineer or attack the App, the server or the websites;</div></li>
+<li><span class="mark">(e)</span><div>Try to get around the Guardian block, the limit of five (5) invitations, or any other safety control; or</div></li>
+<li><span class="mark">(f)</span><div>Use the App for any unlawful purpose.</div></li>
+</ol>
+</div>
+<div class="clause" id="clause-9-3"><p><span class="num">9.3</span> <strong>Consequences:</strong> A breach of this clause may lead to action under <a href="#clause-16">Clause 16</a>.</p>
+</div>
+</section>
 
-  <h2 id="contact">10. Contact</h2>
-  <p>Questions about these Terms: <a href="mailto:admin@macvelsoftware.com">admin@macvelsoftware.com</a>.</p>
+<section id="clause-10">
+<h2>10. THIRD-PARTY SERVICES AND TRANSFER OUTSIDE INDIA</h2>
+<div class="clause" id="clause-10-1"><p><span class="num">10.1</span> <strong>Service Providers:</strong> The Company uses Supabase (database, Mumbai, India), Hostinger (application server and websites, Mumbai, India; server backups in Malaysia), Meta through the WhatsApp Business Platform (messages, invitations, reminders and sign-in codes), Plivo or another automated call provider (SOS calls), Google Maps Platform (map and place name), Google Firebase Analytics (app usage statistics), and Google Play (distribution and updates, handled by Google under its own terms).</p>
+</div>
+<div class="clause" id="clause-10-2"><p><span class="num">10.2</span> <strong>Processing Outside India:</strong> Some of these providers may process data outside India. By accepting these Terms, the User and every Guardian who accepts acknowledge and agree to this, to the extent permitted by law. Details are set out in the Privacy Policy.</p>
+</div>
+<div class="clause" id="clause-10-3"><p><span class="num">10.3</span> <strong>Independent Providers:</strong> The Service Providers are independent companies. The Company does not control them and is not responsible for their outages, changes or decisions.</p>
+</div>
+</section>
+
+<section id="clause-11">
+<h2>11. PRIVACY, DISCLOSURE, AND ANALYTICS</h2>
+<div class="clause" id="clause-11-1"><p><span class="num">11.1</span> <strong>No Sale, No Advertisements:</strong> The Company does not sell data and does not show advertisements.</p>
+</div>
+<div class="clause" id="clause-11-2"><p><span class="num">11.2</span> <strong>Recipients of Data:</strong> Outside the Company, data goes only to the User’s Guardians and to the Service Providers.</p>
+</div>
+<div class="clause" id="clause-11-3"><p><span class="num">11.3</span> <strong>Authorities:</strong> The Company does not share alerts with the police automatically. The Company shares data with the police or other authorities only when the law requires it, such as under a court order or a lawful request. Records may be put on legal hold so that they are not deleted while a case needs them.</p>
+</div>
+<div class="clause" id="clause-11-4"><p><span class="num">11.4</span> <strong>Firebase Analytics:</strong> The Company uses Google Firebase Analytics only to understand how many people use the DEVI app and to find problems on particular phones or app versions.</p>
+<p class="subhead">What is collected:</p>
+<ol class="alpha">
+<li><span class="mark">(a)</span><div>A random app ID;</div></li>
+<li><span class="mark">(b)</span><div>Phone model and Android version;</div></li>
+<li><span class="mark">(c)</span><div>App version and phone language;</div></li>
+<li><span class="mark">(d)</span><div>Approximate country, state and city; and</div></li>
+<li><span class="mark">(e)</span><div>Basic usage, namely when the app is first opened, app sessions, time spent in the app, app updates and uninstalls.</div></li>
+</ol>
+<p class="subhead">What is not collected:</p>
+<ol class="alpha">
+<li><span class="mark">(a)</span><div>SOS location or any GPS location;</div></li>
+<li><span class="mark">(b)</span><div>The User’s name, mobile number or address;</div></li>
+<li><span class="mark">(c)</span><div>The Guardians’ names or numbers, or phone contacts; and</div></li>
+<li><span class="mark">(d)</span><div>The advertising ID, which is switched off, as the Company shows no ads.</div></li>
+</ol>
+<p><strong>Consent and Location of Data:</strong> Acceptance of the Privacy Policy on the consent screen includes acceptance of this usage analytics. Analytics data is held by Google and may be processed outside India, as stated in <a href="#clause-10-2">Clause 10.2</a>.</p>
+</div>
+<div class="clause" id="clause-11-5"><p><span class="num">11.5</span> <strong>Security:</strong> The Company protects data with HTTPS for all traffic, encryption of sensitive fields in the database, hashed storage of sign-in codes, masked phone numbers in server logs, login-protected admin access, and an audit log. No system is completely secure, and the Company cannot promise that data can never be accessed without permission.</p>
+</div>
+</section>
+
+<section id="clause-12">
+<h2>12. DATA BREACH REPORTING AND GRIEVANCE REDRESSAL</h2>
+<div class="clause" id="clause-12-1"><p><span class="num">12.1</span> <strong>Reporting a Breach or Complaint:</strong> Any person who believes that personal data has been misused, exposed or accessed without permission, or that the Company has not handled personal data as these Terms or the Privacy Policy provide, may report it by email to the Grievance Officer.</p>
+</div>
+<div class="clause" id="clause-12-2"><p><span class="num">12.2</span> <strong>Grievance Officer:</strong></p>
+<p>Lawrance R., Chief Executive Officer, Macvel Software Solutions Private Limited. Email: <a href="mailto:macvelsoftwaresolution@gmail.com">macvelsoftwaresolution@gmail.com</a>. Phone: 9443583356.</p>
+<p>Address: State Bank Colony, Ragland Nursery and Primary School, Satchiyapuram, Sivakasi, Tamil Nadu 626124.</p>
+</div>
+<div class="clause" id="clause-12-3"><p><span class="num">12.3</span> <strong>Response Period:</strong> The Company shall respond to every complaint or breach report sent to the grievance email within fifteen (15) days of receiving it. Where the law requires the Company to act or to inform any person within a shorter period, the Company shall do so within that shorter period.</p>
+</div>
+<div class="clause" id="clause-12-4"><p><span class="num">12.4</span> <strong>Contents of the Report:</strong> The report should state the name of the person, the mobile number linked to the account (if any), and a clear description of the problem. Passwords and sign-in codes must not be sent by email.</p>
+</div>
+<div class="clause" id="clause-12-5"><p><span class="num">12.5</span> <strong>Other Remedies:</strong> Nothing in this Clause prevents any person from approaching any court, tribunal or authority permitted by law.</p>
+</div>
+</section>
+
+<section id="clause-13">
+<h2>13. DISCLAIMER OF WARRANTIES</h2>
+<div class="clause" id="clause-13-1"><p><span class="num">13.1</span> THE APP AND THE SERVICE ARE PROVIDED “AS IS” AND “AS AVAILABLE”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, TO THE FULLEST EXTENT PERMITTED BY LAW.</p>
+</div>
+<div class="clause" id="clause-13-2"><p><span class="num">13.2</span> THE COMPANY DOES NOT WARRANT THAT ANY ALERT WILL BE SENT, DELIVERED OR ANSWERED, THAT THE LOCATION WILL BE ACCURATE, THAT THE SERVICE WILL BE UNINTERRUPTED OR ERROR-FREE, OR THAT USING THE APP WILL PREVENT HARM, INJURY OR LOSS.</p>
+</div>
+<div class="clause" id="clause-13-3"><p><span class="num">13.3</span> The Company does not check, vet or train any Guardian and does not control whether, when or how a Guardian responds.</p>
+</div>
+</section>
+
+<section id="clause-14">
+<h2>14. LIMITATION OF LIABILITY</h2>
+<div class="clause" id="clause-14-1"><p><span class="num">14.1</span> Statutory Carve-Out and Overriding Effect. Nothing in these Terms excludes, restricts, or limits any liability for fraud, gross negligence, wilful misconduct, death or personal injury resulting from negligence, or any other statutory guarantee, right, or liability that cannot be lawfully excluded or limited under applicable Indian law, including the Consumer Protection Act, 2019.</p>
+</div>
+<div class="clause" id="clause-14-2"><p><span class="num">14.2</span> Exclusion of Consequential and Technical Loss. Subject to <a href="#clause-14-1">Clause 14.1</a> and to the maximum extent permitted by law, Macvel Software Solutions Private Limited ("Company"), its directors, officers, employees, agents, and third-party service providers shall not be liable to any User, Guest User, Guardian, or third party for any:</p>
+<ol class="alpha">
+<li><span class="mark">(a)</span><div>Indirect, incidental, special, exemplary, punitive, or consequential losses, or for any loss of profits, data, goodwill, or operational disruption;</div></li>
+<li><span class="mark">(b)</span><div>Loss, harm, or injury arising out of or in connection with a failed, delayed, unanswered, or misrouted SOS alert;</div></li>
+<li><span class="mark">(c)</span><div>Inaccurate, incomplete, approximate, or delayed GPS location coordinates or reverse-geocoded place names;</div></li>
+<li><span class="mark">(d)</span><div>Failure, outage, delay, throttling, or operational fault of any cellular network, SIM voice call, GPS satellite system, mobile operating system, internet service provider, or third-party service provider (including Meta WhatsApp Business Platform, Plivo IVR, Hostinger, Supabase, or Google Maps Platform); or</div></li>
+<li><span class="mark">(e)</span><div>Acts, omissions, delayed responses, or failure to act by any nominated Guardian or third party.</div></li>
+</ol>
+</div>
+<div class="clause" id="clause-14-3"><p><span class="num">14.3</span> Aggregate Monetary Liability Cap. Subject to <a href="#clause-14-1">Clause 14.1</a> and to the maximum extent permitted by law, the total aggregate financial liability of the Company, its directors, employees, and service providers to any one User, Guest User, or Guardian for all claims, disputes, or causes of action arising out of or relating to the Service (whether in contract, tort including negligence, statutory duty, deficiency of service, or otherwise) shall not exceed INR 1,000 (Rupees One Thousand only), the App being provided free of charge as an auxiliary notification utility.</p>
+</div>
+</section>
+
+<section id="clause-15">
+<h2>15. INDEMNITY</h2>
+<div class="clause" id="clause-15-1"><p><span class="num">15.1</span> The User shall indemnify and keep indemnified the Company against direct losses, reasonable costs, damages or claims arising directly from:</p>
+<ol class="alpha">
+<li><span class="mark">(a)</span><div>The User’s breach of <a href="#clause-9">Clause 9</a>;</div></li>
+<li><span class="mark">(b)</span><div>The User knowingly giving false details; or</div></li>
+<li><span class="mark">(c)</span><div>The User designating a person as a Guardian with the intention to harass that person.</div></li>
+</ol>
+</div>
+</section>
+
+<section id="clause-16">
+<h2>16. SUSPENSION AND TERMINATION</h2>
+<div class="clause" id="clause-16-1"><p><span class="num">16.1</span> The User may stop using the App at any time and may delete data under <a href="#clause-8">Clause 8</a>.</p>
+</div>
+<div class="clause" id="clause-16-2"><p><span class="num">16.2</span> The Company may suspend or end access, with or without notice, where the User breaks these Terms, misuses the SOS feature, puts the Service or any person at risk, or where the law requires it.</p>
+</div>
+<div class="clause" id="clause-16-3"><p><span class="num">16.3</span> <a href="#clause-3">Clauses 3</a>, 8.5, 13, 14, 15 and 19 shall continue after these Terms end.</p>
+</div>
+</section>
+
+<section id="clause-17">
+<h2>17. AMENDMENT</h2>
+<div class="clause" id="clause-17-1"><p><span class="num">17.1</span> The Company may amend these Terms from time to time, and the amended version shall carry a new effective date.</p>
+</div>
+<div class="clause" id="clause-17-2"><p><span class="num">17.2</span> Where an amendment is material, the App shall ask the User to accept the new version, and the server shall record the version and time of acceptance. Until the User accepts, SOS may stop working on that phone. Guardians shall be informed through WhatsApp or the Guardian Page where the amendment affects them.</p>
+</div>
+</section>
+
+<section id="clause-18">
+<h2>18. ASSIGNMENT</h2>
+<div class="clause" id="clause-18-1"><p><span class="num">18.1</span> The User and the Guardian shall not assign or transfer their rights or obligations under these Terms to any third party.</p>
+</div>
+<div class="clause" id="clause-18-2"><p><span class="num">18.2</span> The Company may assign its rights and obligations to a successor of its business, and shall inform Users through the App where it does so.</p>
+</div>
+</section>
+
+<section id="clause-19">
+<h2>19. GOVERNING LAW AND JURISDICTION</h2>
+<div class="clause" id="clause-19-1"><p><span class="num">19.1</span> These Terms shall be governed by and construed in accordance with the laws of India.</p>
+</div>
+<div class="clause" id="clause-19-2"><p><span class="num">19.2</span> Before approaching any court, the Parties shall first write to the Grievance Officer under <a href="#clause-12">Clause 12</a> and allow the Company a reasonable opportunity to resolve the matter.</p>
+</div>
+<div class="clause" id="clause-19-3"><p><span class="num">19.3</span> Subject to <a href="#clause-19-2">Clause 19.2</a>, the Parties agree to submit to the exclusive jurisdiction of and venue in the courts at Sivakasi, Tamil Nadu, in relation to any dispute arising out of or relating to these Terms.</p>
+</div>
+</section>
+
+<section id="clause-20">
+<h2>20. ENTIRE AGREEMENT AND SEVERABILITY</h2>
+<div class="clause" id="clause-20-1"><p><span class="num">20.1</span> These Terms and the Privacy Policy constitute the entire understanding between the Parties relating to the Service and supersede all prior discussions or communications. If any provision is held invalid, the remaining provisions shall continue in force.</p>
+</div>
+</section>
+
+<section id="clause-21">
+<h2>21. NOTICE</h2>
+<div class="clause" id="clause-21-1"><p><span class="num">21.1</span> Any notice under these Terms shall be given in writing and sent to the address or email address notified by the respective Party, as set out below.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Parties</th><th scope="col">Email / Contact</th><th scope="col">Address</th></tr></thead>
+<tbody>
+<tr><td data-label="Parties">Company</td><td data-label="Email / Contact"><a href="mailto:macvelsoftwaresolution@gmail.com">macvelsoftwaresolution@gmail.com</a></td><td data-label="Address">Macvel Software Solutions Private Limited, Sivakasi, Tamil Nadu, India</td></tr>
+<tr><td data-label="Parties">Grievance Officer</td><td data-label="Email / Contact"><a href="mailto:macvelsoftwaresolution@gmail.com">macvelsoftwaresolution@gmail.com</a>, 9443583356</td><td data-label="Address">State Bank Colony, Ragland Nursery and Primary School, Satchiyapuram, Sivakasi, Tamil Nadu 626124</td></tr>
+<tr><td data-label="Parties">User</td><td data-label="Email / Contact">Mobile number registered or shown in the App</td><td data-label="Address">As provided in the App, if any</td></tr>
+<tr><td data-label="Parties">Guardian</td><td data-label="Email / Contact">WhatsApp number to which the Guardian Request was sent</td><td data-label="Address">Not applicable</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section id="clause-22">
+<h2>22. ELECTRONIC ACCEPTANCE</h2>
+<div class="clause" id="clause-22-1"><p><span class="num">22.1</span> IN WITNESS WHEREOF, the Parties agree that these Terms are executed electronically: by the User, when the three consent checkboxes are ticked and Continue is pressed; and by the Guardian, when “Accept, I will be a guardian” is tapped on the Guardian Page.</p>
+</div>
+<div class="clause" id="clause-22-2"><p><span class="num">22.2</span> The server records the version accepted and the exact time of acceptance, and such record shall be valid proof of acceptance to the extent permitted by applicable law. No handwritten signature is required.</p>
+</div>
+</section>
 
   <footer>
     <strong>DEVI – Women Safety</strong> · Developed and operated by Macvel Software Solutions Private Limited<br>
-    <a href="/privacy/">Privacy Policy</a> · <a href="/delete-account/">Delete account</a> · Contact: <a href="mailto:admin@macvelsoftware.com">admin@macvelsoftware.com</a><br>
+    <a href="/privacy/">Privacy Policy</a> · <a href="/delete-account/">Delete account</a> · Contact: <a href="mailto:macvelsoftwaresolution@gmail.com">macvelsoftwaresolution@gmail.com</a><br>
     © 2026 Macvel Software Solutions Private Limited. All rights reserved.
   </footer>
 </main>
 </div>
+<a class="to-top" href="#top" aria-label="Back to top">↑</a>
 </body>
 </html>
