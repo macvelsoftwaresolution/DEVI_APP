@@ -22,6 +22,8 @@ const staticPages = () => {
         return res.end();
       }
       if (name) req.url = `/${name}/index.html${q}`;
+      // Blog (built into dist/blog/ by scripts/build-blog.mjs): /blog/ and /blog/<slug>/ → their index.html
+      else if (/^\/blog\/([a-z0-9-]+\/)?$/.test(path)) req.url = `${path}index.html${q}`;
     }
     next();
   };

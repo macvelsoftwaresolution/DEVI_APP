@@ -5,7 +5,7 @@
   "description": "DEVI Women Safety Unified Web Portals",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/build-blog.mjs",
     "lint": "eslint src",
     "preview": "vite preview"
   },
